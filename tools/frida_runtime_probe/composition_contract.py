@@ -31,6 +31,46 @@ REVIVAL_HOLD = ("ac1104_016: HOLD_DECODER_LOOP_PHASE (v349); 5 source frames, "
 EXCLUDED_MUSIC_TAILS = {"ac1103_006": 12908, "ac1103_013": 17987}
 TAIL_HOLD = "HOLD_EXCLUDED_BGM_ENDPOINT"
 
+# v351: these colour-only encodes are not the dual-stream originals.
+# Two are opaque, so the defect there is the screen blend, NOT lost opacity.
+# Only disallow using the exact payload in a legacy screen role. Never
+# disallow its use as a material, as a base or as an audit input.
+LEGACY_SCREEN_INPUTS = {
+    "74334890032955F7E0B320D22CBB56704F515544B1773224D327D142FDE3095B": "ac1102_lev_title_wht",
+    "7537EC0252A211076EE3F0633E202C092234EC05E4B15ABC903D7F635C5043DF": "ac1102_lev_title_red",
+    "F89BADCFF247C3BA8296EF861712AF5C8BBF153006C446521058FE0F8826B9D1": "ac1102_3off_c015_win_rogo",
+    "9165AF8244361DDA42A4F8EB422BFF92309965700529E65C518758970DDCA6DA": "ac1102_3off_c015_win_rogo_LP",
+    "DE9FD5503294B107DD5FCBB2D85A41B6E571FFD0FF53D3D7890D1A6B858E966F": "ac1103_lev_title_wht",
+    "4B3FC5148D2AE58220E1C7FDFA19E730A433EDAD00E7104E743B498F581DA6F7": "ac1103_lev_title_red",
+    "03270D6F81FB737A1F2B018765DA882B3E0ECA6F7986377A3ADBB5742EC54572": "ac8040_shouri_EF_small",
+    "C1205CCE1B432BE1AD575C8DF4ED74D3C2BC84979240D91254B3A3C13560C7AA": "ac8040_shouri_EF_small_LP",
+    "B20115E1ECECD03331C0DEC111C3517AF4B3413E1529A5A506FC06334CC36D25": "ac1103_3off_c012_win_rogo",
+    "884797720190B1F43AB49BA62F39A227156A8A7010C812C4EAA5577BF96C3CC3": "ac1103_3off_c012_win_rogo_LP",
+    "9C842F605E3A5CC06ADCABE02854D7BF629C1A1522993C646F065C294D880E4C": "ac1104_lev_title_wht",
+    "AF7255D4E0F6D3CB5B8F0E471DFB4AE4DC067793B63C2F8026ACA9AEFACEA922": "ac1104_lev_title_red",
+    "4454B9C4A2CB679116DEF811930490CD250EC484E49C425E5FF77081B4D1B55B": "ac1104_lev_c009",
+    "23F44D314FC41D82BBC8A7B0DF6EA5442AFD02E0E433EE875B80A92CACE89F78": "ac1104_lev_c009_LP",
+    "8D53CE47947357812F27948D8CAD687DEEA1A79F724AC28BC239D3C4249408F4": "ac1104_3off_c015_win_rogo",
+    "17430056C71B2992D493F58CE7BBFC23451617388CF1F5E7BFD34C380BBF083F": "ac1104_3off_c015_win_rogo_LP",
+    "32F6A050BE425C5586C80538679C812853FFEA6472A4B84EA5DCD5F30616AF4F": "ac7205_news_waku_blue_lp",
+    "3F9C5E7EBD9C991A828A0EAF76BE4FA77DF0F94D44AB4F8BAD0FAAD4F3140FAD": "ac7205_news_waku_red_lp",
+}
+
+
+def reject_legacy_screen_inputs(manifest: dict[str, Any]) -> None:
+    plan = manifest.get("composition_plan")
+    if not isinstance(plan, dict) or not isinstance(plan.get("clips"), list):
+        return
+    overlays = {row.get("dgm_name") for row in plan["clips"] if isinstance(row, dict)
+                and row.get("role") in ("screen_overlay", "loop_screen_overlay")}
+    for clip in manifest.get("clips") or []:
+        if not isinstance(clip, dict) or clip.get("dgm_name") not in overlays:
+            continue
+        source = LEGACY_SCREEN_INPUTS.get(str(clip.get("source_sha256", "")).strip().upper())
+        if source:
+            raise RuntimeError(f"{source}: HOLD_LEGACY_SCREEN (v351); state 1 requires "
+                               "the original source and alpha, not a screen overlay")
+
 
 def require_resolved_movie_clock(manifest: dict[str, Any]) -> None:
     """Production only. Old metadata stays readable for negative controls."""
@@ -53,6 +93,7 @@ def require_resolved_movie_clock(manifest: dict[str, Any]) -> None:
         if (str(row.get("dgm_name", "")).lower().removesuffix(".dgm") == REVIVAL_CLIP.lower()
                 or str(row.get("source_sha256", "")).strip().upper() == REVIVAL_SHA256):
             raise RuntimeError(REVIVAL_HOLD)
+    reject_legacy_screen_inputs(manifest)
 
 
 def composition_contract_projection(manifest: dict[str, Any]) -> dict[str, Any]:
