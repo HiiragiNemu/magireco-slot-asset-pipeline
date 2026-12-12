@@ -18,7 +18,8 @@
   见[牧场字幕来源与验收限制](docs/research/2026-12-12-native416-standby-and-shutter.md#v18-牧场听写字幕)。
 - v17 修复第 4 组 ac0908 的 PREMIA 漏音：1:48.100 鹤乃的语音已加回三版，未重编码画面。
   v16 比 v15 只新增第 34 组普通待机素材 ac4001。五段完整源片共 1,219 帧，不代表单局时长。
-  ac0908、ac0911、ac0915、ac4901、ac4902 的 29 处快门声有重叠风险，暂缓音效定版。
+  29 处快门和另 9 处同声道音效中，36 处在预计切换后仍检出旧声，另 2 处待核。
+  [60 Hz 音效时钟和 v18 实测边界](docs/research/2026-12-12-native416-dispatch-clock.md)；未按推算切尾。
   见[父场景时序、成片语音复核和待验区间](docs/research/2026-12-12-native416-standby-and-shutter.md)。
 - 已修复 ac0005 标题音效、ac0908 / ac0911 的结局画面与重叠区，以及 13 组的音频时间轴。
   [前期时钟复核](docs/research/2026-12-12-native416-review-and-sample-clock.md)。
