@@ -5,12 +5,18 @@ from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
 import json
 import os
 from pathlib import Path
 import re
 import subprocess
 from typing import Any, Iterable, Mapping
+
+if __package__:
+    from .final_media_reuse_gate import reason as history_hold
+else:
+    from final_media_reuse_gate import reason as history_hold
 
 
 APPROVED_DIR = "00_APPROVED_CURRENT"
@@ -112,6 +118,8 @@ def material_item(row: Mapping[str, str]) -> bool:
 
 
 def classify(row: Mapping[str, str], audit: Mapping[str, str]) -> tuple[str, str]:
+    if held := history_hold(row.get("sha256", "")):
+        return "WITHDRAWN", f"v309 final MP4 audit: {held}"
     action = audit.get("new_longform_action", "")
     approved = as_bool(row.get("owner_approved"))
     superseded = as_bool(row.get("superseded"))
@@ -258,6 +266,14 @@ def build(
         source = Path(row["source_absolute_path"])
         if not source.is_file():
             raise FileNotFoundError(source)
+        with source.open("rb") as stream:
+            digest = hashlib.file_digest(stream, "sha256").hexdigest().upper()
+        if row.get("sha256") and row["sha256"].strip().upper() != digest:
+            raise ValueError(f"historical review source SHA-256 drift: {source}")
+        if held := history_hold(digest):
+            record.update(corrected_bucket="WITHDRAWN", corrected_reason=f"v309 final MP4 audit: {held}")
+            index_only.append(record)
+            continue
         actual_probe = probe(source, ffprobe)
         validate_probe(row, actual_probe)
         source_key = os.path.normcase(str(source.resolve()))

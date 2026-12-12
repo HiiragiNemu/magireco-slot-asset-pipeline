@@ -15,6 +15,7 @@ import subprocess
 from typing import Any, Mapping, Sequence
 
 try:
+    from .final_media_reuse_gate import reason as history_hold
     from .build_manual_review_hub import (
         file_sha256,
         probe_media as probe_base_media,
@@ -24,6 +25,7 @@ except ImportError:  # pragma: no cover - direct script execution
     import sys
 
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+    from tools.frida_runtime_probe.final_media_reuse_gate import reason as history_hold
     from tools.frida_runtime_probe.build_manual_review_hub import (
         file_sha256,
         probe_media as probe_base_media,
@@ -1025,6 +1027,9 @@ def read_plan(plan_path: Path, _parents=()) -> dict[str, Any]:
 def _check_bus_screen(plan, plan_digest):
     """Publishing this repair requires an edition-complete decoded audio screen."""
     for group in plan["groups"]:
+        for media in group.get("media", []):
+            if held := history_hold(media.get("sha256", "")):
+                raise ReviewHubError(f"v309 final MP4 audit: {held}")
         if group["family"] == "ac0911" and group["evidence"]["kind"] != "bus_leak_revision":
             raise ReviewHubError("withdrawn ac0911 candidates: verify BGM 551/552 before publication")
         if group["family"] == "ac4902" and group["evidence"]["kind"] != "exact_slot_alias_revision":

@@ -16,6 +16,7 @@ import copy
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -80,7 +81,32 @@ QA_SCHEMA = "magireco-no-bgm-zh-chapter-review-qa-v1"
 READY_SCHEMA = "magireco-chapter-review-ready-v1"
 TRANSLATION_SCHEMA = "magireco-sp-story-zh-dialogue-map-v1"
 GENERIC_TRANSLATION_SCHEMA = "magireco-reviewed-story-zh-dialogue-map-v1"
-FORBIDDEN_AUDIO_REQUESTS = {"835", "836", "1681"}
+# Exact Slot SOUND_DIVIDE_TBL and 378 request occurrences, v305/v309.
+# This is a negative check, never a positive classification of every other ID.
+KNOWN_MUSIC = {
+    "225": (550, "B87A85B67067FFADA90542602CAD6B87EB3DBFD2F988998AA7E88725D709C61F"),
+    "226": (551, "8D400E3310D3350F4570CFD85363987DAE9BF6A748F65A500EE7CD66FC46C3D5"),
+    "227": (552, "72156B2896025DBEEF4BEFD037E66E050B48D0F2E22A7377C0E9A69C82D0D9BC"),
+    "228": (553, "0D6836AC8CC8C72EC5D95A64270423E04CCE5AE5EBD3FC7CC45D2D672E877FAD"),
+    "229": (554, "90CBC92BA266A4F435ECFCBFC0867996AFA4A4CF29D94E4DCC65672352E93A41"),
+    "231": (556, "3D47C3BDD45EB8B474DD1B62CED51643057C7B8E5437F6407EFCA4D4D47DDFA3"),
+}
+FORBIDDEN_AUDIO_REQUESTS = {"835", "836", "1681", *KNOWN_MUSIC}
+
+
+def reject_known_music(row: Mapping[str, Any], digest: str = "") -> None:
+    """Never allow an old generic component/voice fallback to reclassify known music."""
+    request = str(row.get("request_id", "")).strip()
+    ids = {v[0] for v in KNOWN_MUSIC.values()}
+    names = [str(row.get(k) or "").replace("\\", "/").rsplit("/", 1)[-1] for k in ("ogg_name", "path")]
+    matches = [re.match(r"snd_(\d+)_", name, re.I) for name in names]
+    explicit = str(row.get("sound_id", "")).strip()
+    if ((request.lstrip("0") in KNOWN_MUSIC) or (explicit.isdecimal() and int(explicit) in ids)
+            or any(m and int(m[1]) in ids for m in matches)
+            or digest.upper() in {v[1] for v in KNOWN_MUSIC.values()}):
+        raise ValueError(f"forbidden BGM/effect: confirmed music source (request {request})")
+
+
 DEFAULT_SP_FAMILIES = {"ac7114", "ac7115", "ac7116"}
 SUPPORTED_DIMENSIONS = {(416, 232), (512, 288), (512, 416)}
 SUPPORTED_COMPOSITION_MODELS = {
@@ -371,7 +397,9 @@ def prepare_manifest(
         if not isinstance(row, Mapping):
             raise ValueError(f"{event} audio row {index} is invalid")
         audio_path = Path(str(row.get("path", ""))).resolve()
-        sources.append(snapshot(audio_path, label=f"{event} audio {row.get('request_id')}"))
+        source = snapshot(audio_path, label=f"{event} audio {row.get('request_id')}")
+        reject_known_music(row, source["sha256"])
+        sources.append(source)
 
     manifest_dir.mkdir(parents=True, exist_ok=True)
     prepared_path = manifest_dir / f"{event}.json"
@@ -382,6 +410,7 @@ def prepare_manifest(
 def scene_audio_role(
     row: Mapping[str, Any], voice_request_ids: set[str] | None = None
 ) -> str:
+    reject_known_music(row)
     # A VOICE bus row can be exact even when the game has no text cue for the
     # utterance.  Do not force such audio into ``unsubtitled_audio`` merely
     # because subtitles are intentionally absent.  Accept this bypass only
@@ -490,6 +519,7 @@ def resolve_event(
     for row in audio_rows:
         audio_path = Path(str(row["path"])).resolve()
         source = snapshot(audio_path, label=f"{event} audio request {row['request_id']}")
+        reject_known_music(row, source["sha256"])
         sources.append(source)
         layers.append(
             {

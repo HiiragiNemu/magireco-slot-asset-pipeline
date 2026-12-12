@@ -2,6 +2,10 @@
 
 ## 2026-12-12 · 当前审查基线（下方均为历史快照）
 
+[v309–311 最终成片复查](research/2026-12-12-final-media-recheck.md)：29 个历史精确批准文件中有 5 个确认不合格，
+另 3 个需判别画面复用；新旧入口构建时按实际文件哈希拦截 106 个历史风险版本。历史发布目录与人工记录保留。
+v19 未命中这些哈希，但第 25–27 组先暂停定稿，47 个公共尾段待复剪判断。第 4 组 PREMIA 需复查嵌字。
+
 只使用 `D:\magia\MyProducts\casino\magireco_corrected_research_20260612\manual_review_native416_authoritative_longforms\CURRENT_REVIEW`。
 v19 含 **35 组 / 79 个硬链接**，首看 `ONE_PER_GROUP.csv`；自动通过不等于已投稿或人工通过。
 比 v18 新增第 35 组 ac4913 倒计时三结果合集，旧 78 个哈希未变。只看 `NONE/gameplay_effect`：
