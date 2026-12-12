@@ -80,6 +80,23 @@ def norm(frames):
     return x/np.maximum(np.linalg.norm(x, axis=1, keepdims=True), .01)
 
 
+def independent_anchors(scores, clear):
+    """Drop phase-ambiguous peaks; never fit a timeline by reordering frames.
+
+    Neighbouring frames can be held for a few ticks, but a competing peak
+    outside +/-3 source frames invalidates exact phase at that observation.
+    """
+    check(scores.ndim == 2 and len(scores) == len(clear) and scores.shape[1] >= 8,
+          "unusable phase scores")
+    indices = scores.argmax(axis=1)
+    gaps = []
+    for row, i in zip(scores, indices):
+        rival = max(row[:max(0, i-3)].max(initial=-1.), row[i+4:].max(initial=-1.))
+        gaps.append(float(row[i]-rival))
+    stable = clear & (np.array(gaps) >= .01)
+    return indices[stable], np.flatnonzero(stable).tolist(), np.round(gaps, 6).tolist()
+
+
 def compare(sample, movie):
     check(len(sample) >= 5 and len(movie) > len(sample), "short capture or reference")
     a = norm(sample)
@@ -91,10 +108,12 @@ def compare(sample, movie):
     # Repeated stills may match different copies. Require at least five
     # unambiguous moving anchors. A wrap/scene transition is inconclusive.
     clear = (peak >= .88) & (peak > opposite+.12)
-    anchors = indices[clear]
-    good = (clear.sum() >= max(5, .7*len(a)) and len(set(anchors)) >= 5
+    anchors, unique, gaps = independent_anchors(forward, clear)
+    good = (len(anchors) >= max(5, .7*len(a)) and len(set(anchors)) >= 5
+            and np.all(np.diff(indices[clear]) >= -2)
             and np.all(np.diff(anchors) >= -2) and anchors[-1]-anchors[0] >= 20)
     return dict(outcome="ORDER_AND_ORIENTATION_MATCH" if good else "INCONCLUSIVE",
+                phase_unique_positions=unique, remote_peak_gaps=gaps,
                 reference_frame_zero_based=indices.tolist(), forward=np.round(peak.astype(float), 5).tolist(),
                 flipped=np.round(opposite.astype(float), 5).tolist(), clear_anchors=int(clear.sum()))
 
@@ -134,7 +153,8 @@ def main():
         with args.receipt.open("xb") as f:
             f.write(out)
         check(args.receipt.read_bytes() == out, "write mismatch")
-    print({k: report[k] for k in ("outcome", "frames", "clear_anchors", "reference_frame_zero_based",
+    print({k: report[k] for k in ("outcome", "frames", "clear_anchors", "phase_unique_positions",
+                                  "reference_frame_zero_based",
                                   "forward", "flipped")}, sha(out))
 
 

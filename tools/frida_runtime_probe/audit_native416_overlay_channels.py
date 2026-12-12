@@ -48,7 +48,7 @@ def picture_mask(rgb, alpha):
     return (alpha >= 200) & (rgb.max(axis=3) < 55)
 
 
-def channels(ref, packages, files, pins):
+def decode_picture(ref, packages, files):
     n, w, h = (int(ref[k]) for k in ("frame_count", "width", "height"))
     pack, i, name = ref["package"], int(ref["package_index"]), ref["official_name"]
     identity = f"{pack}:{i}"
@@ -67,10 +67,15 @@ def channels(ref, packages, files, pins):
     rgb = np.frombuffer(media.decode(raw, fmt="rgb24"), "u1").reshape(n, h, w, 3)[:, ::-1]
     yuv = np.frombuffer(media.decode(raw, "0:v:1", "yuv420p"), "u1").reshape(n, h*w*3//2)
     alpha = yuv[:, :h*w].reshape(n, h, w)[:, ::-1]
-    mask = picture_mask(rgb, alpha)
     return dict(source=name, identity=identity, width=w, height=h, frames=n, pack=str(path),
                 offset=a, size=b-a, raw_sha256=digest, raw_y_sha256=sha(yuv[:, :h*w].tobytes()),
-                alpha_min=int(alpha.min()), alpha_max=int(alpha.max()),
+                alpha_min=int(alpha.min()), alpha_max=int(alpha.max())), rgb, alpha
+
+
+def channels(ref, packages, files, pins):
+    meta, rgb, alpha = decode_picture(ref, packages, files)
+    mask = picture_mask(rgb, alpha)
+    return dict(**meta,
                 varying_frames=int(np.count_nonzero(alpha.max((1, 2)) != alpha.min((1, 2)))),
                 rgb_peak=int(rgb.max()), dark_opaque=int(mask.sum()),
                 color_mp4_sha256=history.link(pins, Path(ref["durable_media_path"]))), alpha, mask
