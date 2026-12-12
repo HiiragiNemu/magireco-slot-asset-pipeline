@@ -1,0 +1,18 @@
+{
+  "schema": "ac4911-source-listening-v1",
+  "status": "DRAFT_HUMAN_PLAYBACK_REQUIRED",
+  "render_permission": false,
+  "source": "Direct listening to the eight v300 hash-bound VOICE stems; two v301 offline ASR passes are advisory. Not game display text or approved translations.",
+  "timing": "Untimed per-request draft only. Do not copy to an event timeline. Repeated host references retain their own timing and stop masks.",
+  "notes": "Name うい follows the bundled labels; the echo is not another subtitle. 2439 has no proven speaker. 8209 is a nonlexical cry, not a second 押して or an instruction to press the button. Orthography needs human review.",
+  "lines": [
+    {"request": 2439, "speaker": null, "ja": "押して！", "zh": "按下去！"},
+    {"request": 2760, "speaker": "iro", "ja": "うい……", "zh": "忧……"},
+    {"request": 2761, "speaker": "iro", "ja": "お姉ちゃん、もっと頑張るから。", "zh": "姐姐会更加努力的。"},
+    {"request": 2762, "speaker": "iro", "ja": "必ず見つけ出してみせる。", "zh": "我一定会找到你的。"},
+    {"request": 2763, "speaker": "iro", "ja": "もう絶対に離さない！", "zh": "我再也不会放手了！"},
+    {"request": 2764, "speaker": "iro", "ja": "私、どんなに悲しんだり、後悔しながらでも、生きてみせる。", "zh": "无论有多伤心、多后悔，我也要活下去。"},
+    {"request": 2765, "speaker": "iro", "ja": "ごめんね、うい。ダメなお姉ちゃんで……ごめんね。", "zh": "对不起，忧。姐姐这么没用……对不起。"},
+    {"request": 8209, "speaker": "sqb", "ja": "キュッ、キュッ、キュー！", "zh": "啾、啾、啾——！"}
+  ]
+}
