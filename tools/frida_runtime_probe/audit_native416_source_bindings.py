@@ -53,14 +53,14 @@ def graph(apk, binary, catalog, edge_file):
     check(starts[-1] == len(gb) and not any(m in catalog for m in
           (n.decode() for n in re.findall(rb"([A-Za-z0-9_]+)\.dgm\x00", gb)) if
           catalog[m]["width"] == "416" and catalog[m]["height"] == "232"), "direct GDB movie needs review")
-    groups = media.gd.read_scene_group_names(binary)
+    groups = media.gd.read_gdb_archive_names(binary)
+    media.gd.archive_indices(media.gd.read_scene_group_names(binary), groups, starts, gb)
     hosts, declared, special = defaultdict(set), defaultdict(set), []
     old_hosts, corrections, sites = set(), [], Counter()
     for i, (start, end) in enumerate(zip(starts, starts[1:])):
         data = gb[start:end]
-        if i in (280, 290):
-            # One non-standard group and one unnamed trailing entry. Never
-            # credit either as a parsed presentation or silently discard them.
+        if groups[i] == "project":
+            # GDP is not a scene. The final GDB entry, ZKK, is a real group.
             check(b".z2d" not in data and b".dgm" not in data, "inspect nonstandard GDB entries")
             special.append(dict(index=i, size=len(data), sha256=media.digest(data)))
             continue
@@ -308,7 +308,7 @@ def audit(root):
                and films[r["same_usm"][0]]["owner"] == "ac4906" and films[r["same_usm"][0]]["type3"])
               or (r["owner"] == "EF" and all(h.startswith("ac0903_") for h in r["hosts"])
                   and r["type3"]) for r in unnamed), "revisit non-family sources")
-    summary = dict(schema="native416_source_bindings_v2", render_allowed=False, human_approval=False,
+    summary = dict(schema="native416_source_bindings_v3", render_allowed=False, human_approval=False,
                    recovered_presentations=recoveries(films, groups), alpha_collisions=collisions(films, plan),
                    scope="Package and elementary payload hashes; exact picture pair does not imply identical playback.",
                    plan_sha256=PLAN_SHA, hub_sha256=HUB, family_sha256=FAMILIES, catalog=str(catalog_file),

@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
 import json
 import struct
 from pathlib import Path
@@ -32,6 +33,8 @@ except ImportError:  # pragma: no cover - direct script execution
 SCHEMA = "magireco-gfdirection-scene-group-authority-v1"
 SCENE_GROUP_ARRAY_VA = 0x4BB5FA0
 SCENE_GROUP_COUNT = 0x122
+GDB_NAME_TABLE_VA = 0x14554A8
+GDB_NAME_COUNT = 0x123
 OFFSET_ASSET = "assets/gdb_add.bin"
 DATA_ASSET = "assets/gdb.bin"
 
@@ -55,6 +58,16 @@ CODE_AUTHORITY = (
         "0x42c054c",
         "zg::CGFDirectionPlayer::LoadGDB",
         "loads the selected group bytes through CGFDirectionUnit::Load",
+    ),
+    (
+        "0x4310c60",
+        "zg::CGFHardSystem::OpenFile",
+        "matches the GDB basename against 291 signed offsets relative to 0x14554a8",
+    ),
+    (
+        "0x4310e2c",
+        "zg::CGFHardSystem::OpenFile",
+        "uses adjacent gdb_add offsets at the matched archive index, not startup order",
     ),
 )
 
@@ -112,6 +125,52 @@ def read_scene_group_names(binary: Path) -> list[str]:
     if any(not name for name in names) or len(set(names)) != len(names):
         raise SceneGroupError("AllSceneGroupArray contains empty or duplicate names")
     return names
+
+
+def read_gdb_archive_names(binary: Path) -> list[str]:
+    """The packaged-file lookup is independent of both DirInfo kind and startup order."""
+    with binary.open("rb") as stream:
+        if hashlib.file_digest(stream, "sha256").hexdigest().upper() != SLOT_BINARY_SHA256:
+            raise SceneGroupError("GDB lookup requires the exact Slot ELF")
+    with binary.open("rb") as stream:
+        elf = ELFFile(stream)
+        stream.seek(_va_to_file_offset(elf, GDB_NAME_TABLE_VA))
+        table = stream.read(4 * GDB_NAME_COUNT)
+        if len(table) != 4 * GDB_NAME_COUNT:
+            raise SceneGroupError("truncated GDB filename table")
+        return [
+            _read_c_string(stream, _va_to_file_offset(elf, GDB_NAME_TABLE_VA + relative))
+            for relative, in struct.iter_unpack("<i", table)
+        ]
+
+
+def archive_indices(compiled: Sequence[str], packed: Sequence[str],
+                    offsets: Sequence[int], data: bytes) -> dict[str, int]:
+    """Cross-check every compiled lookup against the independent Type-0 self-name."""
+    if (len(compiled) != SCENE_GROUP_COUNT or len(set(compiled)) != len(compiled)
+            or not all(compiled) or "project" in compiled or len(packed) != len(compiled) + 1
+            or set(packed) != set(compiled) | {"project"}):
+        raise SceneGroupError("GDB archive name coverage differs")
+    if (len(offsets) != len(packed) + 1 or offsets[0] != 0 or offsets[-1] != len(data)
+            or any(lo >= hi for lo, hi in zip(offsets, offsets[1:]))):
+        raise SceneGroupError("invalid GDB archive offsets")
+    result = {}
+    for index, name in enumerate(packed):
+        lo, hi = offsets[index:index + 2]
+        chunk = data[lo:hi]
+        if name == "project":
+            if not chunk.startswith(b"GDP\0") or b".z2d" in chunk or b".dgm" in chunk:
+                raise SceneGroupError("unexpected project payload")
+            continue
+        if len(chunk) <= 184 or chunk[28:32] != b"GDB\0":
+            raise SceneGroupError(f"missing Type-0 header at archive index {index}")
+        title, end = _string255_at(chunk, 184)
+        record_end = 36 + struct.unpack_from("<I", chunk, 32)[0]
+        if (title != name or chunk[184] < 2 or chunk[184 + chunk[184]] != 0
+                or end + 8 != record_end or record_end > len(chunk)):
+            raise SceneGroupError(f"Type-0 identity differs at archive index {index}: {name}")
+        result[name] = index
+    return result
 
 
 def _string255_at(data: bytes, offset: int) -> tuple[str, int]:
@@ -293,11 +352,9 @@ def build_report(
     if len(offset_data) % 4:
         raise SceneGroupError("gdb_add.bin offset table is not uint32 aligned")
     offsets = struct.unpack(f"<{len(offset_data) // 4}I", offset_data)
-    if len(offsets) < SCENE_GROUP_COUNT + 1:
-        raise SceneGroupError("gdb_add.bin lacks a closing offset for every compiled group")
-    start, end = offsets[group_index], offsets[group_index + 1]
-    if not 0 <= start < end <= len(gdb_data):
-        raise SceneGroupError("selected GDB group offset range is invalid")
+    packed = read_gdb_archive_names(binary)
+    archive_index = archive_indices(names, packed, offsets, gdb_data)[group_name]
+    start, end = offsets[archive_index:archive_index + 2]
     chunk = gdb_data[start:end]
     parsed = parse_group_chunk(chunk)
     primary = [
@@ -316,6 +373,8 @@ def build_report(
             "inherited_sha256": SLOT_BINARY_SHA256,
             "all_scene_group_array_va_hex": f"0x{SCENE_GROUP_ARRAY_VA:x}",
             "compiled_scene_group_count": len(names),
+            "gdb_name_table_va_hex": hex(GDB_NAME_TABLE_VA),
+            "archive_entry_count": len(packed),
         },
         "source": {
             "apk_path": str(apk.resolve()),
@@ -329,6 +388,7 @@ def build_report(
         "group": {
             "name": group_name,
             "compiled_index": group_index,
+            "archive_index": archive_index,
             "offset": start,
             "end_offset_exclusive": end,
             "size": len(chunk),
@@ -346,6 +406,7 @@ def build_report(
         ],
         "assertions": {
             "group_name_resolved_from_exact_compiled_array": True,
+            "gdb_archive_index_and_all_type0_names_verified": True,
             "group_offsets_resolved_from_apk_offset_table": True,
             "gdb_records_are_contiguous_and_terminated": True,
             "type3_records_exported_without_transformation": True,
@@ -402,7 +463,8 @@ def write_outputs(report: dict[str, Any], chunk: bytes, output_dir: Path) -> Non
     primary_count = len(report["group"]["primary_type3_records"])
     literal = (
         f"PASS group={report['group']['name']} index={report['group']['compiled_index']} "
-        f"size={report['group']['size']} type3={len(rows)} primary={primary_count}"
+        f"archive_index={report['group']['archive_index']} size={report['group']['size']} "
+        f"type3={len(rows)} primary={primary_count}"
     )
     (output_dir / "VERIFICATION_RECORD.json").write_text(
         json.dumps(

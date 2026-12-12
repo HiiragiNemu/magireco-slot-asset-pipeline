@@ -48,8 +48,10 @@ def evidence(root):
         data = {k: pack.read("assets/"+k+".bin") for k in direct["members"]}
     check({k: sha(v) for k, v in data.items()} == direct["members"], "pack mismatch")
     starts = struct.unpack("<292I", data["gdb_add"])
+    gd = census.cb.gd
+    indices = gd.archive_indices(group_names, gd.read_gdb_archive_names(binary), starts, data["gdb"])
     (_, role, scene, shift, cut, address, blob), = census.cut_groups(
-        group_names, starts, data["gdb"], {event["event"]: event}, {"ac9901"}, [])
+        group_names, starts, data["gdb"], {event["event"]: event}, {"ac9901"}, [], archive_indices=indices)
     check(role == "primary" and scene == event["event"] and shift == 0 and cut["sha256"] == CUT
           and cut["frame_count"] == 5277, "unexpected DEMO_001")
     hosts, movies = [], []

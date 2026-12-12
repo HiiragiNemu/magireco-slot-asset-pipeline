@@ -1,4 +1,4 @@
-"""Join 416 media to external dispatchers; count event references, never synthesize an order."""
+"""Historical v344 replay only. Use audit_native416_archive_index for current bindings."""
 from collections import Counter
 import json
 from pathlib import Path
@@ -105,7 +105,8 @@ def extract(scenes, cuts, scene, ordinal, entry, chunk, offset, tables, cache, s
     return target, result
 
 
-def external(root, pins, refs, families, sources):
+def _replay_v344(root, pins, refs, families, sources):
+    """Intentionally retain the old positional lookup for reproducing the pinned negative control."""
     def bound(k):
         return pinned(pins, Path(refs[k]["path"]), refs[k]["sha256"])
     binary = Path(refs["binary"]["path"])
@@ -226,7 +227,7 @@ def audit(root):
     sources = pinned(pins, root/"native416_source_bindings_v308_20261212/ALL_SOURCES.csv", sc.BINDINGS)
     cross = pinned(pins, root/story.OUT/"CROSS_FAMILY.csv", CROSS)
     layers = pinned(pins, root/sc.OUT/"LAYERS.csv", digest.LAYERS)
-    entries, cuts, sites, missing, report = external(root, pins, refs, families, sources)
+    entries, cuts, sites, missing, report = _replay_v344(root, pins, refs, families, sources)
     held = {x["event_key"] for x in missing}
     for item in sites:
         item["incomplete_event"] = item["event_key"] in held

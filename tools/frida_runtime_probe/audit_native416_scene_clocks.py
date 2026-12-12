@@ -144,12 +144,14 @@ def site_rows(blob, stems, zd, zi, states, cache):
         yield host, raw, layers, header, digest, delta, key, status, special
 
 
-def cut_groups(names, starts, gb, events, families, aux):
+def cut_groups(names, starts, gb, events, families, aux, *, archive_indices):
     pending = set(events)
     for i, family in enumerate(names):
         if family not in families:
             continue
-        chunk = gb[starts[i]:starts[i+1]]
+        physical = archive_indices[family]
+        start, end = starts[physical:physical+2]
+        chunk = gb[start:end]
         records = cb.gd.parse_group_chunk(chunk)["records"]
         cuts = {r["type3_ordinal"]: r for r in records if r["record_type"] == 3}
         scenes = {r["name"]: r for r in records if r["record_type"] == 2}
@@ -177,11 +179,11 @@ def cut_groups(names, starts, gb, events, families, aux):
                 blob = chunk[offset:offset+cut["total_size"]]
                 check(sha(blob) == cut["sha256"], "cut digest")
                 roles[ordinal].add(role)
-                yield event, role, scene, shift, cut, starts[i]+offset, blob
+                yield event, role, scene, shift, cut, start+offset, blob
         for n, c in cuts.items():
             if "primary" not in roles[n]:
                 aux.append(dict(family=family, cut=c["name"], scenes="|".join(refs[n]), sha256=c["sha256"],
-                                address=hex(starts[i]+c["offset"]),
+                                address=hex(start+c["offset"]),
                                 status="SECONDARY" if roles[n] else "OTHER_REFERENCE" if refs[n] else "NO_TYPE2_LINK"))
     check(not pending, "missing Type2 scenes")
 
@@ -219,7 +221,9 @@ def audit(root):
         calls[x["z2d_name"]].append(x)
     requests = cb.base.keyed(bound(refs["requests"]), "request_id")
     all_hosts, pictures, extra, cuts, sources = [], [], [], [], {}
-    for event, role, scene, shift, cut, address, blob in cut_groups(names, starts, data["gdb"], events, states, aux):
+    indices = cb.gd.archive_indices(names, cb.gd.read_gdb_archive_names(binary), starts, data["gdb"])
+    for event, role, scene, shift, cut, address, blob in cut_groups(
+            names, starts, data["gdb"], events, states, aux, archive_indices=indices):
         k = event["event"]
         loc = dict(family=event["family"], event=k, role=role, scene=scene, cut=cut["name"],
                    cut_offset=shift, cut_frames=cut["frame_count"], address=hex(address))

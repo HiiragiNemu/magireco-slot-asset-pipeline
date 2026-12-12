@@ -135,8 +135,9 @@ def build(root):
         gb, gi, zb, zi = (pack.read("assets/"+k+".bin") for k in ("gdb", "gdb_add", "z2d", "z2d_add"))
     inputs = {n: digest(b) for n, b in zip(("gdb", "gdb_add", "z2d", "z2d_add"), (gb, gi, zb, zi))}
     names = z2.read_native_relative_name_table(binary, z2.NAME_TABLE_OFFSET, z2.NAME_COUNT)
-    scene_names = gd.read_scene_group_names(binary)
+    scene_names = gd.read_gdb_archive_names(binary)
     starts = struct.unpack("<292I", gi)
+    gd.archive_indices(gd.read_scene_group_names(binary), scene_names, starts, gb)
     hosts = scan_hosts(scene_names, gb, starts, routes, families, callbacks)
     timeline = [v for v in rows(files["timeline"]) if v["event_root"] in families]
     _, bus = read_sound_divide_values(binary, {int(x["sound_resource_id"]) for x in timeline})

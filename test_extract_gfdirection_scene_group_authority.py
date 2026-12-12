@@ -41,10 +41,10 @@ def type2(name: str, frames: int, references: list[tuple[int, int]]) -> bytes:
     return record(2, body)
 
 
-def group_chunk() -> bytes:
+def group_chunk(title="fixture") -> bytes:
     return (
         b"H" * 28
-        + record(0, b"HEADER00")
+        + record(0, bytes(148) + string255(title) + bytes(8))
         + type2("fixture", 30, [(0, 0)])
         + type2("fixture_alias", 22, [(1, 10)])
         + type3("fixture_001", 30)
@@ -69,18 +69,41 @@ class GFDirectionSceneGroupAuthorityTests(unittest.TestCase):
         with self.assertRaisesRegex(target.SceneGroupError, "terminator"):
             target.parse_group_chunk(group_chunk()[:-8])
 
+    @mock.patch.object(target, "SCENE_GROUP_COUNT", 2)
+    def test_self_identification_and_project_exclusion(self):
+        names = ["a", "b"]
+        packed = ["b", "project", "a"]
+        b = group_chunk("b")
+        data = b + b"GDP\0" + group_chunk("a")
+        bounds = [0, len(b), len(b) + 4, len(data)]
+        self.assertEqual({"b": 0, "a": 2}, target.archive_indices(names, packed, bounds, data))
+        for order, offsets, altered in (
+            (["a", "project", "b"], bounds, data),
+            (["b", "project", "b"], bounds, data),
+            (packed, bounds[:-1], data),
+            (packed, [0, 0, len(b) + 4, len(data)], data),
+            (packed, bounds, data[:186] + b"X" + data[187:]),
+            (packed, bounds, data.replace(b"GDP\0", b"GDB\0")),
+            (packed, bounds, data + b"X"),
+        ):
+            with self.subTest(order=order, bounds=offsets), self.assertRaises(target.SceneGroupError):
+                target.archive_indices(names, order, offsets, altered)
+
+    @mock.patch.object(target, "read_gdb_archive_names", return_value=["fixture", "project", "zero", "two"])
     @mock.patch.object(target, "read_scene_group_names", return_value=["zero", "fixture", "two"])
     @mock.patch.object(target, "validate_exact_binary", return_value=("build-id", [], 0))
     def test_builds_exact_indexed_group_and_reopens_outputs(
-        self, _validate: mock.Mock, _names: mock.Mock
+        self, _validate: mock.Mock, _names: mock.Mock, _packed: mock.Mock
     ) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             binary = root / "libGameProc.so"
             binary.write_bytes(b"fixture")
             chunk = group_chunk()
-            gdb = b"A" * 10 + chunk + b"B" * 5
-            offsets = struct.pack("<4I", 0, 10, 10 + len(chunk), len(gdb))
+            first = chunk + b"GDP\0"
+            second = first + group_chunk("zero")
+            gdb = second + group_chunk("two")
+            offsets = struct.pack("<5I", 0, len(chunk), len(first), len(second), len(gdb))
             apk = root / "pack.apk"
             with ZipFile(apk, "w") as archive:
                 archive.writestr(target.OFFSET_ASSET, offsets)
@@ -93,6 +116,8 @@ class GFDirectionSceneGroupAuthorityTests(unittest.TestCase):
                     expected_group_index=1,
                 )
             self.assertEqual(1, report["group"]["compiled_index"])
+            self.assertEqual(0, report["group"]["archive_index"])
+            self.assertEqual(exact, chunk)
             self.assertEqual(1, len(report["group"]["primary_type3_records"]))
             output = root / "authority"
             target.write_outputs(report, exact, output)
