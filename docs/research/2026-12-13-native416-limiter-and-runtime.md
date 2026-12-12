@@ -1,5 +1,7 @@
 # 2026-12-13 · v21 七组音轨复查与设备 3 观察
 
+后续 [ADB 显示屏配对与第二场景核查](2026-12-13-native416-scene-clocks-and-adb.md) 已取得可判读的片头画面。下文黑屏只描述第一次观察。
+
 只用 `D:\magia\MyProducts\casino\magireco_corrected_research_20260612\manual_review_native416_authoritative_longforms\CURRENT_REVIEW`。
 按 `ONE_PER_GROUP.csv` 数据行从 1 编号，非投稿 P 号。35 组 79 文件；22 组首看 ZH，另 11 个 NONE 和 2 个素材。
 每组选一个共 5,591.7 秒。没有新增作品、分支短片、上传或继承人工批准。
