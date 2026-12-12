@@ -442,6 +442,12 @@ def _validate_evidence(
                 _bound_path({"path": entry["srt_path"], "sha256": entry["srt_sha256"]})
         except (ValueError, KeyError, TypeError, IndexError, RuntimeError) as exc:
             raise ReviewHubError("ranch caption evidence drift") from exc
+    elif kind == "float_headroom_revision":
+        from tools.frida_runtime_probe.repair_native416_mix_headroom import check_revision
+        try:
+            check_revision(group, payload)
+        except (ValueError, KeyError, TypeError, IndexError, RuntimeError) as exc:
+            raise ReviewHubError("headroom or clock evidence drift") from exc
     elif kind == "chapter_padding_revision":
         _check_padding_revision(group, payload, media)
     elif kind in {"sample_clock_revision", "exact_slot_alias_revision", "bus_leak_revision", "premia_voice_revision"}:
@@ -451,7 +457,7 @@ def _validate_evidence(
             raise ReviewHubError("retired longform with invalid AAC timeline")
         _check_supplements(group, payload, media)
     if kind in {"production_verification_media", "title_se_revision", "sample_clock_revision", "standby_source_collection",
-                "ranch_voice_captions", "countdown_all_results",
+                "ranch_voice_captions", "countdown_all_results", "float_headroom_revision",
                 "chapter_padding_revision", "exact_slot_alias_revision", "bus_leak_revision", "premia_voice_revision"}:
         if payload.get("status") != "AUTOMATED_QA_PASSED_HUMAN_PLAYBACK_REQUIRED":
             raise ReviewHubError(f"evidence status is not review-ready: {path}")
@@ -845,7 +851,15 @@ def _write_release_metadata(
             guide_lines.append("    - v265 音轨已重建。请重新打开文件，重点看章节切换和最后一句对白或音效。")
         if group["family"] in PRIMING_FAMILIES:
             guide_lines.append("    - v267 保留画面，移除逐段 AAC 填充；复看 1:25 转场和 2:50 尾卡。")
-        if group["family"] in {"ac6007", "ac4901", "ac7002"}:
+        if group["family"] in {"ac0915", "ac4901", "ac4902"}:
+            guide_lines.append("    - 公共无声尾段待复剪比较，本轮只复听，不定稿。")
+        if group["evidence"]["kind"] == "float_headroom_revision":
+            guide_lines.append({
+                "ac4901": "    - v312：原音浮点重混，消除分段写入时的削波，整片音量降低。保留 220 段与全部底图；公共尾段和快门停声仍待核。",
+                "ac6007": "    - v312：从原声重混并重建采样时钟。留意 7.567 秒转场，未认定游戏真实停声时刻。",
+                "ac7002": "    - v312：修复静音轨分包。保留原 5 段画面；无新增配音或字幕。",
+            }[group["family"]])
+        elif group["family"] in {"ac6007", "ac4901", "ac7002"}:
             guide_lines.append("    - 旧版 AAC 分包间隔不均，片尾与画面相差不超过 1 毫秒，留意章节切换处。")
         if group["family"] == "ac0911":
             guide_lines.append("    - 复看 2:09、2:26、2:42、2:59 附近的四次开门和结果画面。")
@@ -1014,7 +1028,7 @@ def read_plan(plan_path: Path, _parents=()) -> dict[str, Any]:
                 and group != old_group):
             raise ReviewHubError("new ac0911 revision must verify the parent clock")
         if old_group["evidence"]["kind"] in {"bus_leak_revision", "exact_slot_alias_revision", "premia_voice_revision",
-                                             "ranch_voice_captions"} and (
+                                             "ranch_voice_captions", "float_headroom_revision"} and (
                 group["evidence"]["kind"] != old_group["evidence"]["kind"]):
             raise ReviewHubError("revision would reinstate a withdrawn audio track")
     if replacements:
@@ -1041,7 +1055,12 @@ def _check_bus_screen(plan, plan_digest):
         "authority_v17_34families_20261212": ("v292", "C080D199EC3C10FFEB594B0CDB28B0686BDFC380DD1B8961DD7625753BD7A850"),
         "authority_v18_34families_20261212": ("v297", "FDB5923209A8150EC7C074508D9DEF895163127032B0415DA1947522FD90B60C"),
         "authority_v19_35families_20261212": ("v304", "29BF2FF78A3EC6391803BB13689F8611D2B79A40DE814DE9C2F13983FEDFDD04"),
+        "authority_v20_35families_20261212": ("v313", "5A33648F3A8C96C809D2345BDEA24FB7106E55A53D394B76A1B0C4488D5E6EF3"),
     }
+    if plan["release_id"] == "authority_v20_35families_20261212":
+        expected = {"ac4901", "ac6007", "ac7002"}
+        if {g["family"] for g in plan["groups"] if g["evidence"]["kind"] == "float_headroom_revision"} != expected:
+            raise ReviewHubError("missing v312 audio repairs")
     if plan["release_id"] not in screens and any(g["family"] == "ac0911" for g in plan["groups"]):
         raise ReviewHubError("missing release-specific BGM screen")
     if any(g["family"] == "ac0908" and g["evidence"]["kind"] != "premia_voice_revision"

@@ -197,6 +197,12 @@ def build(root, plan_path, output):
             note = "v291: check restored PREMIA req3511 at 108.100; original game caption only; shutter order unresolved"
         if family in {"ac0908", "ac0911", "ac0915", "ac4901", "ac4902"} and group:
             note += "; check v283 shutter stop/replacement overlap before promotion"
+        if group and group[0]["review_group_id"] == f"{family}_exhaustive_native416_v312":
+            note += {"ac4901": "; v312 float mix, verify headroom and shutter overlaps",
+                     "ac6007": "; v312 source remix, verify existing 227f intro SE cut",
+                     "ac7002": "; v312 silent AAC repacketized, no new cues"}[family]
+        if family in {"ac0915", "ac4901", "ac4902"} and group:
+            note += "; compare shared tails before approval"
         if family == "ac1102" and group:
             if group[0]["review_group_id"] == "ac1102_exhaustive_native416_v296":
                 note += "; v296 listening draft 4036/4043/4044/4046; not game text, check fading 4046 against 4047"

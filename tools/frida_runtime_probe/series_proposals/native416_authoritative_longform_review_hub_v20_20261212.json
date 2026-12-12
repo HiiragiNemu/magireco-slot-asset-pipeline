@@ -1,0 +1,165 @@
+{
+  "base_index_sha256": "AB414DBEA5613F9C685DEEBB0390E3AF3E4A178A22727FA1BA96DE5FBC35548C",
+  "base_plan": {
+    "filename": "native416_authoritative_longform_review_hub_v19_20261212.json",
+    "sha256": "B73BBB7B38179DF9D5AFD31E9BDF98F34D8B13007900CDA201BEE6B7E0BFDC94"
+  },
+  "release_id": "authority_v20_35families_20261212",
+  "replace_groups": [
+    {
+      "audio_profile": "no_bgm",
+      "content_type": "story",
+      "event_container_count": 5,
+      "evidence": {
+        "kind": "float_headroom_revision",
+        "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v312_native416_audio_headroom_20261212\\ac7002\\PRODUCTION_VERIFICATION.json",
+        "sha256": "C8C0872ED4FC8F9A13C0C95456A33817D000A8A28426F1DE5F3BCF58828C7813"
+      },
+      "family": "ac7002",
+      "media": [
+        {
+          "audio_channels": 2,
+          "audio_codec": "aac",
+          "audio_sample_rate": 48000,
+          "duration_seconds": 87.3,
+          "edition": "none",
+          "frame_count": 2619,
+          "frame_rate": "30/1",
+          "height": 232,
+          "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v312_native416_audio_headroom_20261212\\ac7002\\video\\ac7002_夜空魔女战斗全视频合集_严格无BGM__none.mp4",
+          "probe_sha256": "F47DDCEA02E83CAE926EFAB1344CECF5A9B200B6D31377A56000D876F16FDFB9",
+          "sha256": "6BFCE78F2450E3C6C5707FD5DF29CFC04A04731CA2C826F742036FF7B75078D5",
+          "video_codec": "h264",
+          "width": 416
+        }
+      ],
+      "review_group_id": "ac7002_exhaustive_native416_v312",
+      "title": "夜空魔女战斗全视频合集_ac7002",
+      "unique_complete_presentation_count": 5
+    },
+    {
+      "audio_profile": "no_bgm",
+      "content_type": "story",
+      "event_container_count": 10,
+      "evidence": {
+        "kind": "float_headroom_revision",
+        "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v312_native416_audio_headroom_20261212\\ac6007\\PRODUCTION_VERIFICATION.json",
+        "sha256": "4955C2363C67D0CAA72D8452EC5F3F88253DDA1F4AC8F7E4D78BB69111C1190A"
+      },
+      "family": "ac6007",
+      "media": [
+        {
+          "audio_channels": 2,
+          "audio_codec": "aac",
+          "audio_sample_rate": 48000,
+          "duration_seconds": 100.533333,
+          "edition": "none",
+          "frame_count": 3016,
+          "frame_rate": "30/1",
+          "height": 232,
+          "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v312_native416_audio_headroom_20261212\\ac6007\\video\\ac6007_女王熊袭击_全攻击失败胜利复活穷尽合集_严格无BGM__none.mp4",
+          "probe_sha256": "1AFB564C2965CF97600083FB0CF9C162C6A1B87F1C4F0D2166060AD7AC68351E",
+          "sha256": "86AB0AB4D19472058D3D002A3E5A1424E310EE6F1CC98B5443CC169670C16F49",
+          "video_codec": "h264",
+          "width": 416
+        },
+        {
+          "audio_channels": 2,
+          "audio_codec": "aac",
+          "audio_sample_rate": 48000,
+          "duration_seconds": 100.533333,
+          "edition": "ja",
+          "frame_count": 3016,
+          "frame_rate": "30/1",
+          "height": 232,
+          "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v312_native416_audio_headroom_20261212\\ac6007\\video\\ac6007_女王熊袭击_全攻击失败胜利复活穷尽合集_严格无BGM__ja.mp4",
+          "probe_sha256": "1AFB564C2965CF97600083FB0CF9C162C6A1B87F1C4F0D2166060AD7AC68351E",
+          "sha256": "D5C2809A7907A62165C2811DABBAB13D2182C07CB59B3BA155C35F82D38F909B",
+          "video_codec": "h264",
+          "width": 416
+        },
+        {
+          "audio_channels": 2,
+          "audio_codec": "aac",
+          "audio_sample_rate": 48000,
+          "duration_seconds": 100.533333,
+          "edition": "zh",
+          "frame_count": 3016,
+          "frame_rate": "30/1",
+          "height": 232,
+          "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v312_native416_audio_headroom_20261212\\ac6007\\video\\ac6007_女王熊袭击_全攻击失败胜利复活穷尽合集_严格无BGM__zh.mp4",
+          "probe_sha256": "1AFB564C2965CF97600083FB0CF9C162C6A1B87F1C4F0D2166060AD7AC68351E",
+          "sha256": "2C10202492ECE74B3FB3C423BC85EB125071731DEDFA815E2395F324ACC0DE43",
+          "video_codec": "h264",
+          "width": 416
+        }
+      ],
+      "review_group_id": "ac6007_exhaustive_native416_v312",
+      "title": "女王熊袭击_全攻击失败胜利复活穷尽合集_ac6007",
+      "unique_complete_presentation_count": 10
+    },
+    {
+      "audio_profile": "no_bgm",
+      "content_type": "story",
+      "editorial_unit_count": 220,
+      "event_container_count": 205,
+      "evidence": {
+        "kind": "float_headroom_revision",
+        "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v312_native416_audio_headroom_20261212\\ac4901\\PRODUCTION_VERIFICATION.json",
+        "sha256": "70F1A60B3437C68B2706A8EBAEE57DB785379E91C9FF620F12DB96C1FB8B3483"
+      },
+      "family": "ac4901",
+      "media": [
+        {
+          "audio_channels": 2,
+          "audio_codec": "aac",
+          "audio_sample_rate": 48000,
+          "duration_seconds": 1188.467,
+          "edition": "none",
+          "frame_count": 35654,
+          "frame_rate": "30/1",
+          "height": 232,
+          "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v312_native416_audio_headroom_20261212\\ac4901\\video\\ac4901_ac4901全路线全独特演出穷尽合集_严格无BGM__none.mp4",
+          "probe_sha256": "D33C7A9EA488356B1304BE14B446E36F3FEC1A09916BF12453E6A91F6D20C59D",
+          "sha256": "4341AE9460F1DBA1A077E8DB4C178A2C5444E1440D47309047C4D9322D07BB94",
+          "video_codec": "h264",
+          "width": 416
+        },
+        {
+          "audio_channels": 2,
+          "audio_codec": "aac",
+          "audio_sample_rate": 48000,
+          "duration_seconds": 1188.467,
+          "edition": "ja",
+          "frame_count": 35654,
+          "frame_rate": "30/1",
+          "height": 232,
+          "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v312_native416_audio_headroom_20261212\\ac4901\\video\\ac4901_ac4901全路线全独特演出穷尽合集_严格无BGM__ja.mp4",
+          "probe_sha256": "D33C7A9EA488356B1304BE14B446E36F3FEC1A09916BF12453E6A91F6D20C59D",
+          "sha256": "1F4884AD3C625054DCE7130D30F5D0C9E2A9014212CE692A38030DF899DFA6D6",
+          "video_codec": "h264",
+          "width": 416
+        },
+        {
+          "audio_channels": 2,
+          "audio_codec": "aac",
+          "audio_sample_rate": 48000,
+          "duration_seconds": 1188.467,
+          "edition": "zh",
+          "frame_count": 35654,
+          "frame_rate": "30/1",
+          "height": 232,
+          "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v312_native416_audio_headroom_20261212\\ac4901\\video\\ac4901_ac4901全路线全独特演出穷尽合集_严格无BGM__zh.mp4",
+          "probe_sha256": "D33C7A9EA488356B1304BE14B446E36F3FEC1A09916BF12453E6A91F6D20C59D",
+          "sha256": "0BFEB607E66EC44A11B1CAB83A8EED5F3809E932A765A0BF8B1D8E23A78C325F",
+          "video_codec": "h264",
+          "width": 416
+        }
+      ],
+      "review_group_id": "ac4901_exhaustive_native416_v312",
+      "title": "ac4901全路线全独特演出穷尽合集",
+      "unique_complete_presentation_count": 203
+    }
+  ],
+  "schema": "magireco-native416-authoritative-longform-review-hub-plan-v1"
+}
