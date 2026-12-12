@@ -1,0 +1,17 @@
+{
+  "schema": "ac1102-listening-supplement-v1",
+  "status": "DRAFT_HUMAN_PLAYBACK_REQUIRED",
+  "source": "Direct listening to hash-bound VOICE stems and final mix. Not game display text. ASR is advisory only.",
+  "speaker": {"ja": "深月フェリシア", "zh": "深月菲莉希亚"},
+  "pages": [
+    {"request": "4036", "offset_ms": 0, "ja": "だああああっ！", "zh": "呀啊啊啊——！"},
+    {"request": "4043", "offset_ms": 0, "ja": "よっと！", "zh": "嘿咻！"},
+    {"request": "4044", "offset_ms": 0, "ja": "おおっと、あははっ！", "zh": "哎哟，啊哈哈！"},
+    {"request": "4046", "offset_ms": 0, "ja": "よーしよしよし、いい子だなあ。", "zh": "乖，乖，真听话。"},
+    {"request": "4046", "offset_ms": 2300, "ja": "そうかそうか。ほお、\nなるほど、なるほどなあ。", "zh": "这样啊，这样啊。哦，\n原来是这么回事啊。"},
+    {"request": "4046", "offset_ms": 4900, "ja": "おーい、よしよし。", "zh": "喂，乖，乖。"},
+    {"request": "4046", "offset_ms": 6167, "ja": "うん、そうか、そうだよなあ。\nうん、いい子、いい子だなあ……", "zh": "嗯，这样啊，是啊。\n嗯，乖，真乖……"}
+  ],
+  "timing": "Each first page uses the existing voice onset. Sub-pages follow the source recording. The last fading phrase shares the last page before req4047, not a second simultaneous subtitle.",
+  "uncertainty": "4036 cry and 4044 laugh use normalized orthography. 4046 contains interjections and a faint tail beyond both full-clip ASR outputs. Check by ear, especially 123.700 to 128.541 s."
+}

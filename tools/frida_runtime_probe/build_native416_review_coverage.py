@@ -188,7 +188,10 @@ def build(root, plan_path, output):
         if family in {"ac0908", "ac0911", "ac0915", "ac4901", "ac4902"} and group:
             note += "; check v283 shutter stop/replacement overlap before promotion"
         if family == "ac1102" and group:
-            note += "; voice without individual text 4036/4043/4044/4046; check v289"
+            if group[0]["review_group_id"] == "ac1102_exhaustive_native416_v296":
+                note += "; v296 listening draft 4036/4043/4044/4046; not game text, check fading 4046 against 4047"
+            else:
+                note += "; voice without individual text 4036/4043/4044/4046; check v289"
         if family == "ac0911" and group and group[0]["review_group_id"].endswith("_v265"):
             raise ValueError("withdrawn ac0911 BGM leakage; require v276 replacement")
         if family == "ac0005":

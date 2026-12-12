@@ -1,0 +1,71 @@
+{
+  "schema": "magireco-native416-authoritative-longform-review-hub-plan-v1",
+  "release_id": "authority_v18_34families_20261212",
+  "base_plan": {
+    "filename": "native416_authoritative_longform_review_hub_v17_20261212.json",
+    "sha256": "996888E3F471658290D019DD2D74D658A22DE450DE513EE34E9EE5711F96A083"
+  },
+  "base_index_sha256": "431478983DF717A2CF0993554B33FA92771F0CD95653211FFD06C4434A8602AF",
+  "replace_groups": [
+    {
+      "review_group_id": "ac1102_exhaustive_native416_v296",
+      "family": "ac1102",
+      "title": "菲莉希亚牧场_全入口全选项全结局完整合集_ac1102",
+      "content_type": "story",
+      "event_container_count": 15,
+      "unique_complete_presentation_count": 15,
+      "evidence": {
+        "kind": "ranch_voice_captions",
+        "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v296_ac1102_voice_captions_20261212\\PRODUCTION_VERIFICATION.json",
+        "sha256": "C66AA218ECB7F139463F9A942578485572D596629A76A7F2D99737AF6FD61B0E"
+      },
+      "media": [
+        {
+          "edition": "none",
+          "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v120_ac1102_exhaustive_authoritative_20260823\\ac1102_exhaustive_full_no_bgm_editions_v1\\video\\ac1102_exhaustive_full_no_bgm_editions_v1__none.mp4",
+          "sha256": "48B63933E639B21148C0DFB8E86A37AFF8C416319D5650F35920C9C824A34C4C",
+          "duration_seconds": 136.366016,
+          "frame_count": 4091,
+          "width": 416,
+          "height": 232,
+          "frame_rate": "30/1",
+          "video_codec": "h264",
+          "audio_codec": "aac",
+          "audio_sample_rate": 48000,
+          "audio_channels": 2,
+          "probe_sha256": "1B353D3FF1617B8FD395093B5C2413993F780BF91D829AE5BB1D583451FD2BC6"
+        },
+        {
+          "edition": "ja",
+          "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v296_ac1102_voice_captions_20261212\\video\\ac1102__ja.mp4",
+          "sha256": "DA43DC188D0A2BC0FB23E58468E5C63BE1245222BA7F41756B6F8651E556D303",
+          "duration_seconds": 136.366667,
+          "frame_count": 4091,
+          "width": 416,
+          "height": 232,
+          "frame_rate": "30/1",
+          "video_codec": "h264",
+          "audio_codec": "aac",
+          "audio_sample_rate": 48000,
+          "audio_channels": 2,
+          "probe_sha256": "9F00D1BAF4EDAB7E2F248109A51F583FBCB205D8F1E17E0A0F9FD22CF436575A"
+        },
+        {
+          "edition": "zh",
+          "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v296_ac1102_voice_captions_20261212\\video\\ac1102__zh.mp4",
+          "sha256": "902A8137DA7FBC2C933E306DD9CC32F36FF62F31953A6F4ABE0BEE7629A46161",
+          "duration_seconds": 136.366667,
+          "frame_count": 4091,
+          "width": 416,
+          "height": 232,
+          "frame_rate": "30/1",
+          "video_codec": "h264",
+          "audio_codec": "aac",
+          "audio_sample_rate": 48000,
+          "audio_channels": 2,
+          "probe_sha256": "9F00D1BAF4EDAB7E2F248109A51F583FBCB205D8F1E17E0A0F9FD22CF436575A"
+        }
+      ]
+    }
+  ]
+}
