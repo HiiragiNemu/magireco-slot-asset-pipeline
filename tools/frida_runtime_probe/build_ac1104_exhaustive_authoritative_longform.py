@@ -8,9 +8,9 @@ not standalone final products.  MovieLayer timing comes from the exact Z2D
 chunks joined to the runtime parent ranges, while VOICE/SE/subtitle timing and
 strict no-BGM partitioning come from the exact ac1104 audio authority.
 
-No source media is moved, deleted, or transcoded while building the immutable
-input checkpoint.  The renderer is invoked only after every authority gate and
-the bounded 46-source media audit pass.
+Historical v126 input specification. v349 supersedes its short-clip hold.
+Keep the route/source diagnostics readable, but do not issue a READY
+checkpoint or render/reuse the old 17-event schedule.
 """
 
 from __future__ import annotations
@@ -28,12 +28,14 @@ from pathlib import Path
 from typing import Any, Iterable, Mapping, Sequence
 
 try:
+    from .composition_contract import REVIVAL_CLIP, REVIVAL_EVENT, REVIVAL_HOLD
     from .build_event_production_manifests import (
         file_sha256,
         quantize_duration_to_frame_grid,
     )
 except ImportError:
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+    from tools.frida_runtime_probe.composition_contract import REVIVAL_CLIP, REVIVAL_EVENT, REVIVAL_HOLD
     from tools.frida_runtime_probe.build_event_production_manifests import (
         file_sha256,
         quantize_duration_to_frame_grid,
@@ -71,11 +73,16 @@ EXPECTED_EVENT_SOURCE_OCCURRENCES = 64
 EXPECTED_RETAINED_AUDIO = 81
 EXPECTED_EXCLUDED_BGM = 2
 EXPECTED_SUBTITLES = 54
-KNOWN_SHORT_LOOP_SOURCE = "ac1104_lev_c020_fukkatu_win_LP"
+KNOWN_SHORT_LOOP_SOURCE = REVIVAL_CLIP
 
 
 class Ac1104ExhaustiveError(ValueError):
     pass
+
+
+def require_resolved_schedule(events: Sequence[str]) -> None:
+    if REVIVAL_EVENT in events:
+        raise Ac1104ExhaustiveError(REVIVAL_HOLD)
 
 
 def read_json(path: Path) -> dict[str, Any]:
@@ -296,7 +303,7 @@ def build_bounded_source_authority(
             "source_frame_count": source_frames,
             "authored_layer_frame_count": expected,
             "source_frame_contract": (
-                "short_loop_asset_presented_once_then_final_frame_held"
+                "short_loop_asset_unresolved_decoder_phase"
                 if known_loop_shortfall
                 else "exact_one_to_one_authored_interval"
             ),
@@ -393,6 +400,7 @@ def build_event_manifest(
     layer_authority_path: Path,
     audio_authority_path: Path,
 ) -> dict[str, Any]:
+    require_resolved_schedule([event])
     retained = [
         dict(row)
         for row in audio_rows
@@ -663,6 +671,7 @@ def presentation_projection(manifest: Mapping[str, Any]) -> str:
 
 
 def build_inputs(args: argparse.Namespace) -> dict[str, Path]:
+    require_resolved_schedule(EDITORIAL_ORDER)
     output_root = args.output_input_root.resolve()
     if output_root.exists():
         raise FileExistsError(f"immutable input checkpoint already exists: {output_root}")
@@ -911,6 +920,7 @@ def build_inputs(args: argparse.Namespace) -> dict[str, Path]:
 
 
 def load_existing_inputs(output_root: Path) -> dict[str, Path]:
+    require_resolved_schedule(EDITORIAL_ORDER)
     output_root = output_root.resolve()
     verification = read_json(output_root / "VERIFICATION_RECORD.json")
     authority = read_json(output_root / "AC1104_EXHAUSTIVE_EDITORIAL_AUTHORITY.json")
@@ -982,7 +992,9 @@ def verify_production(production_root: Path, ffprobe: str) -> dict[str, Any]:
         raise Ac1104ExhaustiveError("edition container durations differ")
     report = {
         "schema": "magireco-ac1104-exhaustive-production-verification-v1",
-        "status": "AUTOMATED_QA_PASSED_HUMAN_PLAYBACK_REQUIRED",
+        "status": "TECHNICAL_CHECK_ONLY_HOLD_DECODER_LOOP_PHASE",
+        "blocker": REVIVAL_HOLD,
+        "publication_approved": False,
         "content_group_count": 1,
         "edition_file_count": 3,
         "ordered_complete_event_presentations": 17,
@@ -995,11 +1007,12 @@ def verify_production(production_root: Path, ffprobe: str) -> dict[str, Any]:
         "source_media_modified": False,
         "bilibili_uploaded": False,
     }
-    write_json(production_root / "PRODUCTION_VERIFICATION.json", report)
+    # Retain the historical verification unmodified. This is a readback only.
     return report
 
 
 def render(args: argparse.Namespace, inputs: Mapping[str, Path]) -> dict[str, Any]:
+    require_resolved_schedule(EDITORIAL_ORDER)
     production_root = args.production_root.resolve()
     if production_root.exists():
         raise FileExistsError(f"immutable production root already exists: {production_root}")
@@ -1039,12 +1052,10 @@ def render(args: argparse.Namespace, inputs: Mapping[str, Path]) -> dict[str, An
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--layer-authority", required=True, type=Path)
-    parser.add_argument("--audio-authority", required=True, type=Path)
-    parser.add_argument("--dirinfo", required=True, type=Path)
-    parser.add_argument("--translation-map", required=True, type=Path)
-    parser.add_argument("--named-video-root", required=True, type=Path)
-    parser.add_argument("--output-input-root", required=True, type=Path)
+    # Historical inspection needs only the existing production root.
+    for field in ("layer-authority", "audio-authority", "dirinfo", "translation-map",
+                  "named-video-root", "output-input-root"):
+        parser.add_argument("--" + field, type=Path)
     parser.add_argument("--production-root", type=Path)
     parser.add_argument("--family-builder", type=Path)
     parser.add_argument("--layout-profile", type=Path)
@@ -1061,6 +1072,12 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         parser.error("--render and --verify-existing-production are mutually exclusive")
     if args.verify_existing_production and args.production_root is None:
         parser.error("--verify-existing-production requires --production-root")
+    if not args.verify_existing_production and REVIVAL_EVENT in EDITORIAL_ORDER:
+        raise SystemExit(REVIVAL_HOLD)
+    if not args.verify_existing_production and any(x is None for x in (
+            args.layer_authority, args.audio_authority, args.dirinfo, args.translation_map,
+            args.named_video_root, args.output_input_root)):
+        parser.error("input authority, catalog, media and output paths are required")
     if args.render and any(
         value is None
         for value in (
@@ -1078,6 +1095,10 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
 
 def main(argv: Sequence[str] | None = None) -> int:
     args = parse_args(argv)
+    if args.verify_existing_production:
+        report = verify_production(args.production_root.resolve(), args.ffprobe)
+        print(json.dumps(report, ensure_ascii=False, indent=2))
+        return 0
     if args.reuse_inputs:
         inputs = load_existing_inputs(args.output_input_root)
         print(f"PASS_REOPEN inputs={inputs['output_root']}")
@@ -1093,13 +1114,6 @@ def main(argv: Sequence[str] | None = None) -> int:
         row = report["media"][0]
         print(
             f"PASS_RENDER editions=3 frames={row['frame_count']} "
-            f"duration={row['duration_seconds']:.3f}s production={args.production_root.resolve()}"
-        )
-    elif args.verify_existing_production:
-        report = verify_production(args.production_root.resolve(), args.ffprobe)
-        row = report["media"][0]
-        print(
-            f"PASS_VERIFY_EXISTING editions=3 frames={row['frame_count']} "
             f"duration={row['duration_seconds']:.3f}s production={args.production_root.resolve()}"
         )
     return 0

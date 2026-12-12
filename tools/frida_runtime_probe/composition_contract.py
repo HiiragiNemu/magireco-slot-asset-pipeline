@@ -20,6 +20,27 @@ from typing import Any
 
 COMPOSITION_CONTRACT_SCHEMA = "magireco-composition-contract-projection-v1"
 
+# v349: the historical ac1104 builder padded a five-frame movie at frame
+# 126. The player instead enables a decoder loop inside a separate 23-frame
+# scene loop. Neither a single hold nor a guessed modulo is an exact fix.
+REVIVAL_EVENT = "ac1104_016"
+REVIVAL_CLIP = "ac1104_lev_c020_fukkatu_win_LP"
+REVIVAL_SHA256 = "5125D83A67C93BEA2F466094DB36455E059848B998F78E54A707D739B724F856"
+REVIVAL_HOLD = ("ac1104_016: HOLD_DECODER_LOOP_PHASE (v349); 5 source frames, "
+                "23 scene ticks. Do not hold the last frame or infer decoder phase.")
+
+
+def require_resolved_movie_clock(manifest: dict[str, Any]) -> None:
+    """Production only. Old metadata stays readable for negative controls."""
+    if str(manifest.get("event", "")).strip().lower() == REVIVAL_EVENT:
+        raise RuntimeError(REVIVAL_HOLD)
+    for row in manifest.get("clips") or []:
+        if not isinstance(row, dict):
+            continue
+        if (str(row.get("dgm_name", "")).lower().removesuffix(".dgm") == REVIVAL_CLIP.lower()
+                or str(row.get("source_sha256", "")).strip().upper() == REVIVAL_SHA256):
+            raise RuntimeError(REVIVAL_HOLD)
+
 
 def composition_contract_projection(manifest: dict[str, Any]) -> dict[str, Any]:
     """Return the exact visual-composition projection bound by production QA."""

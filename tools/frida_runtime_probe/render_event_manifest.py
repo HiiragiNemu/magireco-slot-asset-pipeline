@@ -19,6 +19,7 @@ try:
     from .composition_contract import (
         composition_contract_projection,
         composition_contract_sha256,
+        require_resolved_movie_clock,
     )
     from .output_path_contract import (
         ensure_resolved_containment,
@@ -42,6 +43,7 @@ except ImportError:  # direct script execution
     from composition_contract import (  # type: ignore
         composition_contract_projection,
         composition_contract_sha256,
+        require_resolved_movie_clock,
     )
     from output_path_contract import (  # type: ignore
         ensure_resolved_containment,
@@ -715,6 +717,10 @@ def _main(args: argparse.Namespace, transaction_cleanup: list[Path]) -> int:
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     source_manifest_sha256 = production_file_sha256(manifest_path)
     event = validate_output_identifier(manifest["event"], label="manifest event")
+    try:
+        require_resolved_movie_clock(manifest)
+    except RuntimeError as error:
+        raise SystemExit(str(error)) from error
     gates = manifest.get("quality_gates", {})
     if args.clean_visual_only:
         if gates.get("composition_resolved") is not True:

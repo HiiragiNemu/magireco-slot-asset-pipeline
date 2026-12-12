@@ -27,6 +27,7 @@ try:
     from .composition_contract import (
         composition_contract_projection,
         composition_contract_sha256,
+        require_resolved_movie_clock,
         presentation_sample_count,
     )
     from .render_subtitle_editions import (
@@ -55,6 +56,7 @@ except ImportError:  # direct script execution
     from composition_contract import (  # type: ignore
         composition_contract_projection,
         composition_contract_sha256,
+        require_resolved_movie_clock,
         presentation_sample_count,
     )
     from render_subtitle_editions import (  # type: ignore
@@ -320,6 +322,7 @@ def _load_clean_visual_binding(
     event: str,
     clean_visual: Path,
 ) -> dict[str, Any]:
+    require_resolved_movie_clock(manifest)
     binding = manifest.get("clean_visual_master")
     if not isinstance(binding, dict):
         raise RuntimeError(
