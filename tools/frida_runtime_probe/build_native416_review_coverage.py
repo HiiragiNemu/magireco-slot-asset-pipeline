@@ -115,6 +115,16 @@ def classify(family, baseline_lane, current, candidates):
     return "CLASSIFICATION_PENDING"
 
 
+def owner_dispatch(routes, known):
+    """One asset owner per family; no new product for an orphan pattern."""
+    extra = [x for x in routes if x["base_name"] == "ac7108"]
+    check("ac7108" not in known and "ac7109" in known and not any(x["base_name"] == "ac7109" for x in routes)
+          and len(extra) == 21 and {x["kind"] for x in extra} == {"187"}
+          and Counter(x["scene_name"] for x in extra) == {"ac7108_001": 10, "ac7108_002": 10, "ac7108_003": 1}
+          and len({x["code_hex"] for x in extra}) == 3, "owner dispatch changed; review new tables")
+    return {"ac7108": "ac7109"}
+
+
 def build(root, plan_path, output):
     base = root / "native416_static_source_universe_v219r5_20260824"
     full = root.parent / "magireco_bili_fulltest_20260603"
@@ -162,15 +172,32 @@ def build(root, plan_path, output):
         bindings["ac4913"] = evidence
     check(len(baseline) == 116 and set(reviewed) | set(current) <= set(baseline),
           "universe coverage drift")
-    routes = [x for x in rows(paths["routes"]) if x["base_name"] in baseline]
+    all_routes = rows(paths["routes"])
+    aliases = {}
+    if release.name == "authority_v23_35families_20261213":
+        from . import audit_ac7108_story_alias as story
+        from . import audit_native416_story_digest as digests
+        for name, path, expected in (
+            ("ac7108", root/story.OUT/"SUMMARY.json", "BB01B807C1DE0054BF865415EAE9BBBDDABA7D93063E72774B2E941207E0F3A2"),
+            ("scenes7108", root/story.OUT/"SCENES.csv", "80A636A634E8F2D266334D9B11EBFF376E1ED7F183FBE63BB6B7F6084AF2995A"),
+            ("dispatch7108", root/story.OUT/"INPUTS.json", "8FD35CAC4326B18FDEE2B16D66DB3135A2C9E8EFD18D5FF8739D631E0323D2F0"),
+            ("story_runs", root/digests.OUT/"SUMMARY.json", "21F7888FB41FC45F6E82CE8784BB3108F7B2E1E6ED8458AFF822BFF93C2A21FF"),
+        ):
+            check(file_sha256(path) == expected, "missing alias evidence")
+            bindings[name] = dict(path=str(path), sha256=expected)
+        inputs = load(root/story.OUT/"INPUTS.json")
+        check(all(inputs[str(paths[name])] == bindings[name]["sha256"] for name in ("routes", "events", "binary")),
+              "different dispatcher inputs")
+        aliases = owner_dispatch(all_routes, baseline)
+    routes = [x for x in all_routes if x["base_name"] in baseline or x["base_name"] in aliases]
     leaves, assets = screen(routes, rows(paths["events"]), rows(paths["components"]),
                             keyed(rows(paths["requests"]), "request_id"), paths["binary"],
                             full / "audio_assets/audio/ogg_raw")
     per_family, audio = defaultdict(list), defaultdict(list)
     for route in routes:
-        per_family[route["base_name"]].append(route)
+        per_family[aliases.get(route["base_name"], route["base_name"])].append(route)
     for leaf in leaves:
-        audio[leaf["family"]].append(leaf)
+        audio[aliases.get(leaf["family"], leaf["family"])].append(leaf)
     families = []
     for family, old in baseline.items():
         overlay, group = current.get(family, {}), reviewed.get(family, [])
@@ -187,6 +214,11 @@ def build(root, plan_path, output):
                 note += "; check shutter overlaps, CZ/ZENCHOU and layer order"
         if group and group[0]["review_group_id"].endswith("_v267"):
             note = "v267: per-chapter padding removed, check 85s change and 170s tail"
+        if group and group[0]["review_group_id"].endswith("_v340"):
+            record = load(Path(group[0]["evidence_path"]))
+            second, card = [cut["start_frame"]/30 for cut in record["edit"][1:]]
+            note = (f"v340: only exact opaque repeat suffixes with silent archive PCM omitted. "
+                    f"Check variant intros and joins at {second:.3f}/{card:.3f}s. No upload.")
         if group and group[0]["review_group_id"].endswith("_v272"):
             note = "v272: listen for single shutter at 68.533, 73.967, 578.833 s; v265 P12 superseded"
         if group and group[0]["review_group_id"].endswith("_v276"):
@@ -245,6 +277,12 @@ def build(root, plan_path, output):
         if family == "ac0101":
             note = ("v270-v273: resolve 025/026 slot 8 transitions, 8343 tail, stops, shutter order, "
                     "premia clip and uncertain 4501/4705/4903 lines; ASR not approval")
+        if aliases and family == "ac7109":
+            check(state == "CLASSIFICATION_PENDING" and len(sel) == 21 and counts == {"SE": 2}
+                  and int(old["source_group_native416_count"]) == 7, "changed alias scope")
+            state = "AUDIENCE_CODE_AUDIT"
+            note = ("v338: dispatch ac7108 -> ac7109 assets, not a second family; 10 separate voice keys; "
+                    "verify stops, selector exit, translations, loop variants; no render approval")
         if errors:
             note = "resolve event component length: " + ",".join(errors)
         primary = next((i for i in group if i["primary_review"]), {})
@@ -264,6 +302,8 @@ def build(root, plan_path, output):
                    event_codes=len({x["code_hex"] for x in routes}), event_components=len(leaves),
                    bus_counts=dict(Counter(x["bus"] for x in leaves)), distinct_oggs=len(assets),
                    duration_exceptions=[x for x in leaves if x["disposition"] == "BLOCK_DURATION"])
+    if aliases:
+        summary["dispatcher_to_asset_owner"] = aliases
     if output:
         check(not output.exists(), "immutable coverage already exists")
         with tempfile.TemporaryDirectory(dir=output.parent, prefix=".coverage-") as tmp:

@@ -1,0 +1,445 @@
+{
+  "base_index_sha256": "2B22D4BE53B0FD89D6A16A0084E36B08F86B29D946C2ABEDA2317B2BECEF545F",
+  "base_plan": {
+    "filename": "native416_authoritative_longform_review_hub_v22_20261213.json",
+    "sha256": "C3F8F4A6F85BFA011E239414FBC5063D313B7802166BE2E492A1E66DC5B66AB0"
+  },
+  "release_id": "authority_v23_35families_20261213",
+  "replace_groups": [
+    {
+      "audio_profile": "no_bgm",
+      "content_type": "story",
+      "event_container_count": 3,
+      "evidence": {
+        "kind": "digest_suffix_revision",
+        "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v340_story_distinct_suffix_20261213\\ac7101\\PRODUCTION_VERIFICATION.json",
+        "sha256": "6F232A42C073588E690329828C99FA3D6F81F3AE538DB4297AB0D3385AE2A723"
+      },
+      "family": "ac7101",
+      "media": [
+        {
+          "audio_channels": 2,
+          "audio_codec": "aac",
+          "audio_sample_rate": 48000,
+          "duration_seconds": 127.8,
+          "edition": "none",
+          "frame_count": 3834,
+          "frame_rate": "30/1",
+          "height": 232,
+          "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v340_story_distinct_suffix_20261213\\ac7101\\ac7101_彩羽追寻愿望与忧全视频合集_严格无BGM__none.mp4",
+          "probe_sha256": "C7516877AEB38B74171C0420A6E6B7396230D2D65CD4382422C1720D5E0906C5",
+          "sha256": "CD6B37C23CC676F15754E13F3E3ED9BA69AE186237087EACA3352F8F9A673AF9",
+          "video_codec": "h264",
+          "width": 416
+        },
+        {
+          "audio_channels": 2,
+          "audio_codec": "aac",
+          "audio_sample_rate": 48000,
+          "duration_seconds": 127.8,
+          "edition": "ja",
+          "frame_count": 3834,
+          "frame_rate": "30/1",
+          "height": 232,
+          "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v340_story_distinct_suffix_20261213\\ac7101\\ac7101_彩羽追寻愿望与忧全视频合集_严格无BGM__ja.mp4",
+          "probe_sha256": "C7516877AEB38B74171C0420A6E6B7396230D2D65CD4382422C1720D5E0906C5",
+          "sha256": "E662458C60DCD07451864EABB705411636070AAF7C799A5562CB49C7BD86D427",
+          "video_codec": "h264",
+          "width": 416
+        },
+        {
+          "audio_channels": 2,
+          "audio_codec": "aac",
+          "audio_sample_rate": 48000,
+          "duration_seconds": 127.8,
+          "edition": "zh",
+          "frame_count": 3834,
+          "frame_rate": "30/1",
+          "height": 232,
+          "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v340_story_distinct_suffix_20261213\\ac7101\\ac7101_彩羽追寻愿望与忧全视频合集_严格无BGM__zh.mp4",
+          "probe_sha256": "C7516877AEB38B74171C0420A6E6B7396230D2D65CD4382422C1720D5E0906C5",
+          "sha256": "453E032429EE4C5C45B968D3DD3964ED8191814983B16643AD54D868E880AE9B",
+          "video_codec": "h264",
+          "width": 416
+        }
+      ],
+      "review_group_id": "ac7101_exhaustive_native416_v340",
+      "title": "彩羽追寻愿望与忧全视频完整合集_ac7101",
+      "unique_complete_presentation_count": 3,
+      "unique_source_identity_count": 7
+    },
+    {
+      "audio_profile": "no_bgm",
+      "content_type": "story",
+      "event_container_count": 3,
+      "evidence": {
+        "kind": "digest_suffix_revision",
+        "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v340_story_distinct_suffix_20261213\\ac7102\\PRODUCTION_VERIFICATION.json",
+        "sha256": "601A3EEC5A0CA561D6DDE6F29569C50E737E5863AC37D94B128CC20B3CDC9A1B"
+      },
+      "family": "ac7102",
+      "media": [
+        {
+          "audio_channels": 2,
+          "audio_codec": "aac",
+          "audio_sample_rate": 48000,
+          "duration_seconds": 121.966667,
+          "edition": "none",
+          "frame_count": 3659,
+          "frame_rate": "30/1",
+          "height": 232,
+          "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v340_story_distinct_suffix_20261213\\ac7102\\ac7102_桃子协助寻找忧并向八千代道歉全视频合集_严格无BGM__none.mp4",
+          "probe_sha256": "834F9930CD8FE447C5C806C6AECD1B123B2EF97B73B66A1ACF785869F1D715BA",
+          "sha256": "7D357421766B315457B74A81B68EA4E801CDCB28B91F3BB9473AC8FFC9B3AA20",
+          "video_codec": "h264",
+          "width": 416
+        },
+        {
+          "audio_channels": 2,
+          "audio_codec": "aac",
+          "audio_sample_rate": 48000,
+          "duration_seconds": 121.966667,
+          "edition": "ja",
+          "frame_count": 3659,
+          "frame_rate": "30/1",
+          "height": 232,
+          "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v340_story_distinct_suffix_20261213\\ac7102\\ac7102_桃子协助寻找忧并向八千代道歉全视频合集_严格无BGM__ja.mp4",
+          "probe_sha256": "834F9930CD8FE447C5C806C6AECD1B123B2EF97B73B66A1ACF785869F1D715BA",
+          "sha256": "D912D7292124ED33A6D4B4D1C0E6563882AA4DDA3DE3B4B316FFACBB1D809FC1",
+          "video_codec": "h264",
+          "width": 416
+        },
+        {
+          "audio_channels": 2,
+          "audio_codec": "aac",
+          "audio_sample_rate": 48000,
+          "duration_seconds": 121.966667,
+          "edition": "zh",
+          "frame_count": 3659,
+          "frame_rate": "30/1",
+          "height": 232,
+          "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v340_story_distinct_suffix_20261213\\ac7102\\ac7102_桃子协助寻找忧并向八千代道歉全视频合集_严格无BGM__zh.mp4",
+          "probe_sha256": "834F9930CD8FE447C5C806C6AECD1B123B2EF97B73B66A1ACF785869F1D715BA",
+          "sha256": "2ADE6019599EAAD132B7C5CFC572A4C7CDF25CDAA8E6910CE1E5FA905F8E3BEB",
+          "video_codec": "h264",
+          "width": 416
+        }
+      ],
+      "review_group_id": "ac7102_exhaustive_native416_v340",
+      "title": "桃子协助寻找忧并向八千代道歉全视频完整合集_ac7102",
+      "unique_complete_presentation_count": 3,
+      "unique_source_identity_count": 7
+    },
+    {
+      "audio_profile": "no_bgm",
+      "content_type": "story",
+      "event_container_count": 3,
+      "evidence": {
+        "kind": "digest_suffix_revision",
+        "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v340_story_distinct_suffix_20261213\\ac7103\\PRODUCTION_VERIFICATION.json",
+        "sha256": "E794B71294DF18DD876DAFA6C3670DDBE52F5E9DD172790DF85165CB05BA9AD7"
+      },
+      "family": "ac7103",
+      "media": [
+        {
+          "audio_channels": 2,
+          "audio_codec": "aac",
+          "audio_sample_rate": 48000,
+          "duration_seconds": 124.633333,
+          "edition": "none",
+          "frame_count": 3739,
+          "frame_rate": "30/1",
+          "height": 232,
+          "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v340_story_distinct_suffix_20261213\\ac7103\\ac7103_鹤乃识破口寄神社与彩羽忧重逢幻象全视频合集_严格无BGM__none.mp4",
+          "probe_sha256": "354DAEA7F071A1F1FD9AAFD64A9D0C7DDDE81BEC7FF4E991166250601D2F559B",
+          "sha256": "0F734C90D7B577E665C49166F2DD5399CFA14901EE8423FACFBE8CBBA69C6F9E",
+          "video_codec": "h264",
+          "width": 416
+        },
+        {
+          "audio_channels": 2,
+          "audio_codec": "aac",
+          "audio_sample_rate": 48000,
+          "duration_seconds": 124.633333,
+          "edition": "ja",
+          "frame_count": 3739,
+          "frame_rate": "30/1",
+          "height": 232,
+          "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v340_story_distinct_suffix_20261213\\ac7103\\ac7103_鹤乃识破口寄神社与彩羽忧重逢幻象全视频合集_严格无BGM__ja.mp4",
+          "probe_sha256": "354DAEA7F071A1F1FD9AAFD64A9D0C7DDDE81BEC7FF4E991166250601D2F559B",
+          "sha256": "AD06676C46038CC4AA859D93CFC6173BA5DA597400B7B4E286D3F4406C2F9357",
+          "video_codec": "h264",
+          "width": 416
+        },
+        {
+          "audio_channels": 2,
+          "audio_codec": "aac",
+          "audio_sample_rate": 48000,
+          "duration_seconds": 124.633333,
+          "edition": "zh",
+          "frame_count": 3739,
+          "frame_rate": "30/1",
+          "height": 232,
+          "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v340_story_distinct_suffix_20261213\\ac7103\\ac7103_鹤乃识破口寄神社与彩羽忧重逢幻象全视频合集_严格无BGM__zh.mp4",
+          "probe_sha256": "354DAEA7F071A1F1FD9AAFD64A9D0C7DDDE81BEC7FF4E991166250601D2F559B",
+          "sha256": "7416AFF87E16C5FD2FBE6E8D111DDEB4A85DEB01E463BF04D694A7CCB3F27375",
+          "video_codec": "h264",
+          "width": 416
+        }
+      ],
+      "review_group_id": "ac7103_exhaustive_native416_v340",
+      "title": "鹤乃识破口寄神社与彩羽忧重逢幻象全视频完整合集_ac7103",
+      "unique_complete_presentation_count": 3,
+      "unique_source_identity_count": 7
+    },
+    {
+      "audio_profile": "no_bgm",
+      "content_type": "story",
+      "event_container_count": 3,
+      "evidence": {
+        "kind": "digest_suffix_revision",
+        "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v340_story_distinct_suffix_20261213\\ac7104\\PRODUCTION_VERIFICATION.json",
+        "sha256": "C6541877E8ACE5259F80E9D7FB239E559916635102C1DD84A2D7052C1E7A2F2A"
+      },
+      "family": "ac7104",
+      "media": [
+        {
+          "audio_channels": 2,
+          "audio_codec": "aac",
+          "audio_sample_rate": 48000,
+          "duration_seconds": 127.733333,
+          "edition": "none",
+          "frame_count": 3832,
+          "frame_rate": "30/1",
+          "height": 232,
+          "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v340_story_distinct_suffix_20261213\\ac7104\\ac7104_菲利希亚品尝幸运水与杏子听闻Magius计划全视频合集_严格无BGM__none.mp4",
+          "probe_sha256": "64FFC0A36004D2DA44D6C8DE2281E7B04ADBEF06C464EA56DB1F2906DA4D0AC9",
+          "sha256": "9C299A357DF411D3F56755A45E33DB3FF92FEF53BDFC0897C279F63461468716",
+          "video_codec": "h264",
+          "width": 416
+        },
+        {
+          "audio_channels": 2,
+          "audio_codec": "aac",
+          "audio_sample_rate": 48000,
+          "duration_seconds": 127.733333,
+          "edition": "ja",
+          "frame_count": 3832,
+          "frame_rate": "30/1",
+          "height": 232,
+          "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v340_story_distinct_suffix_20261213\\ac7104\\ac7104_菲利希亚品尝幸运水与杏子听闻Magius计划全视频合集_严格无BGM__ja.mp4",
+          "probe_sha256": "64FFC0A36004D2DA44D6C8DE2281E7B04ADBEF06C464EA56DB1F2906DA4D0AC9",
+          "sha256": "7B9F21F2967B1EC0E2CF25980FB3B8D4969ACC929B5CCDCD38F2D3C952522BE1",
+          "video_codec": "h264",
+          "width": 416
+        },
+        {
+          "audio_channels": 2,
+          "audio_codec": "aac",
+          "audio_sample_rate": 48000,
+          "duration_seconds": 127.733333,
+          "edition": "zh",
+          "frame_count": 3832,
+          "frame_rate": "30/1",
+          "height": 232,
+          "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v340_story_distinct_suffix_20261213\\ac7104\\ac7104_菲利希亚品尝幸运水与杏子听闻Magius计划全视频合集_严格无BGM__zh.mp4",
+          "probe_sha256": "64FFC0A36004D2DA44D6C8DE2281E7B04ADBEF06C464EA56DB1F2906DA4D0AC9",
+          "sha256": "1FC172F294D81EAF7B4666AC3CB1D79126BED6709DC30DE381ED01468139BEC4",
+          "video_codec": "h264",
+          "width": 416
+        }
+      ],
+      "review_group_id": "ac7104_exhaustive_native416_v340",
+      "title": "菲利希亚品尝幸运水与杏子听闻Magius计划全视频完整合集_ac7104",
+      "unique_complete_presentation_count": 3,
+      "unique_source_identity_count": 7
+    },
+    {
+      "audio_profile": "no_bgm",
+      "content_type": "story",
+      "event_container_count": 3,
+      "evidence": {
+        "kind": "digest_suffix_revision",
+        "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v340_story_distinct_suffix_20261213\\ac7105\\PRODUCTION_VERIFICATION.json",
+        "sha256": "1563D16D6A375A170204CC55D2D0FC20DE44522A1FCF89E18C86E6EFF5C94278"
+      },
+      "family": "ac7105",
+      "media": [
+        {
+          "audio_channels": 2,
+          "audio_codec": "aac",
+          "audio_sample_rate": 48000,
+          "duration_seconds": 122.166667,
+          "edition": "none",
+          "frame_count": 3665,
+          "frame_rate": "30/1",
+          "height": 232,
+          "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v340_story_distinct_suffix_20261213\\ac7105\\ac7105_爱说明愿望并呼唤纱奈走向外界全视频合集_严格无BGM__none.mp4",
+          "probe_sha256": "AAF074E76B14467C2A797E35FA8E5D82AD1C2EB7030F40759D1A9D78D74614C2",
+          "sha256": "59F67CDB6F25DA32D81B47ADE318E8DBE1BFD26FE2C4BE208083BE8E0F6B4020",
+          "video_codec": "h264",
+          "width": 416
+        },
+        {
+          "audio_channels": 2,
+          "audio_codec": "aac",
+          "audio_sample_rate": 48000,
+          "duration_seconds": 122.166667,
+          "edition": "ja",
+          "frame_count": 3665,
+          "frame_rate": "30/1",
+          "height": 232,
+          "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v340_story_distinct_suffix_20261213\\ac7105\\ac7105_爱说明愿望并呼唤纱奈走向外界全视频合集_严格无BGM__ja.mp4",
+          "probe_sha256": "AAF074E76B14467C2A797E35FA8E5D82AD1C2EB7030F40759D1A9D78D74614C2",
+          "sha256": "DFC3D5CC0FB00415EFC0870CDF1FEF7AE313911361BC8550EF422990EBC3A79C",
+          "video_codec": "h264",
+          "width": 416
+        },
+        {
+          "audio_channels": 2,
+          "audio_codec": "aac",
+          "audio_sample_rate": 48000,
+          "duration_seconds": 122.166667,
+          "edition": "zh",
+          "frame_count": 3665,
+          "frame_rate": "30/1",
+          "height": 232,
+          "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v340_story_distinct_suffix_20261213\\ac7105\\ac7105_爱说明愿望并呼唤纱奈走向外界全视频合集_严格无BGM__zh.mp4",
+          "probe_sha256": "AAF074E76B14467C2A797E35FA8E5D82AD1C2EB7030F40759D1A9D78D74614C2",
+          "sha256": "2798F2C22D038251EF02C5ED3BF1833B7DB96EF97BAA61211090FBFBE089BF0E",
+          "video_codec": "h264",
+          "width": 416
+        }
+      ],
+      "review_group_id": "ac7105_exhaustive_native416_v340",
+      "title": "爱说明愿望并呼唤纱奈走向外界全视频完整合集_ac7105",
+      "unique_complete_presentation_count": 3,
+      "unique_source_identity_count": 7
+    },
+    {
+      "audio_profile": "no_bgm",
+      "content_type": "story",
+      "event_container_count": 3,
+      "evidence": {
+        "kind": "digest_suffix_revision",
+        "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v340_story_distinct_suffix_20261213\\ac7106\\PRODUCTION_VERIFICATION.json",
+        "sha256": "07CB7C9ECDDC2AB75AACE2E77F478EFC708B6980E1A0CDBD95448C4F4E9CEA16"
+      },
+      "family": "ac7106",
+      "media": [
+        {
+          "audio_channels": 2,
+          "audio_codec": "aac",
+          "audio_sample_rate": 48000,
+          "duration_seconds": 123.5,
+          "edition": "none",
+          "frame_count": 3705,
+          "frame_rate": "30/1",
+          "height": 232,
+          "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v340_story_distinct_suffix_20261213\\ac7106\\ac7106_灯花与彩羽重新相识及麻美揭露魔法少女结局全视频合集_严格无BGM__none.mp4",
+          "probe_sha256": "B59DA109B0FCDB9F56D8B1E81B23F0A9B36DABE6B759355597726E6C28BC21EA",
+          "sha256": "EEA3D8C301E79D2E97BF1F73ECF3625B12745240C29B7E619BFC8EFB134DC9E8",
+          "video_codec": "h264",
+          "width": 416
+        },
+        {
+          "audio_channels": 2,
+          "audio_codec": "aac",
+          "audio_sample_rate": 48000,
+          "duration_seconds": 123.5,
+          "edition": "ja",
+          "frame_count": 3705,
+          "frame_rate": "30/1",
+          "height": 232,
+          "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v340_story_distinct_suffix_20261213\\ac7106\\ac7106_灯花与彩羽重新相识及麻美揭露魔法少女结局全视频合集_严格无BGM__ja.mp4",
+          "probe_sha256": "B59DA109B0FCDB9F56D8B1E81B23F0A9B36DABE6B759355597726E6C28BC21EA",
+          "sha256": "31B8E80B1326084C807F588521E098058EDAE1221B3E4E534F1AA9BE0FF4C132",
+          "video_codec": "h264",
+          "width": 416
+        },
+        {
+          "audio_channels": 2,
+          "audio_codec": "aac",
+          "audio_sample_rate": 48000,
+          "duration_seconds": 123.5,
+          "edition": "zh",
+          "frame_count": 3705,
+          "frame_rate": "30/1",
+          "height": 232,
+          "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v340_story_distinct_suffix_20261213\\ac7106\\ac7106_灯花与彩羽重新相识及麻美揭露魔法少女结局全视频合集_严格无BGM__zh.mp4",
+          "probe_sha256": "B59DA109B0FCDB9F56D8B1E81B23F0A9B36DABE6B759355597726E6C28BC21EA",
+          "sha256": "31687FDD26E4D12B9761A07E626CD3A3940E25B243824B3416319A5AC09C0279",
+          "video_codec": "h264",
+          "width": 416
+        }
+      ],
+      "review_group_id": "ac7106_exhaustive_native416_v340",
+      "title": "灯花与彩羽重新相识及麻美揭露魔法少女结局全视频完整合集_ac7106",
+      "unique_complete_presentation_count": 3,
+      "unique_source_identity_count": 7
+    },
+    {
+      "audio_profile": "no_bgm",
+      "content_type": "story",
+      "event_container_count": 3,
+      "evidence": {
+        "kind": "digest_suffix_revision",
+        "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v340_story_distinct_suffix_20261213\\ac7107\\PRODUCTION_VERIFICATION.json",
+        "sha256": "099B363FB51FB35E1A886A3BD78287EB49919CC5A398E14941D455FF348C17A8"
+      },
+      "family": "ac7107",
+      "media": [
+        {
+          "audio_channels": 2,
+          "audio_codec": "aac",
+          "audio_sample_rate": 48000,
+          "duration_seconds": 133.766667,
+          "edition": "none",
+          "frame_count": 4013,
+          "frame_rate": "30/1",
+          "height": 232,
+          "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v340_story_distinct_suffix_20261213\\ac7107\\ac7107_八千代追问Magius据点与黑江得知彩羽去向全视频合集_严格无BGM__none.mp4",
+          "probe_sha256": "3D6EEB9158B1361B6132A2EA20B8265663EC801F68592A98CAB0EEA47B2CC6D9",
+          "sha256": "3FA86C82F2C5F1CABCCA9F604ACE52374B7828E30F70C889B1647AC55CF76EC7",
+          "video_codec": "h264",
+          "width": 416
+        },
+        {
+          "audio_channels": 2,
+          "audio_codec": "aac",
+          "audio_sample_rate": 48000,
+          "duration_seconds": 133.766667,
+          "edition": "ja",
+          "frame_count": 4013,
+          "frame_rate": "30/1",
+          "height": 232,
+          "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v340_story_distinct_suffix_20261213\\ac7107\\ac7107_八千代追问Magius据点与黑江得知彩羽去向全视频合集_严格无BGM__ja.mp4",
+          "probe_sha256": "3D6EEB9158B1361B6132A2EA20B8265663EC801F68592A98CAB0EEA47B2CC6D9",
+          "sha256": "C47266B2374D3E41093869C0C5E848E72AF679ED9919AD0AB4DFCAC04D4483AC",
+          "video_codec": "h264",
+          "width": 416
+        },
+        {
+          "audio_channels": 2,
+          "audio_codec": "aac",
+          "audio_sample_rate": 48000,
+          "duration_seconds": 133.766667,
+          "edition": "zh",
+          "frame_count": 4013,
+          "frame_rate": "30/1",
+          "height": 232,
+          "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v340_story_distinct_suffix_20261213\\ac7107\\ac7107_八千代追问Magius据点与黑江得知彩羽去向全视频合集_严格无BGM__zh.mp4",
+          "probe_sha256": "3D6EEB9158B1361B6132A2EA20B8265663EC801F68592A98CAB0EEA47B2CC6D9",
+          "sha256": "C1AA7B401D735E4C9A7485150AECD1646BB99916834850EFB793F26439C00F14",
+          "video_codec": "h264",
+          "width": 416
+        }
+      ],
+      "review_group_id": "ac7107_exhaustive_native416_v340",
+      "title": "八千代追问Magius据点与黑江得知彩羽去向全视频完整合集_ac7107",
+      "unique_complete_presentation_count": 3,
+      "unique_source_identity_count": 7
+    }
+  ],
+  "schema": "magireco-native416-authoritative-longform-review-hub-plan-v1"
+}

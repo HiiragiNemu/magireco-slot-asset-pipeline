@@ -433,6 +433,12 @@ def _validate_evidence(
             validate_group(group, payload)
         except (ValueError, KeyError, TypeError, IndexError) as exc:
             raise ReviewHubError("countdown evidence drift") from exc
+    elif kind == "digest_suffix_revision":
+        from tools.frida_runtime_probe import repair_native416_story_digest as digest
+        try:
+            digest.validate(group, payload)
+        except (ValueError, KeyError, TypeError, IndexError, RuntimeError, OSError) as exc:
+            raise ReviewHubError(f"story digest evidence drift: {path}") from exc
     elif kind == "presentation_grid_revision":
         from tools.frida_runtime_probe import repair_native416_presentation_grid as grid
         try:
@@ -469,7 +475,7 @@ def _validate_evidence(
         if group["family"] in REPAIRED_CHAPTERS or group["family"] in PRIMING_FAMILIES:
             raise ReviewHubError("retired longform with invalid AAC timeline")
         _check_supplements(group, payload, media)
-    if kind in {"production_verification_media", "presentation_grid_revision",
+    if kind in {"production_verification_media", "presentation_grid_revision", "digest_suffix_revision",
                 "title_se_revision", "sample_clock_revision", "standby_source_collection",
                 "ranch_voice_captions", "countdown_all_results", "float_headroom_revision", "limiter_clock_revision",
                 "chapter_padding_revision", "exact_slot_alias_revision", "bus_leak_revision", "premia_voice_revision"}:
@@ -884,7 +890,12 @@ def _write_release_metadata(
             guide_lines.append("    - v272 只去除三处重复快门音效。重点复听 1:08.53、1:13.97、9:38.83 各约两秒。")
         elif group["family"] in REPAIRED_CHAPTERS:
             guide_lines.append("    - v265 音轨已重建。请重新打开文件，重点看章节切换和最后一句对白或音效。")
-        if group["family"] in PRIMING_FAMILIES:
+        if group["evidence"]["kind"] == "digest_suffix_revision":
+            cuts = json.loads(Path(group["evidence"]["path"]).read_text(encoding="utf-8"))["edit"]
+            t, u = [item["start_frame"]/30 for item in cuts[1:]]
+            guide_lines.append(f"    - v340：仅去掉两段逐帧相同且原事件无声的循环尾部。"
+                               f"请看 {t:.3f} 秒的第二章起点、{u:.3f} 秒的尾卡，以及保留的两段循环开头。")
+        elif group["family"] in PRIMING_FAMILIES:
             guide_lines.append("    - v267 保留画面，移除逐段 AAC 填充；复看 1:25 转场和 2:50 尾卡。")
         if group["family"] in {"ac0915", "ac4901", "ac4902"}:
             guide_lines.append("    - 公共无声尾段待复剪比较，本轮只复听，不定稿。")
@@ -1041,6 +1052,12 @@ def read_plan(plan_path: Path, _parents=()) -> dict[str, Any]:
     if base["schema"] != SCHEMA or plan["schema"] != SCHEMA:
         raise ReviewHubError("expected one complete base plan")
     previous = Path(base["hub_root"]) / "releases" / base["release_id"]
+    if plan["release_id"] == "authority_v23_35families_20261213":
+        from tools.frida_runtime_probe import repair_native416_story_digest as digest
+        try:
+            digest.guard(plan, base)
+        except (KeyError, ValueError, TypeError) as exc:
+            raise ReviewHubError("invalid v340 correction set") from exc
     grid_revision = plan["release_id"] == "authority_v22_35families_20261213"
     if grid_revision:
         from tools.frida_runtime_probe import repair_native416_presentation_grid as grid
@@ -1077,7 +1094,7 @@ def read_plan(plan_path: Path, _parents=()) -> dict[str, Any]:
         if grid_revision and group["evidence"]["kind"] == "presentation_grid_revision":
             continue  # guard fixes the parent and group set; validate() replays its original audio gates.
         if old_group["evidence"]["kind"] in {"bus_leak_revision", "exact_slot_alias_revision", "premia_voice_revision",
-                                             "presentation_grid_revision",
+                                             "presentation_grid_revision", "digest_suffix_revision",
                                              "ranch_voice_captions", "float_headroom_revision",
                                              "limiter_clock_revision"} and (
                 group["evidence"]["kind"] != old_group["evidence"]["kind"]):
@@ -1109,7 +1126,14 @@ def _check_bus_screen(plan, plan_digest):
         "authority_v20_35families_20261212": ("v313", "5A33648F3A8C96C809D2345BDEA24FB7106E55A53D394B76A1B0C4488D5E6EF3"),
         "authority_v21_35families_20261213": ("v317", "E06A13C3DAD7F1569192D492BCD5BB846BBE7D835104CB85E725777968354BEE"),
         "authority_v22_35families_20261213": ("v335", "22AD925F484CBB0208BDD08E488296039C499E5F53BF4B7DB389E7F601C38BF3"),
+        "authority_v23_35families_20261213": ("v341", "CE5D3D3B125F61958854F27131416A668C6F85ABD203707B24A32524D57CB67B"),
     }
+    if plan["release_id"] == "authority_v23_35families_20261213":
+        from tools.frida_runtime_probe import repair_native416_story_digest as digest
+        revised = {g["family"] for g in plan["groups"] if g["evidence"]["kind"] == digest.KIND}
+        if (plan_digest != "D7F2AC3E5218065D72DD32407E3501732D429DE7CBE78F9E9CBEA8C055F2F8E5"
+                or revised != digest.FAMILIES or plan != read_plan(digest.PLAN)):
+            raise ReviewHubError("unbound v340 content revision")
     if plan["release_id"] == "authority_v22_35families_20261213":
         from tools.frida_runtime_probe import repair_native416_presentation_grid as grid
         revised = {g["family"] for g in plan["groups"] if g["evidence"]["kind"] == grid.KIND}
