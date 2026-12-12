@@ -204,6 +204,13 @@ def extract_dgm_names(data: bytes) -> list[str]:
     result: list[str] = []
     for match in DGM_RE.finditer(data):
         value = match.group(1).decode("ascii")[:-4]
+        # A length-prefixed MovieLayer resource can start with an ASCII digit
+        # (e.g. 48-byte ac6004...dgm). Only strip it when BOTH the size and
+        # independently bracketed authored reference agree in this chunk.
+        raw = match.group(1)
+        if (match.group(0) == raw + b"\0" and raw[0] == len(raw)-1
+                and b"[" + raw[1:] + b"]\0" in data and b"[" + raw + b"]\0" not in data):
+            value = value[1:]
         if value not in result:
             result.append(value)
     return result

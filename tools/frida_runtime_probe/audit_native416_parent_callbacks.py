@@ -9,7 +9,6 @@ import argparse
 from collections import Counter, defaultdict
 import csv
 from pathlib import Path
-import re
 import struct
 import tempfile
 from zipfile import ZipFile
@@ -18,6 +17,7 @@ from . import audit_ac0101_native416_evidence as base
 from . import extract_gfdirection_scene_group_authority as gd
 from . import extract_named_z2d_chunks_from_apk as z2
 from .audit_ac0101_native416_evidence import check, load, rows
+from .native416_resource_names import motion_hosts
 from .build_ac0005_title_audio_revision import verified
 from .build_ac4001_standby_material import digest
 from .build_native416_authoritative_longform_review_hub import file_sha256, write_json
@@ -97,8 +97,7 @@ def scan_hosts(scene_names, gdb, starts, routes, families, catalog):
             rec = cuts[link["type3_ordinal"]]
             start = starts[i]+rec["offset"]
             blob = chunk[rec["offset"]:rec["offset"]+rec["total_size"]]
-            for match in re.finditer(rb"([A-Za-z0-9_]+)\.z2d\x00", blob):
-                host = match.group(1).decode("ascii")
+            for host in motion_hosts(blob):
                 if host not in catalog:
                     continue
                 check(link["instance_offset_frames"] == rec["scene_start_frame"] == 0

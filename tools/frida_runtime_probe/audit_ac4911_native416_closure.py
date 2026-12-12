@@ -208,8 +208,7 @@ def build(root):
                 node["digit_nodes"] = [s.decode() for s in re.findall(
                     rb"(ac8050_(?:null_uwa_suji_keta|tx_count_uwa_suji_[0-9]{4}))\x00", cut)]
                 check(len(node["digit_nodes"]) == 5, "unresolved numeric nodes changed")
-            for name in re.findall(rb"([A-Za-z0-9_]+)\.z2d\x00", cut):
-                host = name.decode()
+            for host in pc.motion_hosts(cut):
                 info = parse_host(data, names, host, blend, cut, callbacks)
                 node["hosts"].append(info)
                 for layer in info["layers"]:

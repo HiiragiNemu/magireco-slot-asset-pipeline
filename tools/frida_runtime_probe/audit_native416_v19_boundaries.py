@@ -1,11 +1,12 @@
 """Verify the v19 delta independently and pin two non-renderable families."""
 import argparse
 from pathlib import Path
-import re
 import struct
 from zipfile import ZipFile
 
 import numpy as np
+
+from .native416_resource_names import motion_hosts
 
 from . import build_ac4913_countdown as edit
 from .audit_ac0101_native416_evidence import check, load, ogg_samples
@@ -92,7 +93,7 @@ def check_counter(apk, files):
               and rec["name"] == link["target_name"] == scene and link["instance_offset_frames"] == 0,
               "result scene")
         blob = group[rec["offset"]:rec["offset"]+rec["total_size"]]
-        hosts = [n.decode() for n in re.findall(rb"([A-Za-z0-9_]+)\.z2d\x00", blob)]
+        hosts = motion_hosts(blob)
         check(hosts[1:5] == ["ac4006_AT_end_"+n for n in ("all_null", "tx_total", "tx_mai", "tx_g")],
               "counter bindings changed")
         movies = []

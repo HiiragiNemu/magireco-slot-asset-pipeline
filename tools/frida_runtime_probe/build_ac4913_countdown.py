@@ -8,13 +8,14 @@ from __future__ import annotations
 import argparse
 import json
 from pathlib import Path
-import re
 import struct
 import subprocess
 import tempfile
 from zipfile import ZipFile
 
 import numpy as np
+
+from .native416_resource_names import motion_hosts
 
 from . import build_ac4001_standby_material as st
 from .audit_ac0101_native416_evidence import check, load
@@ -113,7 +114,7 @@ def resolve_hosts(files, apk):
               and not link["instance_offset_frames"] and link["target_frame_count"] == rec["frame_count"]
               == frames, "parent timing")
         blob = chunk[rec["offset"]:rec["offset"]+rec["total_size"]]
-        refs = [n.decode() for n in re.findall(rb"([A-Za-z0-9_]+)\.z2d\x00", blob)]
+        refs = motion_hosts(blob)
         check(refs == ([OUTCOMES[row]] if alias else [COMMON, OUTCOMES[row]]), "alias host mismatch")
         keys = []
         for host in refs:
