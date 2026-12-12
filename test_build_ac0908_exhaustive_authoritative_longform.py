@@ -32,7 +32,8 @@ class BuildAc0908ExhaustiveAuthoritativeLongformTests(unittest.TestCase):
 
     def test_final_filter_has_fourteen_av_inputs_and_exact_tail(self):
         value = MODULE._final_filter()
-        self.assertIn("concat=n=14:v=1:a=1[v][a]", value)
+        self.assertIn("concat=n=14:v=1:a=1[v][pcm];[pcm]asettb=1/48000,asetpts=N[a]", value)
+        self.assertEqual(value.count("asettb=1/48000,asetpts=N"), 15)
         self.assertIn("atrim=start_sample=0:end_sample=264000", value)
         self.assertIn("atrim=start_sample=0:end_sample=796800", value)
 
@@ -40,6 +41,55 @@ class BuildAc0908ExhaustiveAuthoritativeLongformTests(unittest.TestCase):
         retained = {row[1] for row in MODULE.OUTCOMES.values()}
         self.assertEqual(retained, {1004, 1005, 1008, 1010})
         self.assertTrue(retained.isdisjoint({551, 552, 553}))
+
+    def test_outcome_binds_chapter_z2d_resource_and_effect_independently(self):
+        names = {"HATTEN": ("ac8005_kyo_hatten", 1005, 6974),
+                 "CZ": ("ac8005_kyo_magichalle", 1008, 6975),
+                 "WIN": ("ac8005_hat_WIN", 1010, 6970),
+                 "ZENCHOU": ("ac8005_kyo_choseiya", 1004, 6972)}
+        chunks, sources, scenes, sounds = {}, {}, [], []
+        for cut, title, _, events in MODULE.CHAPTERS:
+            if not cut.startswith("ac8004"):
+                continue
+            kind = title.removesuffix("结局")
+            source, effect, index = names[kind]
+            length = 60 if kind == "WIN" else 480
+            children = []
+            for host, name, i, start, size in [
+                ("ac8005_hat_" + kind, source, index, 18, length),
+                (MODULE.SHUTTER, MODULE.SHUTTER, 2432, 0, 30)
+            ]:
+                children.append(dict(type=20, name=host + ".z2d", motions=[
+                    dict(is_z2d_motion=True, keys=[dict(floats=[start, start + size - 1] * 3 + [-1])])]))
+                chunks[host] = dict(name=host, movie_layers=[
+                    dict(cri_lookup_base_name=name, z2d_reference=name + ".dgm",
+                         compiled_table_index=i, start_frame=0, frame_count=size, effective_renderer_state=1)])
+                sources[name] = dict(official_name=name, global_index=i, frame_count=size,
+                                     color_stream_index=0, alpha_stream_index=1)
+            scenes.append(dict(canonical_cut_name=cut, source_events=list(events), structure=dict(
+                cut_start_frame=0, cut_end_frame=17 + length, instance_offset_frames=0,
+                nodes=[dict(children=[dict(type=8, children=children)])])))
+            for event in events:
+                sounds.append(dict(event=event, components=[
+                    dict(leaf_sound_code=code, start_ms=start, volume_kind_value=1)
+                    for code, start in ((1035, 0), (1036, 719), (effect, 710))]))
+        args = (dict(canonical_visible_scenes=scenes, event_audio=sounds),
+                dict(z2d_chunks=list(chunks.values())), dict(artifacts=list(sources.values())))
+        results = MODULE._outcome_bindings(*args)
+        self.assertEqual(results["CZ"]["source"], "ac8005_kyo_magichalle")
+        self.assertEqual(results["ZENCHOU"]["source"], "ac8005_kyo_choseiya")
+        chunks["ac8005_hat_CZ"]["movie_layers"][0]["compiled_table_index"] = 6972
+        with self.assertRaisesRegex(RuntimeError, "binding mismatch"):
+            MODULE._outcome_bindings(*args)
+
+    def test_overlay_does_not_discard_initial_result_frames(self):
+        graph = ";".join(MODULE._overlap_filter(60, 145))
+        self.assertNotIn("trim=start_frame=12", graph)
+        self.assertIn("duration=0.6", graph)
+        self.assertIn("[under][s]overlay=eof_action=pass:repeatlast=0", graph)
+        self.assertIn("stop=67,", graph)
+        with self.assertRaisesRegex(RuntimeError, "truncating"):
+            MODULE._overlap_filter(480, 497)
 
     def test_argb_reconstruction_vflips_both_streams_once_without_hflip(self):
         value = ";".join(MODULE._argb_filter(3, "x", 60, True))

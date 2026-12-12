@@ -241,7 +241,7 @@ def render_event(
         parts.append(
             f"[{first_audio_index + index}:a]aresample=48000,"
             "aformat=sample_rates=48000:channel_layouts=stereo,"
-            f"adelay={delay_samples}S:all=1,asetpts=PTS-STARTPTS[{label}]"
+            f"adelay={delay_samples}S:all=1,asettb=1/48000,asetpts=N[{label}]"
         )
         audio_labels.append(f"[{label}]")
     samples = presentation_frames * SAMPLES_PER_FRAME
@@ -249,7 +249,7 @@ def render_event(
         "".join(audio_labels)
         + f"amix=inputs={len(audio_labels)}:duration=longest:normalize=0,"
         f"apad=whole_len={samples},atrim=end_sample={samples},"
-        "asetpts=PTS-STARTPTS[a]"
+        "asettb=1/48000,asetpts=N[a]"
     )
     output.parent.mkdir(parents=True, exist_ok=True)
     command += ["-filter_complex", ";".join(parts), "-map", "[v]", "-map", "[a]"]
@@ -301,10 +301,10 @@ def render_none_longform(
         samples = frames * SAMPLES_PER_FRAME
         parts += [
             f"[{index}:v]trim=end_frame={frames},setpts=PTS-STARTPTS[v{index}]",
-            f"[{index}:a]atrim=end_sample={samples},asetpts=PTS-STARTPTS[a{index}]",
+            f"[{index}:a]atrim=end_sample={samples},asettb=1/48000,asetpts=N[a{index}]",
         ]
     chain = "".join(f"[v{i}][a{i}]" for i in range(len(order)))
-    parts.append(f"{chain}concat=n={len(order)}:v=1:a=1[v][a]")
+    parts.append(f"{chain}concat=n={len(order)}:v=1:a=1[v][pcm];[pcm]asettb=1/48000,asetpts=N[a]")
     metadata_index = len(order)
     output.parent.mkdir(parents=True, exist_ok=True)
     command += [

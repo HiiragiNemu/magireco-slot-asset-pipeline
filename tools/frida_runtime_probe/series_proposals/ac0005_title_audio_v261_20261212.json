@@ -1,0 +1,50 @@
+{
+  "schema": "magireco-ac0005-title-audio-revision-v1",
+  "output_root": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v261_ac0005_title_se_revision_20261212",
+  "inputs": {
+    "video": {
+      "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v252_ac0005_exhaustive_authoritative_longform_20260824\\HUMAN_REVIEW\\none\\ac0005_调整屋会谈完整章节（标题入口与无标题路线去重）_严格无BGM__none.mp4",
+      "sha256": "34F8732EEBD3C55F500784AE6CFDEB55EABB35D3848973D2AA177B7BD326D5CD"
+    },
+    "visual_manifest": {
+      "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v252_ac0005_exhaustive_authoritative_longform_20260824\\manifests\\PRODUCTION_MANIFEST.json",
+      "sha256": "0505301FA51BA2C1F096C04799FA00354F1FA7DF7E75854F1C3A495A5C727257"
+    },
+    "visual_qa": {
+      "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v252_ac0005_exhaustive_authoritative_longform_20260824\\manifests\\QA_REPORT.json",
+      "sha256": "540F6B74D629834F1B4D4748B03DEB56B300D2DF303D96C5B66CB58F3F3033BA"
+    },
+    "visual_plan": {
+      "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v252_ac0005_exhaustive_authoritative_longform_20260824\\manifests\\PLAN_SNAPSHOT.json",
+      "sha256": "86FF03DEEE7A891149640C8C798FB2646DF3C9F5D282738E5267B19B7548B195"
+    },
+    "binary": {
+      "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\ida_static_scheduler_analysis_v1_20260808\\sample\\libGameProc.so",
+      "sha256": "5A0AE3CE7F25B89A3B9A13D11BF36AAA1DE04FACEB612357FA04F42426F17EBF"
+    },
+    "routes": {
+      "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\native_dirinfo_event_tables_v255_20260824\\dirinfo_event_routes.csv",
+      "sha256": "25A9393DF3C94633EDBCC5916BAFD480D8D5C6FD435147687F3031DA28027670"
+    },
+    "events": {
+      "path": "D:\\magia\\MyProducts\\casino\\magireco_bili_fulltest_20260603\\event_timeline_official\\event_timeline_events.csv",
+      "sha256": "189AD5ACFD183068BCC446A737FFF12A36AD1861C745D41A8B604DAECDE77BCB"
+    },
+    "sounds": {
+      "path": "D:\\magia\\MyProducts\\casino\\magireco_bili_fulltest_20260603\\event_timeline_official\\event_timeline_sounds.csv",
+      "sha256": "DF87F7DBE56AF41BDD1FB047EFF5A0D253C1405C290551541AA7913BE5C621C5"
+    },
+    "components": {
+      "path": "D:\\magia\\MyProducts\\casino\\magireco_bili_fulltest_20260603\\event_timeline_official\\event_audio_components.csv",
+      "sha256": "9E7A1B1F2948305E1472BDEF7DD9713B7E271FCB4A0DFDA91E456F58A382602B"
+    },
+    "reqdata": {
+      "path": "D:\\magia\\MyProducts\\casino\\com.universal777.magireco-Ga9DaxEd9F9Lqn9OVKVSfw==\\asset_manifests\\sound_request_struct_reqdata.csv",
+      "sha256": "B6270A5F65286BEE328672E6B10BE249E474DF0E4786BCE75800C387AC3BC17A"
+    },
+    "se": {
+      "path": "D:\\magia\\MyProducts\\casino\\magireco_bili_fulltest_20260603\\audio_assets\\audio\\ogg_raw\\snd_02300_bank07_ogg_04701.ogg",
+      "sha256": "8980E57106DC952B90F506B5BF5F080246C3822981879C3D9EB8F8D81B974976"
+    }
+  }
+}

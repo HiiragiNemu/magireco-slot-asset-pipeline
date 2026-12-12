@@ -106,7 +106,7 @@ def render_007(ffmpeg: str, authority: dict, output: Path, log: Path) -> None:
         "[m][l]concat=n=2:v=1:a=0,tpad=stop_mode=clone:stop_duration=2,"
         "trim=end_frame=165,setpts=PTS-STARTPTS[v]",
         "[2:a]aresample=48000,aformat=sample_rates=48000:channel_layouts=stereo,"
-        "apad=whole_len=264000,atrim=end_sample=264000,asetpts=PTS-STARTPTS[a]",
+        "apad=whole_len=264000,atrim=end_sample=264000,asettb=1/48000,asetpts=N[a]",
     ]
     command = [ffmpeg, "-nostdin", "-y", "-hide_banner", "-loglevel", "error"]
     for item in (main, loop, audio):
@@ -175,10 +175,10 @@ def render_final(
         end_sample = end * SAMPLES_PER_FRAME
         parts += [
             f"[{index}:v]trim=start_frame={start}:end_frame={end},setpts=PTS-STARTPTS[v{index}]",
-            f"[{index}:a]atrim=start_sample={start_sample}:end_sample={end_sample},asetpts=PTS-STARTPTS[a{index}]",
+            f"[{index}:a]atrim=start_sample={start_sample}:end_sample={end_sample},asettb=1/48000,asetpts=N[a{index}]",
         ]
     chain = "".join(f"[v{i}][a{i}]" for i in range(len(sources)))
-    parts.append(f"{chain}concat=n={len(sources)}:v=1:a=1[v][a]")
+    parts.append(f"{chain}concat=n={len(sources)}:v=1:a=1[v][pcm];[pcm]asettb=1/48000,asetpts=N[a]")
     command += [
         "-filter_complex", ";".join(parts), "-map", "[v]", "-map", "[a]",
         "-map_metadata", str(len(sources)),
@@ -252,9 +252,33 @@ def validate_authority(authority: dict) -> None:
         raise RuntimeError("machine vision authority flag changed")
 
 
+def revised_outcomes(authority: dict, manifest: Path) -> dict:
+    """Use only the corrected ac0908 visual contract, never the older v102 clips."""
+    data = read_json(manifest)
+    if data.get("schema") != "ac0908_exhaustive_authoritative_longform_v3":
+        raise RuntimeError("retired or missing shared shutter contract")
+    expected = {"ac0911_013": ("HATTEN", 6974, 1005), "ac0911_014": ("CZ", 6975, 1008),
+                "ac0911_015": ("WIN", 6970, 1010), "ac0911_016": ("ZENCHOU", 6972, 1004)}
+    mapped = {}
+    for event, (name, index, effect) in expected.items():
+        old = authority["shared_exact_outcomes"][event]
+        row = data["outcome_bindings"][name]
+        source = manifest.parents[1] / "intermediate" / (name.lower() + ".mp4")
+        if ((row["cri_index"], row["effect"], row["result_start"], row["shutter_end_exclusive"])
+                != (index, effect, 18, 30) or Path(old["path"]).stem != name.lower()
+                or old["presentation_frames"] != row["total_frames"]
+                or [q["sound_id"] for q in old["audio"]] != [1035, 1036, effect]
+                or not source.is_file()
+                or not all(str(source) in data["edition_source_inputs"][k] for k in EDITIONS)):
+            raise RuntimeError(f"unverified shared shutter: {name}")
+        mapped[event] = {**old, "path": str(source)}
+    return {**authority, "shared_exact_outcomes": mapped}
+
+
 def build(args: argparse.Namespace) -> Path:
     authority = read_json(args.authority)
     validate_authority(authority)
+    authority = revised_outcomes(authority, args.shutter_manifest.resolve())
     output_root = args.output_root.resolve()
     if output_root.exists():
         raise RuntimeError(f"immutable output already exists: {output_root}")
@@ -316,6 +340,8 @@ def build(args: argparse.Namespace) -> Path:
             "exact_duplicate_surplus_count": 0,
             "chapters": authority["chapters"],
             "authority": {"path": str(args.authority.resolve()), "sha256": file_sha256(args.authority)},
+            "shutter_revision": {"path": str(args.shutter_manifest.resolve()),
+                                 "sha256": file_sha256(args.shutter_manifest)},
             "edition_source_inputs": edition_sources,
             "outputs": outputs,
             "excluded": {
@@ -369,6 +395,7 @@ def build(args: argparse.Namespace) -> Path:
 def parser() -> argparse.ArgumentParser:
     value = argparse.ArgumentParser()
     value.add_argument("--authority", type=Path, required=True)
+    value.add_argument("--shutter-manifest", type=Path, required=True, help="corrected ac0908 manifest")
     value.add_argument("--output-root", type=Path, required=True)
     value.add_argument("--ffmpeg", default="ffmpeg")
     value.add_argument("--ffprobe", default="ffprobe")

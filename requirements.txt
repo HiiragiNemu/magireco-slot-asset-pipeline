@@ -4,3 +4,6 @@ requests>=2.31
 tqdm>=4.66
 mitmproxy>=10
 fonttools>=4.61.1
+# Native-416 evidence, decoded PCM and shutter checks.
+numpy>=1.26
+pyelftools>=0.30

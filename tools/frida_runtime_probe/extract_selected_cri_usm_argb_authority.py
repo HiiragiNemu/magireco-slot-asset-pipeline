@@ -168,6 +168,13 @@ def validate_argb_streams(probe: dict[str, Any], name: str) -> dict[str, Any]:
     }
 
 
+def production_disposition(names: Iterable[str]) -> str:
+    # A caller-supplied list verifies stream layout only, not a family's cue sheet.
+    if tuple(names) == EXPECTED_NAMES:
+        return "READY_FOR_ALPHA_EXACT_AC0908_COMPOSITION"
+    return "ARGB_STREAMS_VERIFIED_ONLY_EVENT_COMPOSITION_REQUIRED"
+
+
 def build(
     catalog_path: Path,
     main_bin: Path,
@@ -233,7 +240,7 @@ def build(
             "legacy_single_stream_mp4_is_not_sufficient_for_layer_composition": True,
             "runtime_argb32_path_exact": True,
             "machine_vision_used_as_authority": False,
-            "production_disposition": "READY_FOR_ALPHA_EXACT_AC0908_COMPOSITION",
+            "production_disposition": production_disposition(selected_names),
         },
     }
 

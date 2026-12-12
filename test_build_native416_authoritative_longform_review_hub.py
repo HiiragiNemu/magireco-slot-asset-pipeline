@@ -12,7 +12,7 @@ from tools.frida_runtime_probe import (
 
 def media_probe(frame_count=300):
     return {
-        "duration_seconds": 10.0,
+        "duration_seconds": frame_count / 30,
         "frame_count": frame_count,
         "width": 416,
         "height": 232,
@@ -81,6 +81,31 @@ class Native416ReviewHubTests(unittest.TestCase):
         with self.assertRaises(hub.ReviewHubError):
             hub.safe_filename("bad/name_ac1101", "zh")
 
+    def test_v11_revision_replaces_only_six_clock_repairs_with_pinned_base(self):
+        folder = Path(hub.__file__).parent / "series_proposals"
+        base = hub.read_plan(folder / "native416_authoritative_longform_review_hub_v10_20261212.json")
+        plan = hub.read_plan(folder / "native416_authoritative_longform_review_hub_v11_20261212.json")
+        self.assertEqual([x["family"] for x, y in zip(base["groups"], plan["groups"]) if x != y],
+                         list(hub.REPAIRED_CHAPTERS))
+        self.assertEqual(len(plan["groups"]), 33)
+        self.assertEqual(len({x["sha256"] for g in plan["groups"] for x in g["media"]}), 77)
+        self.assertFalse(any("v102_ac0908" in x["path"] or "v252_ac0005" in x["path"]
+                             for g in plan["groups"] for x in g["media"]))
+
+    def test_revision_requires_known_sibling_and_digest(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp) / "base.json"
+            rev = Path(tmp) / "revision.json"
+            hub.write_json(base, self.make_plan(Path(tmp)))
+            hub.write_json(rev, {"schema": hub.SCHEMA, "release_id": "test_update",
+                                 "base_plan": {"filename": base.name, "sha256": hub.file_sha256(base)},
+                                 "replace_groups": [{"family": "ac0002"}]})
+            with self.assertRaisesRegex(hub.ReviewHubError, "unknown replacement"):
+                hub.read_plan(rev)
+            base.write_bytes(b"{}")
+            with self.assertRaisesRegex(hub.ReviewHubError, "base plan mismatch"):
+                hub.read_plan(rev)
+
     def test_media_contract_rejects_non_native_canvas(self):
         expected = media_probe()
         actual = dict(expected, width=512)
@@ -88,9 +113,67 @@ class Native416ReviewHubTests(unittest.TestCase):
             hub.validate_media_contract(expected, actual, "fixture")
 
     def test_plan_rejects_quarantined_family(self):
+        self.assertFalse(hub.excluded("Temp/tmp1807b441/PRODUCTION_VERIFICATION.json"))
+        for label in ("P16", "new_p17_v2", "P18修订", "v252_ac0005", "v216_ac0917"):
+            self.assertTrue(hub.excluded(label))
         with tempfile.TemporaryDirectory() as tmp:
             plan = self.make_plan(Path(tmp), family="ac6003")
             with self.assertRaisesRegex(hub.ReviewHubError, "quarantined"):
+                hub.validate_plan(plan)
+
+    def test_bad_duration_or_negative_timing_gate(self):
+        for duration in (float("nan"), 9, 0):
+            probe = dict(media_probe(), duration_seconds=duration)
+            with self.assertRaisesRegex(hub.ReviewHubError, "duration_seconds"):
+                hub.validate_media_contract(probe, probe, "fixture")
+        with tempfile.TemporaryDirectory() as tmp:
+            plan = self.make_plan(Path(tmp))
+            group = plan["groups"][0]
+            binding = group["evidence"]
+            path = Path(binding["path"])
+            payload = json.loads(path.read_text(encoding="utf-8"))
+            for key, value in (("child_local_only_timing_leak_count", 1),
+                               ("blocked_p16_p17_p18_leak_count", 1),
+                               ("strict_no_bgm", False)):
+                hub.write_json(path, {**payload, key: value})
+                binding["sha256"] = hub.file_sha256(path)
+                with self.assertRaisesRegex(hub.ReviewHubError, "unsafe timing or audio"):
+                    hub.validate_plan(plan)
+
+    @mock.patch.object(hub, "probe_media", return_value=media_probe())
+    def test_reject_duplicate_media_and_with_bgm(self, _probe):
+        with tempfile.TemporaryDirectory() as tmp:
+            plan = self.make_plan(Path(tmp))
+            group = plan["groups"][0]
+            group["audio_profile"] = "with_bgm"
+            with self.assertRaisesRegex(hub.ReviewHubError, "audio profile"):
+                hub.validate_plan(plan)
+            group["audio_profile"] = "no_bgm"
+            group["media"][1] = dict(group["media"][0], edition="ja")
+            binding = group["evidence"]
+            path = Path(binding["path"])
+            hub.write_json(path, {"status": "AUTOMATED_QA_PASSED_HUMAN_PLAYBACK_REQUIRED",
+                                  "media": group["media"]})
+            binding["sha256"] = hub.file_sha256(path)
+            with self.assertRaisesRegex(hub.ReviewHubError, "duplicate review media"):
+                hub.validate_plan(plan)
+
+    def test_silent_scene_is_not_proof_of_no_event_sound(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            plan = self.make_plan(root, family="ac0005")
+            group = plan["groups"][0]
+            group["media"] = group["media"][:1]
+            path = root / "components.csv"
+            path.write_text("root,leaf_request_id,start_ms,leaf_sound_code,event_key\n"
+                            "ac0005,679,0,2300,*LcFELU7\n", encoding="utf-8")
+            plan["singleton_component_audit"] = {"path": str(path), "sha256": hub.file_sha256(path)}
+            with self.assertRaisesRegex(hub.ReviewHubError, "ac0005 title SE"):
+                hub.validate_plan(plan)
+            group["evidence"]["kind"] = "title_se_revision"
+            hub._check_singletons(plan, [group])
+            path.write_bytes(b"root\n")
+            with self.assertRaisesRegex(hub.ReviewHubError, "digest mismatch"):
                 hub.validate_plan(plan)
 
     @mock.patch.object(hub, "probe_media", side_effect=lambda *_args, **_kwargs: media_probe())
@@ -249,8 +332,11 @@ class Native416ReviewHubTests(unittest.TestCase):
                     }
                 ],
             }
-            validated = hub.validate_plan(plan)
-            self.assertEqual(validated[0]["family"], "ac7101")
+            with self.assertRaisesRegex(hub.ReviewHubError, "retired longform"):
+                hub.validate_plan(plan)
+            plan["groups"][0].update(family="ac0998", review_group_id="ac0998_exhaustive",
+                                     title="测试完整合集_ac0998")
+            self.assertEqual(hub.validate_plan(plan)[0]["family"], "ac0998")
 
     @mock.patch.object(hub, "probe_media", side_effect=lambda *_args, **_kwargs: media_probe(frame_count=5515))
     def test_editorial_authority_accepts_duplicate_free_triple_edition_group(self, _probe):
@@ -299,8 +385,11 @@ class Native416ReviewHubTests(unittest.TestCase):
                     "media": media,
                 }],
             }
-            validated = hub.validate_plan(plan)
-            self.assertEqual(validated[0]["family"], "ac0911")
+            with self.assertRaisesRegex(hub.ReviewHubError, "retired longform"):
+                hub.validate_plan(plan)
+            plan["groups"][0].update(family="ac0999", review_group_id="ac0999_exhaustive",
+                                     title="测试完整合集_ac0999")
+            self.assertEqual(hub.validate_plan(plan)[0]["family"], "ac0999")
 
     @mock.patch.object(hub, "probe_media", side_effect=lambda *_args, **_kwargs: media_probe())
     def test_build_publishes_three_hardlinks_and_metadata(self, _probe):
@@ -314,6 +403,8 @@ class Native416ReviewHubTests(unittest.TestCase):
             self.assertTrue((release / "READY").is_file())
             index = json.loads((release / "HUMAN_REVIEW_INDEX.json").read_text(encoding="utf-8"))
             self.assertEqual(len(index), 3)
+            self.assertEqual([x["edition"] for x in index if x["primary_review"]], ["zh"])
+            self.assertTrue((release / "ONE_PER_GROUP.csv").is_file())
             for row in index:
                 self.assertTrue(os.path.samefile(row["source_file"], row["review_file"]))
             record = json.loads((release / "VERIFICATION_RECORD.json").read_text(encoding="utf-8"))

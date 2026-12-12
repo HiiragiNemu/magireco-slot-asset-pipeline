@@ -6,16 +6,15 @@
 这不是仅按文件名拼接视频的工具，也不以逐局触发全部演出为目标。代码分析用于确定内容全集、
 分支、层级和调度规则；有限动态采样用于验证仍有疑问的时序与参数。
 
-## 当前状态 · 2026-10-03
+## 当前状态 · 2026-12-12
 
 - 唯一开发及默认分支：`codex/corrected-runtime-pipeline`。本项目不另开分支或 PR。
-- 最新代码整合基线：[70b925c](https://github.com/HiiragiNemu/magireco-slot-asset-pipeline/commit/70b925c7d1e90e18113bb6a4ed67299f7eab7afb)，
-  已纳入此前 112 项代码、测试、计划与文档积压，并修正历史输入绑定及 Git 换行导致的哈希风险。
-- 该基线全仓回归：**1013 通过、4 跳过、0 失败**。这是代码测试结果，不是人工播放批准。
-- 已有静态内容全集盘点、event-global 音画调度、分层／循环／尾帧分析、精确去重和长片构建流程；
-  **全项目尚未穷尽完成**。已提交 ac0001–ac0005 等后续长片计划，仍需与集中审查索引逐项衔接。
-- 现存原生 416 集中审查批次为 **20 个内容组、48 个语言／伴随版本文件**，状态
-  `HUMAN_PLAYBACK_REQUIRED`。这是一个已发布审查批次，不是全项目库存总数，也不是 48 部独立作品。
+- 原生 416×232 集中审查入口 v12：**33 组、77 个文件**。22 组三版、10 组仅 NONE、1 组纯素材。
+  每组选一版约 92 分 10 秒。全部为待人工播放候选，不是已批准投稿清单。
+- 当前 416 来源表覆盖 **116 个系列**：33 个已有候选，58 个待代码审计，20 个待分类，5 个隔离。
+  差额 83 是未进入本入口的系列，不代表还差 83 部成片。其他尺寸及 with-BGM 不在此分母内。
+- 已修复 ac0005 标题音效、ac0908 / ac0911 的结局画面与重叠区，以及 13 组的音频时间轴。
+  [复核依据、复现和剩余问题](docs/research/2026-12-12-native416-review-and-sample-clock.md)。
 - P16／ac6003、P17／ac6004、P18／ac6005，以及未闭合的 child-local → event-global 时序继续隔离。
   旧 v24/v25 的 QA、旧 READY 数字或历史人工批准不能自动外推到后续重建版本。
 
@@ -57,24 +56,19 @@
 
 ## 人工审查入口（本地 D:）
 
-稳定指针：
+直接打开此目录（稳定的 NTFS 目录联接，无需遍历 releases）：
 
 ```text
-D:\magia\MyProducts\casino\magireco_corrected_research_20260612\manual_review_hub_v2_flat\CURRENT_NATIVE416_EXHAUSTIVE.json
+D:\magia\MyProducts\casino\magireco_corrected_research_20260612\manual_review_native416_authoritative_longforms\CURRENT_REVIEW
 ```
 
-截至本页更新，指向：
-
-```text
-D:\magia\MyProducts\casino\magireco_corrected_research_20260612\manual_review_hub_v2_flat\releases\native416_exhaustive_new_standard_v144_20260824
-```
-
-从该目录的 `00_START_HERE.md` 开始，再按 `ZH`／`JP`／`NONE` 查看 `story`、`routes`、
+从该目录的 `00_START_HERE.md` 开始，或用 `ONE_PER_GROUP.csv` 每组先看一次（优先中文）。
+按 `ZH`／`JP`／`NONE` 查看 `story`、`routes`、
 `gameplay_effect`；纯素材集中在 `MATERIAL`。MP4 平铺，不要求人类逐个进入 family/event 目录。
 该批次使用同盘 NTFS 硬链接，不另复制媒体。`JP` 是目录显示名，对应计划中的 `ja`。
 
-以上 20 组仍是待审候选，不是投稿目录。GitHub 不携带这些本地视频，克隆仓库不会获得成片。
-旧 `CURRENT_PRODUCTION.json`、`00_BILIBILI_统一入口`、分散版本目录及七月分 P 数字只保留来源意义，
+同一硬链接请只读播放；原地修改会改到生产源。GitHub 不携带这些本地视频。
+旧 `CURRENT_NATIVE416_EXHAUSTIVE.json`（v144）、`CURRENT_PRODUCTION.json`、`00_BILIBILI_统一入口` 只保留来源意义，
 不应与本页入口混用。新增内容先更新绑定清单与统一索引，不另造零碎人类审查入口。
 
 ## 仓库与本地数据的边界
@@ -117,11 +111,12 @@ python -B -m unittest
 
 ## 研究导航与历史边界
 
-- [ac0908 全入口／结局代码权威复核](docs/research/2026-08-24-ac0908-exhaustive-authority-after-reverse.md)
+- [v12 原生 416 审查计划](tools/frida_runtime_probe/series_proposals/native416_authoritative_longform_review_hub_v12_20261212.json)
+- [ac0908 历史复核（结局映射已被 12 月记录纠正）](docs/research/2026-08-24-ac0908-exhaustive-authority-after-reverse.md)
 - [ac1102 旧长片与新内容全集复核](docs/research/2026-08-24-ac1102-legacy-longform-code-authority.md)
 - [ac7205 代码权威与长片重建](docs/research/2026-08-24-ac7205-code-authority-and-v150-production.md)
 - [原生 416 静态来源全集构建器](tools/frida_runtime_probe/build_native416_static_source_universe.py)
-- [ac0005 穷尽去重长片计划](tools/frida_runtime_probe/series_proposals/exhaustive_unique_longform_ac0005_v252_20260824.json)
+- [ac0005 标题 SE 修正计划](tools/frida_runtime_probe/series_proposals/ac0005_title_audio_v261_20261212.json)
 - [研究记录目录](docs/research/)
 
 带日期的报告保留其当时观察，不因本页更新而重写成今天的结论。

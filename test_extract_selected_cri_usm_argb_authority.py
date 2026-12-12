@@ -7,6 +7,8 @@ from pathlib import Path
 
 from tools.frida_runtime_probe.extract_selected_cri_usm_argb_authority import (
     CriArgbError,
+    EXPECTED_NAMES,
+    production_disposition,
     read_offsets,
     select_catalog_rows,
     slice_bounds,
@@ -15,6 +17,13 @@ from tools.frida_runtime_probe.extract_selected_cri_usm_argb_authority import (
 
 
 class SelectedCriUsmArgbAuthorityTests(unittest.TestCase):
+    def test_custom_source_set_is_not_an_ac0908_production_permit(self):
+        self.assertEqual(production_disposition(EXPECTED_NAMES),
+                         "READY_FOR_ALPHA_EXACT_AC0908_COMPOSITION")
+        for names in (["ac0101_001"], EXPECTED_NAMES[1:], [*EXPECTED_NAMES, "ac0101_001"]):
+            self.assertEqual(production_disposition(names),
+                             "ARGB_STREAMS_VERIFIED_ONLY_EVENT_COMPOSITION_REQUIRED")
+
     def test_reads_monotonic_offsets_and_appends_package_end(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)

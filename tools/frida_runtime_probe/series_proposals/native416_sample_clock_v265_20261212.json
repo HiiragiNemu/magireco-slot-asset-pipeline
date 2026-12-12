@@ -1,0 +1,77 @@
+{
+  "base_plan": {
+    "filename": "native416_authoritative_longform_review_hub_v10_20261212.json",
+    "sha256": "1A9588875976D7DD736A1EC7D3EB8D20ADDCE49E553310D6CE7550D777C5EA7C"
+  },
+  "output": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v265_native416_sample_clock_20261212",
+  "binary": {
+    "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\ida_static_scheduler_analysis_v1_20260808\\sample\\libGameProc.so",
+    "sha256": "5A0AE3CE7F25B89A3B9A13D11BF36AAA1DE04FACEB612357FA04F42426F17EBF"
+  },
+  "visual_revision": {
+    "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v264_ac0908_outcome_overlap_20261212\\manifests\\PRODUCTION_MANIFEST.json",
+    "sha256": "2986714E515C8A8136C7DC2130674478C24309CAB944CDD2BAAF2BB29AD09230"
+  },
+  "scene": {
+    "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\runtime_ac0908_scene_motion_v105_editorial_exhaustive_authority_20260823\\AC0908_RUNTIME_UNIQUE_SCENE_AUTHORITY.json",
+    "sha256": "AE79E7506486BAD58485FCA58E3FCEE6E64063C7292E1706732FACF9725BC087"
+  },
+  "families": {
+    "ac0908": {
+      "production": {
+        "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v102_ac0908_exhaustive_authoritative_20260823\\manifests\\PRODUCTION_MANIFEST.json",
+        "sha256": "40466EDBD66CBDBE512EF5F2B2A3A761CA96537DB54A903CEA55890886349D11"
+      }
+    },
+    "ac0911": {
+      "production": {
+        "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v157_ac0911_exhaustive_authoritative_20260824\\manifests\\PRODUCTION_MANIFEST.json",
+        "sha256": "627AF80505E662D8774A8CC58C1EAA54AD01713892A0D0BB2B5AEA8CED93DC97"
+      },
+      "authority": {
+        "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\ac0911_exhaustive_native416_authority_v156r1_20260824\\AC0911_EXHAUSTIVE_NATIVE416_AUTHORITY.json",
+        "sha256": "5947A9ACEE15591A71F4A4F2AEEE6097386BC912C4A6D2405AD32CAC567619EB"
+      }
+    },
+    "ac4903": {
+      "production": {
+        "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v162_ac4903_exhaustive_authoritative_20260824\\manifests\\PRODUCTION_MANIFEST.json",
+        "sha256": "51B4AF30483F6AD3090E83CDE6BF4FAAE662419DF4256A03EA0675B5710F3F21"
+      },
+      "events": {
+        "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\ac4903_exhaustive_native416_authority_v161r1_20260824\\AC4903_EXHAUSTIVE_NATIVE416_AUTHORITY.json",
+        "sha256": "D891C8B6A9EFF317F06632D410D61F87E6AC9E8D002C7032D684CB1EF3383707"
+      }
+    },
+    "ac0915": {
+      "production": {
+        "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v182_ac0915_exhaustive_native416_20260824\\manifests\\PRODUCTION_MANIFEST.json",
+        "sha256": "D5465F8EC2E98B1EDF48E2CBE153A671B51D8377CC5D499352E49E1D3E06D835"
+      },
+      "events": {
+        "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v182_ac0915_exhaustive_native416_20260824\\manifests\\EVENT_MANIFESTS.json",
+        "sha256": "56D9527E2D6C5D84EE484619CFD553DC09D24B47005E112A7F3DDCD1023D6528"
+      }
+    },
+    "ac4902": {
+      "production": {
+        "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v191_ac4902_exhaustive_native416_20260824\\manifests\\PRODUCTION_MANIFEST.json",
+        "sha256": "9CA86AA52D056A3B285B7683127109747998E455D2647E7FBBEF9B304F8B4585"
+      },
+      "events": {
+        "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v191_ac4902_exhaustive_native416_20260824\\manifests\\EVENT_MANIFESTS.json",
+        "sha256": "F73848AA042035E45B30BBABED4859A34E4BC6C9DEEBC23D666942BAD45DEA49"
+      }
+    },
+    "ac0917": {
+      "production": {
+        "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v218_ac0917_exhaustive_native416_20260824\\manifests\\PRODUCTION_MANIFEST.json",
+        "sha256": "69DB474BD3BAF575DA02AEF84C610835C9DDAA00BCAE7B6B20B1550689E6871B"
+      },
+      "events": {
+        "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v218_ac0917_exhaustive_native416_20260824\\manifests\\EVENT_MANIFESTS.json",
+        "sha256": "93B3D95288E4609509FDF1EBA4A4538B443FA9C96800B17C8D6D76DC2AC8E190"
+      }
+    }
+  }
+}

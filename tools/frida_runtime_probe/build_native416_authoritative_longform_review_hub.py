@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -39,12 +40,23 @@ ALLOWED_EDITION_SETS = {
 }
 LANES = {"none": "NONE", "ja": "JP", "zh": "ZH", "material": "MATERIAL"}
 CONTENT_TYPES = {"story", "routes", "gameplay_effect", "material"}
-FORBIDDEN_TOKENS = {"p16", "p17", "p18", "ac6003", "ac6004", "ac6005"}
+FORBIDDEN_TOKENS = {
+    "ac6003", "ac6004", "ac6005", "ac0921", "ac7204",
+    "superseded", "withdrawn", "quarantine", ".staging-", "with_bgm",
+    "child_local_only", "v216_ac0917", "v252_ac0005",
+}
 WINDOWS_FORBIDDEN = re.compile(r'[<>:"/\\|?*\x00-\x1f]')
 
 
 class ReviewHubError(ValueError):
     """Fail-closed plan, media, or publication error."""
+
+
+def excluded(value: str) -> bool:
+    value = value.casefold()
+    return bool(re.search(r"(?<![a-z0-9])p1[678](?![0-9])", value)) or any(
+        token in value for token in FORBIDDEN_TOKENS
+    )
 
 
 def write_json(path: Path, value: Any) -> None:
@@ -66,8 +78,11 @@ def safe_filename(title: str, edition: str) -> str:
     return filename
 
 
-def probe_media(path: Path, ffprobe: str = "ffprobe") -> dict[str, Any]:
+def probe_media(path: Path, ffprobe: str = "ffprobe", *, prior=None) -> dict[str, Any]:
     base = probe_base_media(path, ffprobe)
+    if prior and base["probe_sha256"] == prior.get("probe_sha256"):
+        # Caller has checked samefile and a fresh SHA against a pinned count.
+        return {**base, "duration_seconds": base["duration_sec"], "frame_count": prior["frame_count"]}
     command = [
         ffprobe,
         "-v",
@@ -124,7 +139,10 @@ def validate_media_contract(
                 f"{label} media mismatch for {field}: "
                 f"{actual.get(field)!r} != {expected.get(field)!r}"
             )
-    if abs(float(actual["duration_seconds"]) - float(expected["duration_seconds"])) > 0.06:
+    seconds = float(actual["duration_seconds"])
+    if (not math.isfinite(seconds) or not math.isfinite(float(expected["duration_seconds"]))
+            or seconds <= 0 or abs(seconds - float(expected["duration_seconds"])) > 0.06
+            or abs(seconds - int(actual["frame_count"]) / 30) > 0.06):
         raise ReviewHubError(f"{label} media mismatch for duration_seconds")
     native_contract = (
         int(actual["width"]),
@@ -143,6 +161,177 @@ def _resolved_norm(path: Path) -> str:
     return os.path.normcase(os.path.normpath(str(path.resolve())))
 
 
+def _bound_path(binding: Mapping[str, Any]) -> Path:
+    path = Path(str(binding.get("path", "")))
+    if not path.is_file() or file_sha256(path) != str(binding.get("sha256", "")).upper():
+        raise ReviewHubError(f"supplemental evidence digest mismatch: {path}")
+    return path
+
+
+def _check_singletons(plan: Mapping[str, Any], groups: list) -> None:
+    """A silent scene snapshot does not exclude event-level sounds."""
+    audit = plan.get("singleton_component_audit")
+    if not audit:
+        if any(isinstance(g, Mapping) and g.get("supplemental_evidence") for g in groups):
+            raise ReviewHubError("missing singleton component audit")
+        return  # historical plans
+    with _bound_path(audit).open(encoding="utf-8-sig", newline="") as stream:
+        components = list(csv.DictReader(stream))
+    if not components or "root" not in components[0]:
+        raise ReviewHubError("empty or malformed component table")
+    for group in groups:
+        if not isinstance(group, Mapping) or len(group.get("media", [])) != 1:
+            continue
+        rows = [r for r in components if r["root"] == group["family"]]
+        if group["family"] == "ac0005":
+            if (group["evidence"]["kind"] != "title_se_revision" or len(rows) != 1
+                    or rows[0]["leaf_request_id"] != "679" or rows[0]["start_ms"] != "0"
+                    or rows[0]["leaf_sound_code"] != "2300" or rows[0]["event_key"] != "*LcFELU7"):
+                raise ReviewHubError("missing or incorrect ac0005 title SE")
+        elif rows:
+            raise ReviewHubError(f"unaccounted singleton event audio: {group['family']}")
+
+
+REPAIRED_CHAPTERS = {"ac0908": 14, "ac0911": 17, "ac4903": 16,
+                     "ac0915": 18, "ac4902": 48, "ac0917": 12}
+PRIMING_FAMILIES = {f"ac710{i}" for i in range(1, 8)}
+
+
+def _check_padding_revision(group, payload, media):
+    family = group["family"]
+    checks = payload.get("checks", {})
+    if not (family in PRIMING_FAMILIES and payload.get("family") == family
+            and payload.get("schema") == "native416_priming_v1"
+            and payload.get("sample_boundaries") == [0, 4080000, 8160000, 8208000]
+            and payload.get("trimmed_decoder_padding") == [640, 640, 128]
+            and payload.get("strict_no_bgm") is True
+            and payload.get("bilibili_uploaded") is payload.get("publication_approved") is False
+            and payload.get("source_media_modified") is False
+            and payload.get("blocked_p16_p17_p18_leak_count") == 0
+            and payload.get("child_local_only_timing_leak_count") == 0
+            and payload.get("chapter_two_after_zero", 0) > .98
+            and payload.get("chapter_two_before_plus640", 0) > .98
+            and payload.get("minimum_audible_chapter_cosine", 0) >= .96
+            and group["unique_complete_presentation_count"] == group["event_container_count"] == 3
+            and set(checks) == {m["edition"] for m in media} == set(EDITIONS)
+            and len({row.get("aac_sha256") for row in checks.values()}) == 1
+            and all(len(row.get("aac_sha256", "")) == 64 and len(row.get("h264_sha256", "")) == 64
+                    and row["after"]["max_pts_error_samples"] == row["after"]["internal_duration_errors"]
+                    == row["after"]["single_tick_packets"] == 0
+                    and abs(row["after"]["end_error_samples"]) <= 48 for row in checks.values())):
+        raise ReviewHubError(f"incomplete priming repair: {family}")
+    prior = json.loads(_bound_path(payload["source_evidence"]).read_text(encoding="utf-8-sig"))
+    plan = _bound_path(payload["plan"])
+    if (prior["plan_file_sha256"] != payload["plan"]["sha256"]
+            or json.loads(plan.read_text(encoding="utf-8-sig"))["family"] != family):
+        raise ReviewHubError("priming repair plan mismatch")
+
+
+def _check_clock_revision(group, payload, media):
+    family = group["family"]
+    n = REPAIRED_CHAPTERS.get(family)
+    checks = payload.get("checks", {})
+    if not (n and payload.get("schema") == "native416_sample_clock_v1"
+            and payload.get("family") == family and payload.get("samples_per_frame") == 1600
+            and payload.get("strict_no_bgm") is True and payload.get("source_media_modified") is False
+            and payload.get("publication_approved") is False and payload.get("bilibili_uploaded") is False
+            and payload.get("blocked_p16_p17_p18_leak_count") == 0
+            and payload.get("child_local_only_timing_leak_count") == 0
+            and payload.get("minimum_audible_chapter_cosine", 0) >= .96
+            and payload.get("event_container_count") == group["event_container_count"]
+            and payload.get("unique_complete_presentation_count") == group["unique_complete_presentation_count"]
+            and n == len(payload.get("chapters", [])) and payload.get("mix", {}).get("cues")
+            and set(checks) == {m["edition"] for m in media} == set(EDITIONS)
+            and len({row.get("aac_sha256") for row in checks.values()}) == 1
+            and all(len(row.get("aac_sha256", "")) == 64 and row.get("chapter_count") == n
+                    and row["after"]["max_pts_error_samples"] == row["after"]["internal_duration_errors"]
+                    == row["after"]["single_tick_packets"] == 0
+                    and abs(row["after"]["end_error_samples"]) <= 48 for row in checks.values())):
+        raise ReviewHubError(f"incomplete clock repair: {family}")
+    _bound_path(payload["source_evidence"])
+    if payload["plan_sha256"] != file_sha256(_bound_path(group["clock_plan"])):
+        raise ReviewHubError("clock repair plan digest mismatch")
+
+
+def _check_supplements(group, payload, media):
+    family = group["family"]
+    bindings = group.get("supplemental_evidence", [])
+    supplements = {item["kind"]: json.loads(_bound_path(item).read_text(encoding="utf-8-sig"))
+                   for item in bindings}
+    if len(supplements) != len(bindings):
+        raise ReviewHubError("duplicate supplemental evidence")
+    if family in {"ac0915", "ac4901", "ac4902", "ac0917"}:
+        manifest = supplements.get("route_manifest", {})
+        routes = manifest.get("dirinfo_routes")
+        count = payload.get("ordered_unique_complete_event_presentations",
+                            payload.get("canonical_complete_event_presentations"))
+        if not (
+            manifest.get("family") == family and manifest.get("audio_profile") == "no_bgm"
+            and manifest.get("publication_approved") is False
+            and manifest.get("human_playback_required") is True
+            and manifest.get("native_single_session_claimed") is False
+            and manifest.get("outputs") == {row["edition"]: row["path"] for row in media}
+            and routes and payload.get("dirinfo_route_coverage") == f"{routes}/{routes}"
+            and manifest.get("source_events") == group["event_container_count"] == payload.get("source_events")
+            and count == group["unique_complete_presentation_count"]
+            and payload.get("child_local_only_timing_leak_count") == 0
+            and payload.get("decoded_audio_identical_across_editions") is True
+            and payload.get("strict_no_bgm") is True and payload.get("source_media_modified") is False
+            and payload.get("blocked_p16_p17_p18_leak_count") == 0
+            and payload.get("bilibili_uploaded") is False
+        ):
+            raise ReviewHubError(f"route manifest or audio contract differs: {family}")
+        _bound_path(manifest["inputs"]["route_authority"])
+        end = 0
+        for chapter in manifest["chapters"]:
+            if chapter["start_frame"] != end or chapter["end_frame_exclusive"] <= end:
+                raise ReviewHubError("non-contiguous chapter sequence")
+            end = chapter["end_frame_exclusive"]
+        rows = payload["media"]
+        if (len(manifest["chapters"]) != group["editorial_unit_count"]
+                or len(rows) != 3 or len({r["decoded_audio_sha256"] for r in rows}) != 1
+                or not all(r["frame_count"] == end and r.get("automatic_qa")
+                           and all(v is True for v in r["automatic_qa"].values())
+                           and r["human_status"] == "HUMAN_PLAYBACK_REQUIRED" for r in rows)):
+            raise ReviewHubError(f"chapter or edition verification differs: {family}")
+    elif family in {"ac0001", "ac0002", "ac0003", "ac0004"}:
+        manifest, qa = supplements.get("single_release", {}), supplements.get("single_qa", {})
+        checks = qa.get("checks", {})
+        crc = [v for k, v in checks.items() if k.startswith("decoded_frame_crc")]
+        if not (
+            manifest.get("family") == family and manifest.get("audio_profile") == "no_bgm"
+            and manifest.get("source_media_modified") is False and manifest.get("authority")
+            and manifest.get("expected_chapter_count") == group["editorial_unit_count"]
+            and qa.get("status") == "PASS_HUMAN_PLAYBACK_REQUIRED" and crc == [True]
+            and len(media) == 1 and media[0]["edition"] == "none"
+            and Path(qa["output"]).samefile(media[0]["path"])
+            and checks.get("decoded_audio_nonzero_bytes") == 0
+            and checks.get("decoded_video_frames") == media[0]["frame_count"]
+            and manifest["outputs"][0]["sha256"].upper() == media[0]["sha256"]
+        ):
+            raise ReviewHubError(f"single-edition release or independent QA differs: {family}")
+        for binding in manifest["authority"]:
+            _bound_path(binding)
+    elif family == "ac0005":
+        checks = payload.get("checks", {})
+        cue = payload.get("event_audio", {})
+        if not (
+            group["evidence"]["kind"] == "title_se_revision" and payload.get("family") == family
+            and payload.get("plan") == {k: bindings[0][k] for k in ("path", "sha256")}
+            and supplements["title_se_plan"]["inputs"]["video"]["sha256"] == payload["source_video_sha256"]
+            and cue.get("request_id") == 679 and cue.get("sound_id") == 2300
+            and cue.get("bus") == "SE" and cue.get("start_ms") == 0
+            and cue.get("event_key") == "*LcFELU7" and cue.get("source_samples") == 236471
+            and checks.get("unchanged_frames") == 1300 and checks.get("unchanged_chapters") == 2
+            and checks.get("zero_delay_similarity", 0) > 0.98 and checks.get("decay_similarity", 0) > 0.90
+            and checks.get("trailing_peak", 1) < 0.0001 and payload.get("strict_no_bgm") is True
+            and len(media) == 1 and media[0]["edition"] == "none" and media[0]["frame_count"] == 1300
+        ):
+            raise ReviewHubError("ac0005 title SE evidence differs")
+    elif supplements:
+        raise ReviewHubError(f"unsupported supplemental evidence: {family}")
+
+
 def _validate_evidence(
     group: Mapping[str, Any], media: Sequence[Mapping[str, Any]]
 ) -> dict[str, Any]:
@@ -158,12 +347,30 @@ def _validate_evidence(
     if actual_digest != expected_digest:
         raise ReviewHubError(f"evidence digest mismatch: {path}")
     payload = json.loads(path.read_text(encoding="utf-8"))
-    if kind == "production_verification_media":
+    if excluded(str(path)):
+        raise ReviewHubError(f"excluded evidence: {path}")
+    if (payload.get("child_local_only_timing_leak_count", 0) != 0
+            or payload.get("blocked_p16_p17_p18_leak_count", 0) != 0
+            or payload.get("strict_no_bgm") is False or payload.get("audio_profile") == "with_bgm"
+            or payload.get("source_media_modified", False) is not False):
+        raise ReviewHubError(f"unsafe timing or audio evidence: {path}")
+    if kind == "chapter_padding_revision":
+        _check_padding_revision(group, payload, media)
+    elif kind == "sample_clock_revision":
+        _check_clock_revision(group, payload, media)
+    else:
+        if group["family"] in REPAIRED_CHAPTERS or group["family"] in PRIMING_FAMILIES:
+            raise ReviewHubError("retired longform with invalid AAC timeline")
+        _check_supplements(group, payload, media)
+    if kind in {"production_verification_media", "title_se_revision", "sample_clock_revision",
+                "chapter_padding_revision"}:
         if payload.get("status") != "AUTOMATED_QA_PASSED_HUMAN_PLAYBACK_REQUIRED":
             raise ReviewHubError(f"evidence status is not review-ready: {path}")
         by_edition = {
             str(row.get("edition")): row for row in payload.get("media", [])
         }
+        if len(by_edition) != len(payload.get("media", [])) or len(by_edition) != len(media):
+            raise ReviewHubError("duplicate or unaccounted evidence edition")
         for expected in media:
             row = by_edition.get(str(expected["edition"]))
             if row is None:
@@ -184,22 +391,6 @@ def _validate_evidence(
                     raise ReviewHubError(
                         f"evidence/media disagreement for {expected['edition']}/{field}"
                     )
-    elif kind == "ac0908_production_manifest_outputs":
-        if payload.get("status") != "AUTOMATED_QA_PASS_HUMAN_PLAYBACK_REQUIRED":
-            raise ReviewHubError(f"evidence status is not review-ready: {path}")
-        if payload.get("canvas") != [416, 232] or int(payload.get("frame_rate", 0)) != 30:
-            raise ReviewHubError(f"ac0908 evidence media contract differs: {path}")
-        by_edition = {
-            str(row.get("edition")): row for row in payload.get("outputs", [])
-        }
-        for expected in media:
-            row = by_edition.get(str(expected["edition"]))
-            if row is None or _resolved_norm(Path(str(row.get("path", "")))) != _resolved_norm(
-                Path(str(expected["path"]))
-            ):
-                raise ReviewHubError(f"ac0908 evidence output differs: {expected['edition']}")
-        if int(payload.get("frames", -1)) != int(media[0]["frame_count"]):
-            raise ReviewHubError("ac0908 evidence frame count differs")
     elif kind == "editorial_exhaustive_authority_with_media":
         if payload.get("status") != "PRODUCTION_READY_HUMAN_PLAYBACK_REQUIRED_AFTER_RENDER":
             raise ReviewHubError(f"editorial authority is not production ready: {path}")
@@ -350,7 +541,16 @@ def validate_plan(plan: Mapping[str, Any]) -> list[dict[str, Any]]:
         raise ReviewHubError("plan has no review groups")
     if int(plan.get("expected_group_count", -1)) != len(groups):
         raise ReviewHubError("review group count differs")
+    prior = {}
+    if plan.get("base_index_sha256"):
+        index = Path(plan["expected_previous_current_target"]) / "HUMAN_REVIEW_INDEX.json"
+        if file_sha256(index) != plan["base_index_sha256"]:
+            raise ReviewHubError("previous release index drift")
+        prior = {r["sha256"]: r for r in json.loads(index.read_text(encoding="utf-8-sig"))}
     seen_group_ids: set[str] = set()
+    seen_families: set[str] = set()
+    seen_digests: set[str] = set()
+    _check_singletons(plan, groups)
     seen_destinations: set[str] = set()
     validated: list[dict[str, Any]] = []
     for raw_group in groups:
@@ -362,13 +562,18 @@ def validate_plan(plan: Mapping[str, Any]) -> list[dict[str, Any]]:
         title = str(group.get("title", ""))
         content_type = str(group.get("content_type", ""))
         combined = " ".join((group_id, family, title)).casefold()
-        if any(token in combined for token in FORBIDDEN_TOKENS):
+        if excluded(combined):
             raise ReviewHubError(f"quarantined family leaked into plan: {group_id}")
         if group_id in seen_group_ids or not group_id:
             raise ReviewHubError(f"duplicate or empty review group id: {group_id!r}")
         seen_group_ids.add(group_id)
         if not re.fullmatch(r"ac\d{4}", family):
             raise ReviewHubError(f"invalid family id: {family}")
+        if family in seen_families:
+            raise ReviewHubError(f"duplicate family: {family}")
+        seen_families.add(family)
+        if group.get("audio_profile", "no_bgm") not in {"silent", "no_bgm"}:
+            raise ReviewHubError(f"unsupported audio profile: {family}")
         if family not in title:
             raise ReviewHubError(f"title lacks family id: {title}")
         if content_type not in CONTENT_TYPES:
@@ -390,7 +595,10 @@ def validate_plan(plan: Mapping[str, Any]) -> list[dict[str, Any]]:
             expected_digest = str(expected.get("sha256", "")).upper()
             if not source.is_file() or len(expected_digest) != 64:
                 raise ReviewHubError(f"invalid source binding: {source}")
-            if any(token in str(source).casefold() for token in FORBIDDEN_TOKENS):
+            if expected_digest in seen_digests:
+                raise ReviewHubError(f"duplicate review media: {source}")
+            seen_digests.add(expected_digest)
+            if excluded(str(source)):
                 raise ReviewHubError(f"quarantined source leaked into plan: {source}")
             filename = safe_filename(title, edition)
             relative = (
@@ -406,7 +614,10 @@ def validate_plan(plan: Mapping[str, Any]) -> list[dict[str, Any]]:
             if actual_digest != expected_digest:
                 raise ReviewHubError(f"source digest mismatch: {source}")
             read_edges(source)
-            probe = probe_media(source, str(plan.get("ffprobe", "ffprobe")))
+            known = prior.get(actual_digest)
+            if known and not source.samefile(known["review_file"]):
+                raise ReviewHubError("previous digest no longer refers to same file")
+            probe = probe_media(source, str(plan.get("ffprobe", "ffprobe")), prior=known)
             validate_media_contract(expected, probe, f"{group_id}/{edition}")
             checked_media.append(
                 {
@@ -429,6 +640,7 @@ def _csv_rows(
 ) -> list[dict[str, Any]]:
     rows: list[dict[str, Any]] = []
     for group in groups:
+        primary = "zh" if len(group["media"]) == 3 else group["media"][0]["edition"]
         for media in group["media"]:
             destination = release_root / Path(media["relative_path"])
             rows.append(
@@ -442,6 +654,9 @@ def _csv_rows(
                         "unique_complete_presentation_count"
                     ],
                     "edition": media["edition"],
+                    "primary_review": media["edition"] == primary,
+                    "evidence_path": group["evidence"]["path"],
+                    "evidence_sha256": group["evidence"]["sha256"],
                     "review_file": str(destination),
                     "source_file": media["path"],
                     "link_mode": "same_volume_hardlink",
@@ -492,26 +707,43 @@ def _write_release_metadata(
         relative = Path(row["review_file"]).relative_to(stage)
         row["review_file"] = str(release_root / relative)
     _write_csv(stage / "HUMAN_REVIEW_INDEX.csv", rows)
+    primary_rows = [row for row in rows if row["primary_review"]]
+    _write_csv(stage / "ONE_PER_GROUP.csv", primary_rows)
     write_json(stage / "HUMAN_REVIEW_INDEX.json", rows)
     guide_lines = [
-        "# 原生 416×232 权威长片人工审查入口",
+        "# 原生 416×232 长片与素材 · 人工验收",
         "",
         f"- 内容组：{len(groups)} 组；语言长片按 NONE / JP / ZH 归类，纯素材只保留 MATERIAL canonical。",
         f"- 文件入口：{len(rows)} 个同盘硬链接；同哈希只需人工看一次，没有转码或媒体复制。",
         "- 状态：自动 QA 已通过，全部仍需项目所有者完整播放确认。",
-        "- 语义：每组收录该 family 已由代码/运行时证据闭合的全部不重复呈现；不是原生单局声明。",
+        "- 先看 ONE_PER_GROUP.csv：每组只选一份，优先中文。其余字幕版本仍须单独确认。",
+        "- 语义：同组可含互斥分支，不代表原生单局。完整度仍须接受后续代码与播放复核。",
+        "- 使用播放器只读查看：硬链接与生产源共用数据，勿原地编辑。若发现错误，请报文件名和时间点。",
         "- 音频：有意排除 BGM，保留已验证对白与 SE。",
         "- 排除：P16 / P17 / P18、child-local-only、512 组件、未闭合 with-BGM。",
         "",
         "## 建议顺序（先看 ZH）",
         "",
     ]
-    for index, group in enumerate(groups, start=1):
+    for index, (group, primary) in enumerate(zip(groups, primary_rows), start=1):
+        relative = Path(primary["review_file"]).relative_to(release_root).as_posix()
+        minutes, seconds = divmod(round(primary["duration_seconds"]), 60)
         guide_lines.append(
-            f"{index}. `{group['family']}` {group['title']} — "
-            f"{group['event_container_count']} 个事件容器 / "
-            f"{group['unique_complete_presentation_count']} 个不重复完整呈现。"
+            f"{index}. [{group['title']}](<{relative}>) · {minutes}:{seconds:02d} · "
+            f"{LANES[primary['edition']]} · {group['event_container_count']} 个事件容器"
         )
+        if group["family"] == "ac0005":
+            guide_lines.append("    - 首看 0–5 秒：标题音效从片头起，跨第 100 帧保留原始衰减，后段静音。")
+        if group["family"] in REPAIRED_CHAPTERS:
+            guide_lines.append("    - v265 音轨已重建。请重新打开文件，重点看章节切换和最后一句对白或音效。")
+        if group["family"] in PRIMING_FAMILIES:
+            guide_lines.append("    - v267 保留画面，移除逐段 AAC 填充；复看 1:25 转场和 2:50 尾卡。")
+        if group["family"] in {"ac6007", "ac4901", "ac7002"}:
+            guide_lines.append("    - 旧版 AAC 分包间隔不均，片尾与画面相差不超过 1 毫秒，留意章节切换处。")
+        if group["family"] == "ac0911":
+            guide_lines.append("    - 复看 2:09、2:26、2:42、2:59 附近的四次开门和结果画面。")
+        if group["family"] == "ac0908":
+            guide_lines.append("    - 复看 1:10、1:27、1:43、1:54 附近的开门叠层。CZ、ZENCHOU 已按源表纠正；层序仍待独立复核。")
     guide_lines.extend(
         [
             "",
@@ -526,6 +758,8 @@ def _write_release_metadata(
         "release_root": str(release_root),
         "plan": {"path": str(plan_path.resolve()), "sha256": plan_digest},
         "content_group_count": len(groups),
+        "unique_file_digest_count": len({row["sha256"] for row in rows}),
+        "primary_review_seconds": round(sum(r["duration_seconds"] for r in primary_rows), 3),
         "edition_file_count": len(rows),
         "same_volume_hardlink_count": len(rows),
         "source_target_samefile_count": sum(bool(row["samefile"]) for row in rows),
@@ -568,10 +802,16 @@ def _write_release_metadata(
         "$current = Join-Path $hub 'CURRENT_REVIEW'",
         f"$release = {_powershell_quote(str(release_root))}",
         f"$backup = {_powershell_quote(str(backup))}",
-        "if ((Test-Path -LiteralPath $current) -and ((Get-Item -LiteralPath $current -Force).Target -eq $release)) {",
-        "  Remove-Item -LiteralPath $current",
-        "}",
-        "if (Test-Path -LiteralPath $backup) { Move-Item -LiteralPath $backup -Destination $current }",
+        f"$previous = {_powershell_quote(previous_current_target)}",
+        "$link = Get-Item -LiteralPath $current -Force",
+        "$old = Get-Item -LiteralPath $backup -Force",
+        "if ($link.LinkType -ne 'Junction' -or $link.Target -ne $release -or "
+        "$old.LinkType -ne 'Junction' -or $old.Target -ne $previous) { throw 'Unexpected junction' }",
+        "$retired = $backup + '.retired'",
+        "if (Test-Path -LiteralPath $retired) { throw 'Rollback already attempted' }",
+        "Move-Item -LiteralPath $current -Destination $retired",
+        "try { Move-Item -LiteralPath $backup -Destination $current }",
+        "catch { Move-Item -LiteralPath $retired -Destination $current; throw }",
         "Write-Output 'ROLLBACK_CURRENT_LINK_COMPLETE'",
         "",
     ]
@@ -601,7 +841,8 @@ def publish_current(
     current = hub_root / "CURRENT_REVIEW"
     if not current.exists():
         raise ReviewHubError(f"CURRENT_REVIEW is absent: {current}")
-    if _resolved_norm(current) != _resolved_norm(expected_previous_target):
+    if (not os.path.isjunction(current) or not (release_root / "READY").is_file()
+            or _resolved_norm(current) != _resolved_norm(expected_previous_target)):
         raise ReviewHubError(
             f"CURRENT_REVIEW target changed: {current.resolve()} != {expected_previous_target}"
         )
@@ -610,23 +851,55 @@ def publish_current(
     backup = backups / f"CURRENT_REVIEW_before_{release_root.name}"
     if backup.exists():
         raise ReviewHubError(f"CURRENT_REVIEW backup already exists: {backup}")
+    candidate = backups / f"CURRENT_REVIEW_pending_{release_root.name}"
+    if os.path.lexists(candidate):
+        raise ReviewHubError(f"pending junction already exists: {candidate}")
+    _create_junction(candidate, release_root)
+    if (not os.path.isjunction(candidate) or _resolved_norm(candidate) != _resolved_norm(release_root)
+            or _resolved_norm(current) != _resolved_norm(expected_previous_target)):
+        raise ReviewHubError("junction targets changed before publication")
     current.rename(backup)
     try:
-        _create_junction(current, release_root)
+        candidate.rename(current)
         if _resolved_norm(current) != _resolved_norm(release_root):
             raise ReviewHubError("new CURRENT_REVIEW junction resolved to another target")
     except Exception:
-        if current.exists():
-            current.rmdir()
-        backup.rename(current)
+        if not os.path.lexists(current):
+            backup.rename(current)
         raise
     return backup
+
+
+def read_plan(plan_path: Path, _parents=()) -> dict[str, Any]:
+    """A same-count revision pins the prior manifest and replaces only named groups."""
+    if plan_path.resolve() in _parents or len(_parents) > 8:
+        raise ReviewHubError("cyclic or excessive revision chain")
+    plan = json.loads(plan_path.read_text(encoding="utf-8"))
+    if "base_plan" not in plan:
+        return plan
+    binding = plan["base_plan"]
+    path = plan_path.parent / binding["filename"]
+    if path.resolve().parent != plan_path.resolve().parent or file_sha256(path) != binding["sha256"]:
+        raise ReviewHubError("base plan mismatch")
+    base = read_plan(path, (*_parents, plan_path.resolve()))
+    if base["schema"] != SCHEMA or plan["schema"] != SCHEMA:
+        raise ReviewHubError("expected one complete base plan")
+    replacements = {g["family"]: g for g in plan["replace_groups"]}
+    if not replacements or len(replacements) != len(plan["replace_groups"]):
+        raise ReviewHubError("empty or duplicate replacement")
+    previous = Path(base["hub_root"]) / "releases" / base["release_id"]
+    groups = [replacements.pop(g["family"], g) for g in base["groups"]]
+    if replacements:
+        raise ReviewHubError("unknown replacement family")
+    return {**base, "groups": groups, "release_id": plan["release_id"],
+            "base_index_sha256": plan.get("base_index_sha256"),
+            "expected_previous_current_target": str(previous)}
 
 
 def build(
     plan_path: Path, *, dry_run: bool, publish_current_link: bool
 ) -> dict[str, Any]:
-    plan = json.loads(plan_path.read_text(encoding="utf-8"))
+    plan = read_plan(plan_path)
     plan_digest = file_sha256(plan_path)
     groups = validate_plan(plan)
     hub_root = Path(str(plan["hub_root"]))
@@ -671,7 +944,7 @@ def build(
                     raise ReviewHubError(f"published hardlink digest mismatch: {destination}")
                 read_edges(destination)
                 target_probe = probe_media(
-                    destination, str(plan.get("ffprobe", "ffprobe"))
+                    destination, str(plan.get("ffprobe", "ffprobe")), prior=media["probe"]
                 )
                 validate_media_contract(media, target_probe, str(destination))
                 if target_probe["probe_sha256"] != media["probe"]["probe_sha256"]:

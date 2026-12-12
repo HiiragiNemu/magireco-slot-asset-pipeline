@@ -11,6 +11,7 @@ presentations.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -43,14 +44,72 @@ CHAPTERS = [
 
 OUTCOMES = {
     "HATTEN": ("ac8005_kyo_hatten", 1005, 498),
-    "CZ": ("ac8005_kyo_choseiya", 1008, 498),
+    "CZ": ("ac8005_kyo_magichalle", 1008, 498),
     "WIN": ("ac8005_hat_WIN", 1010, 145),
-    "ZENCHOU": ("ac8005_kyo_magichalle", 1004, 498),
+    "ZENCHOU": ("ac8005_kyo_choseiya", 1004, 498),
 }
+
+SHUTTER = "ac0928_hat_shutter_totsu_kokuchi"
+
+
+def _outcome_bindings(scene: dict, movie: dict, usm_doc: dict) -> dict:
+    """Prove the two overlapping parent keys, media IDs and SE for each cut."""
+    hosts = {c["name"]: c["movie_layers"] for c in movie["z2d_chunks"]}
+    sources = {c["official_name"]: c for c in usm_doc["artifacts"]}
+    audio = {e["event"]: e["components"] for e in scene["event_audio"]}
+    result = {}
+    for cut, title, total, aliases in CHAPTERS:
+        if not cut.startswith("ac8004_"):
+            continue
+        outcome = title.removesuffix("结局")
+        name, effect, expected_frames = OUTCOMES[outcome]
+        matching = [s for s in scene["canonical_visible_scenes"] if s["canonical_cut_name"] == cut]
+        if len(matching) != 1 or matching[0]["source_events"] != list(aliases) or expected_frames != total:
+            raise RuntimeError(f"unmatched result cut: {cut}")
+        structure = matching[0]["structure"]
+        nodes = [n for root in structure["nodes"] for layer in root["children"]
+                 if layer["type"] == 8 for n in layer["children"] if n["type"] == 20]
+        pairs = [(f"ac8005_hat_{outcome}", name, 18, 60 if outcome == "WIN" else 480),
+                 (SHUTTER, SHUTTER, 0, 30)]
+        if (len(nodes) != 2 or structure["instance_offset_frames"] != 0
+                or structure["cut_start_frame"] != 0 or structure["cut_end_frame"] != 17 + pairs[0][3]):
+            raise RuntimeError(f"unexpected result scene: {cut}")
+        for node, (host, source, start, length) in zip(nodes, pairs):
+            motions = node["motions"]
+            if (node["name"] != host + ".z2d" or len(motions) != 1 or not motions[0]["is_z2d_motion"]
+                    or len(motions[0]["keys"]) != 1
+                    or motions[0]["keys"][0]["floats"] != [start, start + length - 1] * 3 + [-1]):
+                raise RuntimeError(f"unproved parent timing: {cut}/{host}")
+            layers = hosts[host]
+            asset = sources[source]
+            if (len(layers) != 1 or layers[0]["cri_lookup_base_name"] != source
+                    or layers[0]["z2d_reference"] != source + ".dgm"
+                    or layers[0]["compiled_table_index"] != asset["global_index"]
+                    or layers[0]["start_frame"] != 0 or layers[0]["frame_count"] != length
+                    or layers[0]["effective_renderer_state"] != 1 or asset["frame_count"] != length
+                    or (asset["color_stream_index"], asset["alpha_stream_index"]) != (0, 1)):
+                raise RuntimeError(f"Z2D/CRI result binding mismatch: {cut}/{host}")
+        for event in aliases:
+            retained = sorted((x["leaf_sound_code"], x["start_ms"]) for x in audio[event]
+                              if x["volume_kind_value"] != 0)
+            if retained != sorted([(1035, 0), (1036, 719), (effect, 710)]):
+                raise RuntimeError(f"outcome audio mismatch: {event}")
+        result[outcome] = dict(cut=cut, source=name, cri_index=sources[name]["global_index"],
+                               result_start=18, shutter_end_exclusive=30, overlap_frames=12,
+                               effect=effect, total_frames=total)
+    if set(result) != set(OUTCOMES):
+        raise RuntimeError("incomplete outcome set")
+    return result
 
 
 def _load(path: Path) -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
+
+
+def _audio_digest(ffmpeg: str, media: Path) -> str:
+    data = subprocess.check_output([ffmpeg, "-nostdin", "-v", "error", "-xerror", "-i", str(media),
+                                    "-map", "0:a:0", "-c", "copy", "-f", "hash", "-"])
+    return data.decode("ascii").strip().split("=")[-1].upper()
 
 
 def _write_json(path: Path, value: object) -> None:
@@ -95,8 +154,8 @@ def _find_route(root: Path, route: int, edition: str) -> Path:
 def _argb_filter(input_index: int, label: str, frame_count: int, composite_black: bool) -> list[str]:
     duration = frame_count / FPS
     parts = [
-        f"[{input_index}:v:0]format=rgb24,vflip,setpts=PTS-STARTPTS[{label}c]",
-        f"[{input_index}:v:1]format=gray,vflip,setpts=PTS-STARTPTS[{label}a]",
+        f"[{input_index}:v:0]format=rgb24,vflip,setpts=N/(30*TB)[{label}c]",
+        f"[{input_index}:v:1]format=gray,vflip,setpts=N/(30*TB)[{label}a]",
         f"[{label}c][{label}a]alphamerge,scale=416:232:flags=lanczos,"
         f"trim=end_frame={frame_count},setpts=PTS-STARTPTS[{label}rgba]",
     ]
@@ -125,7 +184,7 @@ def _render_entry(ffmpeg: str, usm: dict[str, Path], audio_root: Path, output: P
         "[e0][e1]concat=n=2:v=1:a=0,tpad=stop_mode=clone:stop_duration=2.6,"
         "trim=end_frame=165,setpts=PTS-STARTPTS[v]",
         "[2:a]aresample=48000,aformat=sample_rates=48000:channel_layouts=stereo,"
-        "apad=whole_len=264000,atrim=end_sample=264000,asetpts=PTS-STARTPTS[a]",
+        "apad=whole_len=264000,atrim=end_sample=264000,asettb=1/48000,asetpts=N[a]",
     ]
     command = [ffmpeg, "-nostdin", "-y", "-hide_banner", "-loglevel", "error"]
     for item in inputs:
@@ -133,6 +192,21 @@ def _render_entry(ffmpeg: str, usm: dict[str, Path], audio_root: Path, output: P
     command += ["-filter_complex", ";".join(parts), "-map", "[v]", "-map", "[a]"]
     command += _encode_args(12) + [str(output)]
     _run(command, log)
+
+
+def _overlap_filter(movie_frames: int, final_frames: int) -> list[str]:
+    # USM timestamps may skip PTS=1. Use decoded ordinals on the 30 Hz parent grid.
+    # The result starts beneath the shutter at frame 18; the shutter ends at 30.
+    hold = final_frames - (18 + movie_frames)
+    if hold < 0:
+        raise RuntimeError("truncating a reachable result is forbidden")
+    return [
+        f"color=c=black:s=416x232:r=30:duration=0.6,format=rgba[lead]",
+        "[lead][o0]concat=n=2:v=1:a=0,settb=1/30,setpts=N[under]",
+        "[under][s]overlay=eof_action=pass:repeatlast=0:format=rgb,"
+        f"tpad=stop_mode=clone:stop={hold},trim=end_frame={final_frames},"
+        "setpts=N/(30*TB),format=yuv420p[v]",
+    ]
 
 
 def _render_outcome(
@@ -150,27 +224,14 @@ def _render_outcome(
         _find_audio(audio_root, 1035), _find_audio(audio_root, 1036),
         _find_audio(audio_root, result_code),
     ]
-    parts = _argb_filter(0, "s", 30, True) + _argb_filter(1, "o0", movie_frames, True)
-    outcome_frames = movie_frames - 12
+    parts = _argb_filter(0, "s", 30, False) + _argb_filter(1, "o0", movie_frames, False)
+    parts += _overlap_filter(movie_frames, final_frames)
     parts += [
-        f"[o0]trim=start_frame=12:end_frame={movie_frames},setpts=PTS-STARTPTS[o]",
-        f"[s][o]concat=n=2:v=1:a=0[vbase]",
-    ]
-    visual_frames = 30 + outcome_frames
-    if final_frames > visual_frames:
-        hold_seconds = (final_frames - visual_frames) / FPS
-        parts.append(
-            f"[vbase]tpad=stop_mode=clone:stop_duration={hold_seconds:.9f},"
-            f"trim=end_frame={final_frames},setpts=PTS-STARTPTS[v]"
-        )
-    else:
-        parts.append(f"[vbase]trim=end_frame={final_frames},setpts=PTS-STARTPTS[v]")
-    parts += [
-        "[2:a]aresample=48000,aformat=sample_rates=48000:channel_layouts=stereo,asetpts=PTS-STARTPTS[a0]",
-        "[3:a]aresample=48000,aformat=sample_rates=48000:channel_layouts=stereo,adelay=34512S:all=1,asetpts=PTS-STARTPTS[a1]",
-        "[4:a]aresample=48000,aformat=sample_rates=48000:channel_layouts=stereo,adelay=34080S:all=1,asetpts=PTS-STARTPTS[a2]",
+        "[2:a]aresample=48000,aformat=sample_rates=48000:channel_layouts=stereo,asettb=1/48000,asetpts=N[a0]",
+        "[3:a]aresample=48000,aformat=sample_rates=48000:channel_layouts=stereo,adelay=34512S:all=1,asettb=1/48000,asetpts=N[a1]",
+        "[4:a]aresample=48000,aformat=sample_rates=48000:channel_layouts=stereo,adelay=34080S:all=1,asettb=1/48000,asetpts=N[a2]",
         f"[a0][a1][a2]amix=inputs=3:duration=longest:normalize=0,apad=whole_len={final_frames * SAMPLES_PER_FRAME},"
-        f"atrim=end_sample={final_frames * SAMPLES_PER_FRAME},asetpts=PTS-STARTPTS[a]",
+        f"atrim=end_sample={final_frames * SAMPLES_PER_FRAME},asettb=1/48000,asetpts=N[a]",
     ]
     command = [ffmpeg, "-nostdin", "-y", "-hide_banner", "-loglevel", "error"]
     for item in inputs:
@@ -206,7 +267,7 @@ def _render_premia(
         "[base][cap]overlay=enable='between(n,6,35)':shortest=1:format=auto,"
         "trim=end_frame=180,setpts=PTS-STARTPTS,format=yuv420p[v]",
         "[5:a]aresample=48000,aformat=sample_rates=48000:channel_layouts=stereo,"
-        "apad=whole_len=288000,atrim=end_sample=288000,asetpts=PTS-STARTPTS[a]",
+        "apad=whole_len=288000,atrim=end_sample=288000,asettb=1/48000,asetpts=N[a]",
     ]
     command = [ffmpeg, "-nostdin", "-y", "-hide_banner", "-loglevel", "error"]
     for item in inputs:
@@ -250,7 +311,7 @@ def _final_filter() -> str:
         end_sample = end_frame * SAMPLES_PER_FRAME
         clips.append(
             f"[{input_index}:v]trim=start_frame={start_frame}:end_frame={end_frame},setpts=PTS-STARTPTS[v{label}];"
-            f"[{input_index}:a]atrim=start_sample={start_sample}:end_sample={end_sample},asetpts=PTS-STARTPTS[a{label}]"
+            f"[{input_index}:a]atrim=start_sample={start_sample}:end_sample={end_sample},asettb=1/48000,asetpts=N[a{label}]"
         )
 
     add(0, 0, 165)
@@ -265,7 +326,7 @@ def _final_filter() -> str:
     add(10, 0, 180)
     add(11, 0, 498)
     chain = "".join(f"[v{i}][a{i}]" for i in range(14))
-    clips.append(f"{chain}concat=n=14:v=1:a=1[v][a]")
+    clips.append(f"{chain}concat=n=14:v=1:a=1[v][pcm];[pcm]asettb=1/48000,asetpts=N[a]")
     return ";".join(clips)
 
 
@@ -285,10 +346,11 @@ def _render_final(
     for item in inputs:
         command += ["-i", str(item)]
     command += ["-f", "ffmetadata", "-i", str(metadata)]
-    command += [
-        "-filter_complex", _final_filter(), "-map", "[v]", "-map", "[a]", "-map_metadata", "12",
-    ]
-    command += _encode_args(18) + [str(output)]
+    filters = _final_filter()
+    options = _encode_args(18)
+    command += ["-filter_complex", filters, "-map", "[v]", "-map", "[a]",
+                "-map_metadata", "12", "-map_chapters", "12"]
+    command += options + [str(output)]
     _run(command, log)
     return inputs
 
@@ -378,6 +440,7 @@ def build(args: argparse.Namespace) -> Path:
         composition = _load(args.composition_authority)
         render = _load(args.render_authority)
         _assert_authority(scene, usm_doc, movie, composition, render)
+        bindings = _outcome_bindings(scene, movie, usm_doc)
         usm = {row["official_name"]: Path(row["path"]) for row in usm_doc["artifacts"]}
         for path in usm.values():
             if not path.is_file():
@@ -390,10 +453,27 @@ def build(args: argparse.Namespace) -> Path:
         logs = staging / "verification" / "commands"
         intermediate.mkdir(parents=True)
         generated = {name: intermediate / f"{name.lower()}.mp4" for name in ("ENTRY", "HATTEN", "CZ", "WIN", "PREMIA", "ZENCHOU")}
-        _render_entry(args.ffmpeg, usm, args.audio_root, generated["ENTRY"], logs / "entry.txt")
+        previous = _load(args.previous_manifest) if args.previous_manifest else None
+        if previous:
+            if (previous.get("schema") != "ac0908_exhaustive_authoritative_longform_v2"
+                    or previous["authority_inputs"] != {
+                        "scene": str(args.scene_authority), "cri_argb": str(args.usm_authority),
+                        "movie_geometry": str(args.movie_authority),
+                        "event_composition": str(args.composition_authority),
+                        "cri_runtime_render": str(args.render_authority)}):
+                raise RuntimeError("previous v102 authority inputs differ")
+            for name, pos in (("ENTRY", 0), ("PREMIA", 10)):
+                paths = {Path(p[pos]) for p in previous["edition_source_inputs"].values()}
+                source = args.previous_manifest.parents[1] / "intermediate" / f"{name.lower()}.mp4"
+                if paths != {source}:
+                    raise RuntimeError(f"unverified unchanged {name} source")
+                os.link(source, generated[name])
+        else:
+            _render_entry(args.ffmpeg, usm, args.audio_root, generated["ENTRY"], logs / "entry.txt")
         for name in ("HATTEN", "CZ", "WIN", "ZENCHOU"):
             _render_outcome(args.ffmpeg, usm, args.audio_root, name, generated[name], logs / f"{name.lower()}.txt")
-        _render_premia(args.ffmpeg, usm, args.audio_root, caption, generated["PREMIA"], logs / "premia.txt")
+        if not previous:
+            _render_premia(args.ffmpeg, usm, args.audio_root, caption, generated["PREMIA"], logs / "premia.txt")
 
         metadata = staging / "manifests" / "chapters.ffmeta"
         metadata.parent.mkdir(parents=True)
@@ -411,17 +491,31 @@ def build(args: argparse.Namespace) -> Path:
             )
             probe = _probe(args.ffprobe, target, logs / f"probe_{edition}.txt")
             checks = _validate_probe(probe)
+            audio_digest = _audio_digest(args.ffmpeg, target)
+            if previous:
+                if (previous["chapters"] != chapter_rows or [str(p) for p in source_inputs[1:7]]
+                        != previous["edition_source_inputs"][edition][1:7]):
+                    raise RuntimeError(f"unexpected chapter or dish source change: {edition}")
+                checks["same_chapters_and_dish_sources"] = True
             output_rows.append({
                 "edition": edition,
                 "path": _published_path(target, staging, output_root),
                 "bytes": target.stat().st_size,
+                "sha256": hashlib.sha256(target.read_bytes()).hexdigest().upper(),
+                "aac_sha256": audio_digest,
                 "human_status": "HUMAN_PLAYBACK_REQUIRED",
                 "automatic_qa": checks,
             })
             source_rows[edition] = [_published_path(path, staging, output_root) for path in source_inputs]
 
+        if len({item["aac_sha256"] for item in output_rows}) != 1:
+            raise RuntimeError("edition audio mismatch")
         manifest = {
-            "schema": "ac0908_exhaustive_authoritative_longform_v2",
+            "schema": "ac0908_exhaustive_authoritative_longform_v3",
+            "outcome_bindings": bindings,
+            "previous_manifest": str(args.previous_manifest) if previous else None,
+            "layer_order_basis": "sibling array plus authored alpha; draw vector not independently captured",
+            "human_review_focus": "four shutter transitions, especially CZ and ZENCHOU; not upload approved",
             "status": "AUTOMATED_QA_PASS_HUMAN_PLAYBACK_REQUIRED",
             "product_semantics": "editorial_exhaustive_collection_not_native_single_session",
             "audio_profile": "strict_no_bgm_retains_verified_se_and_voice",
@@ -491,6 +585,7 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument("--composition-authority", type=Path, required=True)
     parser.add_argument("--render-authority", type=Path, required=True)
     parser.add_argument("--route-root", type=Path, required=True)
+    parser.add_argument("--previous-manifest", type=Path, help="Reuse unchanged v102 entry/premia by hardlink")
     parser.add_argument("--audio-root", type=Path, required=True)
     parser.add_argument("--output-root", type=Path, required=True)
     parser.add_argument("--ffmpeg", default="ffmpeg")

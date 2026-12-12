@@ -1,0 +1,395 @@
+{
+  "schema": "magireco-native416-authoritative-longform-review-hub-plan-v1",
+  "release_id": "authority_v11_33families_20261212",
+  "base_plan": {
+    "filename": "native416_authoritative_longform_review_hub_v10_20261212.json",
+    "sha256": "1A9588875976D7DD736A1EC7D3EB8D20ADDCE49E553310D6CE7550D777C5EA7C"
+  },
+  "replace_groups": [
+    {
+      "family": "ac0908",
+      "title": "万万岁六种菜品_全入口全结局完整合集_ac0908",
+      "content_type": "story",
+      "event_container_count": 17,
+      "unique_complete_presentation_count": 14,
+      "review_group_id": "ac0908_exhaustive_native416_v265",
+      "evidence": {
+        "kind": "sample_clock_revision",
+        "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v265_native416_sample_clock_20261212\\ac0908\\PRODUCTION_VERIFICATION.json",
+        "sha256": "FDF92891BB34AE0B4B98C4E7C6E5C8C37A480F85CAE02DD5BEFA3008C38365D5"
+      },
+      "clock_plan": {
+        "path": "D:\\Codex\\State\\worktrees\\2fe8\\com.universal777.magireco-Ga9DaxEd9F9Lqn9OVKVSfw==\\tools\\frida_runtime_probe\\series_proposals\\native416_sample_clock_v265_20261212.json",
+        "sha256": "B4DB8DD186804429919D72BAFF030CCC523E42B87FA01E1720B9721A6C64AA54"
+      },
+      "media": [
+        {
+          "edition": "none",
+          "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v265_native416_sample_clock_20261212\\ac0908\\video\\ac0908_六种菜品与全部结局完整合集_严格无BGM__none.mp4",
+          "sha256": "C5DD49705D10527E5BEDBCF6360DE64E8030EF122EB2F0E7B948AD8D9176449A",
+          "duration_seconds": 130.5,
+          "frame_count": 3915,
+          "width": 416,
+          "height": 232,
+          "frame_rate": "30/1",
+          "video_codec": "h264",
+          "audio_codec": "aac",
+          "audio_sample_rate": 48000,
+          "audio_channels": 2,
+          "probe_sha256": "CA3B029333A76D0398323DC4C29902498FA6670FD31C1F5A9FDE6C444E10FFC0"
+        },
+        {
+          "edition": "ja",
+          "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v265_native416_sample_clock_20261212\\ac0908\\video\\ac0908_六种菜品与全部结局完整合集_严格无BGM__ja.mp4",
+          "sha256": "1BA01567CD88CBF1E1E1F15D36ACF9F53FAF4585EE380C15F4D5F97BA187AE3B",
+          "duration_seconds": 130.5,
+          "frame_count": 3915,
+          "width": 416,
+          "height": 232,
+          "frame_rate": "30/1",
+          "video_codec": "h264",
+          "audio_codec": "aac",
+          "audio_sample_rate": 48000,
+          "audio_channels": 2,
+          "probe_sha256": "CA3B029333A76D0398323DC4C29902498FA6670FD31C1F5A9FDE6C444E10FFC0"
+        },
+        {
+          "edition": "zh",
+          "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v265_native416_sample_clock_20261212\\ac0908\\video\\ac0908_六种菜品与全部结局完整合集_严格无BGM__zh.mp4",
+          "sha256": "1677C6B6BA99C134DC1E3389135652B18893E9EBBA4D97F6DC4F7E5FAE001E8E",
+          "duration_seconds": 130.5,
+          "frame_count": 3915,
+          "width": 416,
+          "height": 232,
+          "frame_rate": "30/1",
+          "video_codec": "h264",
+          "audio_codec": "aac",
+          "audio_sample_rate": 48000,
+          "audio_channels": 2,
+          "probe_sha256": "CA3B029333A76D0398323DC4C29902498FA6670FD31C1F5A9FDE6C444E10FFC0"
+        }
+      ]
+    },
+    {
+      "family": "ac0911",
+      "title": "黑江邀请彩羽前往神滨与挑战演出_全部14路线17事件完整合集_ac0911",
+      "content_type": "story",
+      "event_container_count": 17,
+      "unique_complete_presentation_count": 17,
+      "review_group_id": "ac0911_exhaustive_native416_v265",
+      "evidence": {
+        "kind": "sample_clock_revision",
+        "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v265_native416_sample_clock_20261212\\ac0911\\PRODUCTION_VERIFICATION.json",
+        "sha256": "C3F7FF2E2FD0356747F713A5EB8740034A4E739AECFA494F82D430475E25CC92"
+      },
+      "clock_plan": {
+        "path": "D:\\Codex\\State\\worktrees\\2fe8\\com.universal777.magireco-Ga9DaxEd9F9Lqn9OVKVSfw==\\tools\\frida_runtime_probe\\series_proposals\\native416_sample_clock_v265_20261212.json",
+        "sha256": "B4DB8DD186804429919D72BAFF030CCC523E42B87FA01E1720B9721A6C64AA54"
+      },
+      "media": [
+        {
+          "edition": "none",
+          "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v265_native416_sample_clock_20261212\\ac0911\\video\\ac0911_黑江邀请彩羽前往神滨与挑战演出全部分支_严格无BGM__none.mp4",
+          "sha256": "9203A7417F2676ADD083BA2FE1E1625B07D523044767C8B823C01E3286D24420",
+          "duration_seconds": 183.833333,
+          "frame_count": 5515,
+          "width": 416,
+          "height": 232,
+          "frame_rate": "30/1",
+          "video_codec": "h264",
+          "audio_codec": "aac",
+          "audio_sample_rate": 48000,
+          "audio_channels": 2,
+          "probe_sha256": "5139066159ED5B081CDB4A78DBD322DD97F1D7F958FA3E52E54D44E66A11AB29"
+        },
+        {
+          "edition": "ja",
+          "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v265_native416_sample_clock_20261212\\ac0911\\video\\ac0911_黑江邀请彩羽前往神滨与挑战演出全部分支_严格无BGM__ja.mp4",
+          "sha256": "C4DE951114D7F1B824ED229607D642023BFF80A0305CBC2785D5CF3A12B79478",
+          "duration_seconds": 183.833333,
+          "frame_count": 5515,
+          "width": 416,
+          "height": 232,
+          "frame_rate": "30/1",
+          "video_codec": "h264",
+          "audio_codec": "aac",
+          "audio_sample_rate": 48000,
+          "audio_channels": 2,
+          "probe_sha256": "5139066159ED5B081CDB4A78DBD322DD97F1D7F958FA3E52E54D44E66A11AB29"
+        },
+        {
+          "edition": "zh",
+          "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v265_native416_sample_clock_20261212\\ac0911\\video\\ac0911_黑江邀请彩羽前往神滨与挑战演出全部分支_严格无BGM__zh.mp4",
+          "sha256": "76F513922301DBF4A73B399EE40011D799BE9CFCC178BA6E1CEA161D8B0A50FD",
+          "duration_seconds": 183.833333,
+          "frame_count": 5515,
+          "width": 416,
+          "height": 232,
+          "frame_rate": "30/1",
+          "video_codec": "h264",
+          "audio_codec": "aac",
+          "audio_sample_rate": 48000,
+          "audio_channels": 2,
+          "probe_sha256": "5139066159ED5B081CDB4A78DBD322DD97F1D7F958FA3E52E54D44E66A11AB29"
+        }
+      ]
+    },
+    {
+      "family": "ac4903",
+      "title": "Magius作战会议全部选择与胜利穷尽合集_ac4903",
+      "content_type": "story",
+      "event_container_count": 16,
+      "unique_complete_presentation_count": 16,
+      "review_group_id": "ac4903_exhaustive_native416_v265",
+      "evidence": {
+        "kind": "sample_clock_revision",
+        "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v265_native416_sample_clock_20261212\\ac4903\\PRODUCTION_VERIFICATION.json",
+        "sha256": "B81216211548D0533C0D40256ED2767E8DC4254FDCDF5A70BEA5B98BC56AFE01"
+      },
+      "clock_plan": {
+        "path": "D:\\Codex\\State\\worktrees\\2fe8\\com.universal777.magireco-Ga9DaxEd9F9Lqn9OVKVSfw==\\tools\\frida_runtime_probe\\series_proposals\\native416_sample_clock_v265_20261212.json",
+        "sha256": "B4DB8DD186804429919D72BAFF030CCC523E42B87FA01E1720B9721A6C64AA54"
+      },
+      "media": [
+        {
+          "edition": "none",
+          "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v265_native416_sample_clock_20261212\\ac4903\\video\\ac4903_Magius作战会议全部选择与胜利穷尽合集_严格无BGM__none.mp4",
+          "sha256": "BBBFF083AF808910283E26891E8BFF7A82333849F1EB77382FE1600D5B11BBF8",
+          "duration_seconds": 140.133333,
+          "frame_count": 4204,
+          "width": 416,
+          "height": 232,
+          "frame_rate": "30/1",
+          "video_codec": "h264",
+          "audio_codec": "aac",
+          "audio_sample_rate": 48000,
+          "audio_channels": 2,
+          "probe_sha256": "B15C17BBF89C31B0BFC49F307C8B5E2A8D5F0C1ED39E36FD8A7E4987B7D06F49"
+        },
+        {
+          "edition": "ja",
+          "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v265_native416_sample_clock_20261212\\ac4903\\video\\ac4903_Magius作战会议全部选择与胜利穷尽合集_严格无BGM__ja.mp4",
+          "sha256": "93DBE19183997D02D667364D85B6AD3A19C3CD6505292B4FA735CD9AA160BFF7",
+          "duration_seconds": 140.133333,
+          "frame_count": 4204,
+          "width": 416,
+          "height": 232,
+          "frame_rate": "30/1",
+          "video_codec": "h264",
+          "audio_codec": "aac",
+          "audio_sample_rate": 48000,
+          "audio_channels": 2,
+          "probe_sha256": "B15C17BBF89C31B0BFC49F307C8B5E2A8D5F0C1ED39E36FD8A7E4987B7D06F49"
+        },
+        {
+          "edition": "zh",
+          "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v265_native416_sample_clock_20261212\\ac4903\\video\\ac4903_Magius作战会议全部选择与胜利穷尽合集_严格无BGM__zh.mp4",
+          "sha256": "DBFE61F0156D0C01F7C6E259FD4252AB6824961A9AB44987BA3C47244D408BBE",
+          "duration_seconds": 140.133333,
+          "frame_count": 4204,
+          "width": 416,
+          "height": 232,
+          "frame_rate": "30/1",
+          "video_codec": "h264",
+          "audio_codec": "aac",
+          "audio_sample_rate": 48000,
+          "audio_channels": 2,
+          "probe_sha256": "B15C17BBF89C31B0BFC49F307C8B5E2A8D5F0C1ED39E36FD8A7E4987B7D06F49"
+        }
+      ]
+    },
+    {
+      "family": "ac0915",
+      "title": "Magius三人全告知胜利特别画面穷尽合集_ac0915",
+      "content_type": "story",
+      "event_container_count": 21,
+      "unique_complete_presentation_count": 18,
+      "review_group_id": "ac0915_exhaustive_native416_v265",
+      "evidence": {
+        "kind": "sample_clock_revision",
+        "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v265_native416_sample_clock_20261212\\ac0915\\PRODUCTION_VERIFICATION.json",
+        "sha256": "FC76BF6B29B44F409531F3431B869DD783B02D678E055457C2735F8C47A8C670"
+      },
+      "clock_plan": {
+        "path": "D:\\Codex\\State\\worktrees\\2fe8\\com.universal777.magireco-Ga9DaxEd9F9Lqn9OVKVSfw==\\tools\\frida_runtime_probe\\series_proposals\\native416_sample_clock_v265_20261212.json",
+        "sha256": "B4DB8DD186804429919D72BAFF030CCC523E42B87FA01E1720B9721A6C64AA54"
+      },
+      "media": [
+        {
+          "edition": "none",
+          "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v265_native416_sample_clock_20261212\\ac0915\\video\\ac0915_Magius三人全告知胜利特别画面穷尽合集_严格无BGM__none.mp4",
+          "sha256": "267256A0B65C2BBDEFE466CD11563B2C5FF78913839DD497003BEFDA3F4B1FC9",
+          "duration_seconds": 131.1,
+          "frame_count": 3933,
+          "width": 416,
+          "height": 232,
+          "frame_rate": "30/1",
+          "video_codec": "h264",
+          "audio_codec": "aac",
+          "audio_sample_rate": 48000,
+          "audio_channels": 2,
+          "probe_sha256": "67C4F70C6068751854B8607B43173F54E7BD68F98C767220240D4979226E74F9"
+        },
+        {
+          "edition": "ja",
+          "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v265_native416_sample_clock_20261212\\ac0915\\video\\ac0915_Magius三人全告知胜利特别画面穷尽合集_严格无BGM__ja.mp4",
+          "sha256": "34F01659AA949F6315CD8B5AEE4C2BF09A6CA598F24951D08D668CCCFC069FAA",
+          "duration_seconds": 131.1,
+          "frame_count": 3933,
+          "width": 416,
+          "height": 232,
+          "frame_rate": "30/1",
+          "video_codec": "h264",
+          "audio_codec": "aac",
+          "audio_sample_rate": 48000,
+          "audio_channels": 2,
+          "probe_sha256": "67C4F70C6068751854B8607B43173F54E7BD68F98C767220240D4979226E74F9"
+        },
+        {
+          "edition": "zh",
+          "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v265_native416_sample_clock_20261212\\ac0915\\video\\ac0915_Magius三人全告知胜利特别画面穷尽合集_严格无BGM__zh.mp4",
+          "sha256": "F03845C6C833650D341DE2CFE61EAACD38F378AAAF92FCB05A811A27BF5289F3",
+          "duration_seconds": 131.1,
+          "frame_count": 3933,
+          "width": 416,
+          "height": 232,
+          "frame_rate": "30/1",
+          "video_codec": "h264",
+          "audio_codec": "aac",
+          "audio_sample_rate": 48000,
+          "audio_channels": 2,
+          "probe_sha256": "67C4F70C6068751854B8607B43173F54E7BD68F98C767220240D4979226E74F9"
+        }
+      ]
+    },
+    {
+      "family": "ac4902",
+      "title": "魔法少女们迎战神滨魔女群全路线穷尽合集_ac4902",
+      "content_type": "story",
+      "event_container_count": 64,
+      "unique_complete_presentation_count": 48,
+      "review_group_id": "ac4902_exhaustive_native416_v265",
+      "evidence": {
+        "kind": "sample_clock_revision",
+        "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v265_native416_sample_clock_20261212\\ac4902\\PRODUCTION_VERIFICATION.json",
+        "sha256": "DB672A86D029713D10564E6A9DF700B0ED91831B376E49A4DFD7BC148E78245C"
+      },
+      "clock_plan": {
+        "path": "D:\\Codex\\State\\worktrees\\2fe8\\com.universal777.magireco-Ga9DaxEd9F9Lqn9OVKVSfw==\\tools\\frida_runtime_probe\\series_proposals\\native416_sample_clock_v265_20261212.json",
+        "sha256": "B4DB8DD186804429919D72BAFF030CCC523E42B87FA01E1720B9721A6C64AA54"
+      },
+      "media": [
+        {
+          "edition": "none",
+          "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v265_native416_sample_clock_20261212\\ac4902\\video\\ac4902_魔法少女们迎战神滨魔女群全路线穷尽合集_严格无BGM__none.mp4",
+          "sha256": "A8E55FFE4BE493F1BBABAB09E99C0F8F1ED9B6DC986FC1F28D70D0F2CD72A54B",
+          "duration_seconds": 635.967,
+          "frame_count": 19079,
+          "width": 416,
+          "height": 232,
+          "frame_rate": "30/1",
+          "video_codec": "h264",
+          "audio_codec": "aac",
+          "audio_sample_rate": 48000,
+          "audio_channels": 2,
+          "probe_sha256": "C3C67477D1FFA985F5CAEAB70C705884309169B4AB11E19F20B0AE399078C0E1"
+        },
+        {
+          "edition": "ja",
+          "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v265_native416_sample_clock_20261212\\ac4902\\video\\ac4902_魔法少女们迎战神滨魔女群全路线穷尽合集_严格无BGM__ja.mp4",
+          "sha256": "48F7B561A8A2F3B7C32EAD9B9869F179915FBBE72A727A7408C9D04CCC88C99D",
+          "duration_seconds": 635.967,
+          "frame_count": 19079,
+          "width": 416,
+          "height": 232,
+          "frame_rate": "30/1",
+          "video_codec": "h264",
+          "audio_codec": "aac",
+          "audio_sample_rate": 48000,
+          "audio_channels": 2,
+          "probe_sha256": "C3C67477D1FFA985F5CAEAB70C705884309169B4AB11E19F20B0AE399078C0E1"
+        },
+        {
+          "edition": "zh",
+          "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v265_native416_sample_clock_20261212\\ac4902\\video\\ac4902_魔法少女们迎战神滨魔女群全路线穷尽合集_严格无BGM__zh.mp4",
+          "sha256": "AC4A0C3C6506D39E4648196114106D42D459C7E9881D614F5C2E49D735785CFE",
+          "duration_seconds": 635.967,
+          "frame_count": 19079,
+          "width": 416,
+          "height": 232,
+          "frame_rate": "30/1",
+          "video_codec": "h264",
+          "audio_codec": "aac",
+          "audio_sample_rate": 48000,
+          "audio_channels": 2,
+          "probe_sha256": "C3C67477D1FFA985F5CAEAB70C705884309169B4AB11E19F20B0AE399078C0E1"
+        }
+      ]
+    },
+    {
+      "family": "ac0917",
+      "title": "里见灯花演说与全部路线演出穷尽合集_ac0917",
+      "content_type": "story",
+      "event_container_count": 12,
+      "unique_complete_presentation_count": 12,
+      "review_group_id": "ac0917_exhaustive_native416_v265",
+      "evidence": {
+        "kind": "sample_clock_revision",
+        "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v265_native416_sample_clock_20261212\\ac0917\\PRODUCTION_VERIFICATION.json",
+        "sha256": "669877591AE4E10CA9997D718417A6E68565F822AFFF04D226298E33D5352236"
+      },
+      "clock_plan": {
+        "path": "D:\\Codex\\State\\worktrees\\2fe8\\com.universal777.magireco-Ga9DaxEd9F9Lqn9OVKVSfw==\\tools\\frida_runtime_probe\\series_proposals\\native416_sample_clock_v265_20261212.json",
+        "sha256": "B4DB8DD186804429919D72BAFF030CCC523E42B87FA01E1720B9721A6C64AA54"
+      },
+      "media": [
+        {
+          "edition": "none",
+          "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v265_native416_sample_clock_20261212\\ac0917\\video\\ac0917_里见灯花演说与全部路线演出穷尽合集_严格无BGM__none.mp4",
+          "sha256": "187ABDD4B82F62E9A956EC02325D3BEC7913E61CF72711ABCE851E71CF758F7F",
+          "duration_seconds": 91.133008,
+          "frame_count": 2734,
+          "width": 416,
+          "height": 232,
+          "frame_rate": "30/1",
+          "video_codec": "h264",
+          "audio_codec": "aac",
+          "audio_sample_rate": 48000,
+          "audio_channels": 2,
+          "probe_sha256": "B910643148F34AD12FA6199A1D2F7C5276A48DCFAD863C035E3E818B92D9A6BE"
+        },
+        {
+          "edition": "ja",
+          "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v265_native416_sample_clock_20261212\\ac0917\\video\\ac0917_里见灯花演说与全部路线演出穷尽合集_严格无BGM__ja.mp4",
+          "sha256": "01E875905BE3515EDA18FF8D2D2220290C892E78525682D16DC4C7AFA99C196D",
+          "duration_seconds": 91.133008,
+          "frame_count": 2734,
+          "width": 416,
+          "height": 232,
+          "frame_rate": "30/1",
+          "video_codec": "h264",
+          "audio_codec": "aac",
+          "audio_sample_rate": 48000,
+          "audio_channels": 2,
+          "probe_sha256": "B910643148F34AD12FA6199A1D2F7C5276A48DCFAD863C035E3E818B92D9A6BE"
+        },
+        {
+          "edition": "zh",
+          "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v265_native416_sample_clock_20261212\\ac0917\\video\\ac0917_里见灯花演说与全部路线演出穷尽合集_严格无BGM__zh.mp4",
+          "sha256": "A0B2ACCC0338D27C84CD07C968F1BE4B142214D5D3D80C05970FBCA742743FC2",
+          "duration_seconds": 91.133008,
+          "frame_count": 2734,
+          "width": 416,
+          "height": 232,
+          "frame_rate": "30/1",
+          "video_codec": "h264",
+          "audio_codec": "aac",
+          "audio_sample_rate": 48000,
+          "audio_channels": 2,
+          "probe_sha256": "B910643148F34AD12FA6199A1D2F7C5276A48DCFAD863C035E3E818B92D9A6BE"
+        }
+      ]
+    }
+  ],
+  "base_index_sha256": "27339ABF05888EFF74419DD2E29B596478430C69F6867A5E90FBC18BB97FF350"
+}

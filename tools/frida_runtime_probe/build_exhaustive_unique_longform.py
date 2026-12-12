@@ -412,6 +412,24 @@ def ffconcat_quote(path: Path) -> str:
     return "'" + str(path).replace("\\", "/").replace("'", "'\\''") + "'"
 
 
+def chapter_audio_command(ffmpeg: str, sources: Sequence[Mapping[str, Any]], output: Path) -> list[str]:
+    """Trim decoder padding per chapter, before joining samples on one clock."""
+    if not sources:
+        raise ValueError("empty audio timeline")
+    command = [ffmpeg, "-v", "error", "-xerror"]
+    filters = []
+    for i, source in enumerate(sources):
+        length = positive_int(source["video_frames"], "video_frames") * 1600
+        command.extend(["-i", str(source["path"])])
+        filters.append(f"[{i}:a:0]aresample=48000,atrim=end_sample={length},"
+                       f"asettb=1/48000,asetpts=N[a{i}]")
+    chain = "".join(f"[a{i}]" for i in range(len(sources)))
+    filters.append(f"{chain}concat=n={len(sources)}:v=0:a=1,asettb=1/48000,asetpts=N[a]")
+    return command + ["-filter_complex", ";".join(filters), "-map", "[a]", "-vn",
+                      "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2",
+                      "-movflags", "+faststart", str(output)]
+
+
 def output_materialization_strategy(
     paths: Sequence[Path], audio_assembly: str = "preserve"
 ) -> str:
@@ -622,7 +640,6 @@ def build(
                     effective_paths[edition_name].append(input_path)
                     continue
                 derived = chapter_dir / f"{edition_name}_{source_index:03d}.mp4"
-                trim_seconds = row["video_frames"] / 30
                 if audio_assembly == "synthesize_silence":
                     trim_command = [
                         ffmpeg, "-v", "error", "-i", str(input_path),
@@ -635,7 +652,7 @@ def build(
                         ffmpeg, "-v", "error", "-i", str(input_path),
                         "-map", "0:v:0", "-map", "0:a:0", "-c:v", "copy",
                         "-frames:v", str(row["video_frames"]),
-                        "-af", f"atrim=duration={trim_seconds:.9f},asetpts=PTS-STARTPTS",
+                        "-af", f"atrim=end_sample={row['video_frames'] * 1600},asettb=1/48000,asetpts=N",
                         "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2",
                         "-shortest", "-movflags", "+faststart", str(derived),
                     ]
@@ -742,14 +759,9 @@ def build(
                         str(audio_only),
                     ]
                 else:
-                    audio_command = [
-                        ffmpeg, "-v", "error", "-f", "concat", "-safe", "0",
-                        "-i", str(concat_path), "-map", "0:a:0", "-vn",
-                        "-af",
-                        f"atrim=duration={duration:.9f},asetpts=PTS-STARTPTS",
-                        "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2",
-                        "-movflags", "+faststart", str(audio_only),
-                    ]
+                    audio_command = chapter_audio_command(
+                        ffmpeg, source_editions[edition_name], audio_only
+                    )
                 mux_command = [
                     ffmpeg, "-v", "error", "-i", str(video_only),
                     "-i", str(audio_only), "-map", "0:v:0", "-map", "1:a:0",
