@@ -1,0 +1,75 @@
+{
+  "schema": "magireco-native416-authoritative-longform-review-hub-plan-v1",
+  "release_id": "authority_v17_34families_20261212",
+  "base_plan": {
+    "filename": "native416_authoritative_longform_review_hub_v16_20261212.json",
+    "sha256": "63A8F050A193D7EAE0C462EA919B2E32786A6994823D21014EB41796AD6C4AAD"
+  },
+  "base_index_sha256": "26CE355504E320968829CDD8FA4DAD21EE39418FEDF58E3D12B9E93F94686475",
+  "replace_groups": [
+    {
+      "family": "ac0908",
+      "title": "万万岁六种菜品_全入口全结局完整合集_ac0908",
+      "content_type": "story",
+      "event_container_count": 17,
+      "unique_complete_presentation_count": 14,
+      "review_group_id": "ac0908_exhaustive_native416_v291",
+      "evidence": {
+        "kind": "premia_voice_revision",
+        "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v291_ac0908_premia_voice_20261212\\ac0908\\PRODUCTION_VERIFICATION.json",
+        "sha256": "BBDFAB89F819C9AC1BD090CD2EAB11E37E7C5D7CACBAD49864A0B53940531CC2"
+      },
+      "clock_plan": {
+        "path": "D:\\Codex\\State\\worktrees\\2fe8\\com.universal777.magireco-Ga9DaxEd9F9Lqn9OVKVSfw==\\tools\\frida_runtime_probe\\series_proposals\\native416_sample_clock_v265_20261212.json",
+        "sha256": "B4DB8DD186804429919D72BAFF030CCC523E42B87FA01E1720B9721A6C64AA54"
+      },
+      "media": [
+        {
+          "edition": "none",
+          "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v291_ac0908_premia_voice_20261212\\ac0908\\video\\ac0908_六种菜品与全部结局完整合集_严格无BGM__none.mp4",
+          "sha256": "407E4B7C2BF04CB18C1CEB64D238CAAD2915FA9757ABE5F7D67FFB3070D93050",
+          "duration_seconds": 130.5,
+          "frame_count": 3915,
+          "width": 416,
+          "height": 232,
+          "frame_rate": "30/1",
+          "video_codec": "h264",
+          "audio_codec": "aac",
+          "audio_sample_rate": 48000,
+          "audio_channels": 2,
+          "probe_sha256": "CA3B029333A76D0398323DC4C29902498FA6670FD31C1F5A9FDE6C444E10FFC0"
+        },
+        {
+          "edition": "ja",
+          "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v291_ac0908_premia_voice_20261212\\ac0908\\video\\ac0908_六种菜品与全部结局完整合集_严格无BGM__ja.mp4",
+          "sha256": "CB3A9AD9DFA43A2F19AD121E06AC4ED186248A2C1F7BF7DFA15BD712BEA19E56",
+          "duration_seconds": 130.5,
+          "frame_count": 3915,
+          "width": 416,
+          "height": 232,
+          "frame_rate": "30/1",
+          "video_codec": "h264",
+          "audio_codec": "aac",
+          "audio_sample_rate": 48000,
+          "audio_channels": 2,
+          "probe_sha256": "CA3B029333A76D0398323DC4C29902498FA6670FD31C1F5A9FDE6C444E10FFC0"
+        },
+        {
+          "edition": "zh",
+          "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v291_ac0908_premia_voice_20261212\\ac0908\\video\\ac0908_六种菜品与全部结局完整合集_严格无BGM__zh.mp4",
+          "sha256": "93EC183CCEB3371722CB2BEE6787C12DA8D354DBC3F2321C73327FDB2E711D80",
+          "duration_seconds": 130.5,
+          "frame_count": 3915,
+          "width": 416,
+          "height": 232,
+          "frame_rate": "30/1",
+          "video_codec": "h264",
+          "audio_codec": "aac",
+          "audio_sample_rate": 48000,
+          "audio_channels": 2,
+          "probe_sha256": "CA3B029333A76D0398323DC4C29902498FA6670FD31C1F5A9FDE6C444E10FFC0"
+        }
+      ]
+    }
+  ]
+}

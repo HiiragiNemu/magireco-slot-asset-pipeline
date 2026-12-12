@@ -1,0 +1,42 @@
+{
+  "schema": "magireco-native416-authoritative-longform-review-hub-plan-v1",
+  "release_id": "authority_v16_34families_20261212",
+  "base_plan": {
+    "filename": "native416_authoritative_longform_review_hub_v15_20261212.json",
+    "sha256": "4A4999C6B36CBE9B2A42B34FE7F9A29D41ED2673B88A887297C322F665A3F4B8"
+  },
+  "base_index_sha256": "1D548B95768C3715C593EE96827ED78DDECB2027BCB37064CC47F0C89FA45B82",
+  "append_groups": [
+    {
+      "family": "ac4001",
+      "title": "普通待机画面_五段素材全收录_ac4001",
+      "content_type": "material",
+      "audio_profile": "silent",
+      "event_container_count": 1,
+      "unique_complete_presentation_count": 5,
+      "review_group_id": "ac4001_standby_material_v284",
+      "evidence": {
+        "kind": "standby_source_collection",
+        "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v284_ac4001_standby_material_20261212\\ac4001\\PRODUCTION_VERIFICATION.json",
+        "sha256": "CB60A161277CCDCED2C1F77F6A790520BEE15A21B209F7296490DB4F4ED3FD44"
+      },
+      "media": [
+        {
+          "edition": "material",
+          "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v284_ac4001_standby_material_20261212\\ac4001\\video\\普通待机画面_五段素材全收录_ac4001.mp4",
+          "sha256": "688DF10989911C2D0FA14B05298BDDDDAFCD983D2864FA56FC98210F94DE7976",
+          "duration_seconds": 40.633333,
+          "frame_count": 1219,
+          "width": 416,
+          "height": 232,
+          "frame_rate": "30/1",
+          "video_codec": "h264",
+          "audio_codec": "aac",
+          "audio_sample_rate": 48000,
+          "audio_channels": 2,
+          "probe_sha256": "83E845D78AAA7679FB680BD5359E52B3BB9768BBDCE621BEDF443B280DD23F3B"
+        }
+      ]
+    }
+  ]
+}

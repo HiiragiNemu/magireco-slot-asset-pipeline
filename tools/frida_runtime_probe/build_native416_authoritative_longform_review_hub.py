@@ -232,6 +232,16 @@ def _check_clock_revision(group, payload, media):
     n = REPAIRED_CHAPTERS.get(family)
     checks = payload.get("checks", {})
     schema = "native416_sample_clock_v1"
+    if group.get("evidence", {}).get("kind") == "premia_voice_revision":
+        from tools.frida_runtime_probe import repair_ac0908_premia_voice as premia
+        schema = premia.SCHEMA
+        if family != "ac0908" or group["review_group_id"] != "ac0908_exhaustive_native416_v291":
+            raise ReviewHubError("wrong PREMIA replacement")
+        try:
+            prior = json.loads(_bound_path(payload["source_evidence"]).read_text(encoding="utf-8-sig"))
+            premia.contract(prior, payload)
+        except (ValueError, KeyError, TypeError, IndexError, RuntimeError) as exc:
+            raise ReviewHubError("PREMIA voice validation failed") from exc
     if group.get("evidence", {}).get("kind") == "bus_leak_revision":
         from tools.frida_runtime_probe import ac0911_bus_contract
         grid = group["review_group_id"] == "ac0911_exhaustive_native416_v280"
@@ -359,6 +369,29 @@ def _check_supplements(group, payload, media):
         raise ReviewHubError(f"unsupported supplemental evidence: {family}")
 
 
+def _check_standby(group, payload, media):
+    evidence = payload.get("evidence", {})
+    cuts = evidence.get("half_open_intervals", [])
+    if not (group.get("family") == payload.get("family") == "ac4001"
+            and group.get("content_type") == "material"
+            and group.get("audio_profile") == payload.get("audio_profile") == "silent"
+            and group.get("event_container_count") == 1
+            and group.get("unique_complete_presentation_count") == 5
+            and payload.get("schema") == "ac4001_material_v1"
+            and payload.get("native_presentation_approved") is False
+            and payload.get("publication_approved") is False
+            and payload.get("human_playback_required") is True
+            and payload.get("strict_no_bgm") is True
+            and payload.get("silent_samples") == 1950400
+            and len(media) == 1 and media[0]["edition"] == "material"
+            and media[0]["frame_count"] == payload.get("unique_frames") == 1219
+            and evidence.get("parent_default_frames") == 100
+            and evidence.get("child_first_pass_frames") == 1199
+            and [c["source_only_tail_frames"] for c in cuts] == [0, 10, 0, 0, 10]
+            and [c["material"] for c in cuts] == [[0, 240], [240, 490], [490, 730], [730, 969], [969, 1219]]):
+        raise ReviewHubError("standby material must not be presented as native continuous playback")
+
+
 def _validate_evidence(
     group: Mapping[str, Any], media: Sequence[Mapping[str, Any]]
 ) -> dict[str, Any]:
@@ -381,16 +414,20 @@ def _validate_evidence(
             or payload.get("strict_no_bgm") is False or payload.get("audio_profile") == "with_bgm"
             or payload.get("source_media_modified", False) is not False):
         raise ReviewHubError(f"unsafe timing or audio evidence: {path}")
-    if kind == "chapter_padding_revision":
+    if group["family"] == "ac4001" or kind == "standby_source_collection":
+        if kind != "standby_source_collection":
+            raise ReviewHubError("missing standby material evidence")
+        _check_standby(group, payload, media)
+    elif kind == "chapter_padding_revision":
         _check_padding_revision(group, payload, media)
-    elif kind in {"sample_clock_revision", "exact_slot_alias_revision", "bus_leak_revision"}:
+    elif kind in {"sample_clock_revision", "exact_slot_alias_revision", "bus_leak_revision", "premia_voice_revision"}:
         _check_clock_revision(group, payload, media)
     else:
         if group["family"] in REPAIRED_CHAPTERS or group["family"] in PRIMING_FAMILIES:
             raise ReviewHubError("retired longform with invalid AAC timeline")
         _check_supplements(group, payload, media)
-    if kind in {"production_verification_media", "title_se_revision", "sample_clock_revision",
-                "chapter_padding_revision", "exact_slot_alias_revision", "bus_leak_revision"}:
+    if kind in {"production_verification_media", "title_se_revision", "sample_clock_revision", "standby_source_collection",
+                "chapter_padding_revision", "exact_slot_alias_revision", "bus_leak_revision", "premia_voice_revision"}:
         if payload.get("status") != "AUTOMATED_QA_PASSED_HUMAN_PLAYBACK_REQUIRED":
             raise ReviewHubError(f"evidence status is not review-ready: {path}")
         by_edition = {
@@ -759,6 +796,14 @@ def _write_release_metadata(
             f"{index}. [{group['title']}](<{relative}>) · {minutes}:{seconds:02d} · "
             f"{LANES[primary['edition']]} · {group['event_container_count']} 个事件容器"
         )
+        if group["family"] == "ac4001":
+            guide_lines.append("    - 素材：按子动画顺序完整保留五段源片，第 2、5 段各含额外 10 帧。请看 16 秒与 40 秒附近。父场景默认 100 帧，非单局时长。")
+        if group["family"] == "ac0908" and group["evidence"]["kind"] == "premia_voice_revision":
+            guide_lines.append("    - v291：1:47.900–1:53.900，注意 1:48.100 鹤乃开口。三版复用原游戏字层，未新增译文。此前版本漏掉 req3511。")
+        if group["family"] in {"ac0908", "ac0911", "ac0915", "ac4901", "ac4902"}:
+            guide_lines.append("    - 有快门音尾叠加风险，仍在查停止时钟；请勿投稿。")
+        if group["family"] == "ac1102":
+            guide_lines.append("    - 1:28.933、1:51.500、1:52.534、1:58.800 有语音而无独立游戏字幕，待补核文本。")
         if group["family"] == "ac0005":
             guide_lines.append("    - 首看 0–5 秒：标题音效从片头起，跨第 100 帧保留原始衰减，后段静音。")
         if group["review_group_id"] == "ac0911_exhaustive_native416_v280":
@@ -904,7 +949,7 @@ def publish_current(
 
 
 def read_plan(plan_path: Path, _parents=()) -> dict[str, Any]:
-    """A same-count revision pins the prior manifest and replaces only named groups."""
+    """Pin the prior manifest; append new families or revise existing groups, never both."""
     if plan_path.resolve() in _parents or len(_parents) > 8:
         raise ReviewHubError("cyclic or excessive revision chain")
     plan = json.loads(plan_path.read_text(encoding="utf-8"))
@@ -917,16 +962,29 @@ def read_plan(plan_path: Path, _parents=()) -> dict[str, Any]:
     base = read_plan(path, (*_parents, plan_path.resolve()))
     if base["schema"] != SCHEMA or plan["schema"] != SCHEMA:
         raise ReviewHubError("expected one complete base plan")
+    previous = Path(base["hub_root"]) / "releases" / base["release_id"]
+    if "append_groups" in plan:
+        extra = plan["append_groups"]
+        names = {g["family"] for g in base["groups"]}
+        added = {g["family"] for g in extra}
+        if (not extra or "replace_groups" in plan or names & added or len(added) != len(extra)
+                or not re.fullmatch(r"[A-F0-9]{64}", str(plan.get("base_index_sha256", "")))
+                or any(not g.get("media") for g in extra)):
+            raise ReviewHubError("invalid additive revision")
+        return {**base, "groups": base["groups"] + extra, "release_id": plan["release_id"],
+                "expected_group_count": base["expected_group_count"] + len(extra),
+                "expected_edition_file_count": base["expected_edition_file_count"] + sum(len(g["media"]) for g in extra),
+                "base_index_sha256": plan["base_index_sha256"],
+                "expected_previous_current_target": str(previous)}
     replacements = {g["family"]: g for g in plan["replace_groups"]}
     if not replacements or len(replacements) != len(plan["replace_groups"]):
         raise ReviewHubError("empty or duplicate replacement")
-    previous = Path(base["hub_root"]) / "releases" / base["release_id"]
     groups = [replacements.pop(g["family"], g) for g in base["groups"]]
     for old_group, group in zip(base["groups"], groups, strict=True):
         if (old_group["review_group_id"] == "ac0911_exhaustive_native416_v280"
                 and group != old_group):
             raise ReviewHubError("new ac0911 revision must verify the parent clock")
-        if old_group["evidence"]["kind"] in {"bus_leak_revision", "exact_slot_alias_revision"} and (
+        if old_group["evidence"]["kind"] in {"bus_leak_revision", "exact_slot_alias_revision", "premia_voice_revision"} and (
                 group["evidence"]["kind"] != old_group["evidence"]["kind"]):
             raise ReviewHubError("revision would reinstate a withdrawn audio track")
     if replacements:
@@ -946,10 +1004,15 @@ def _check_bus_screen(plan, plan_digest):
     screens = {
         "authority_v14_33families_20261212": ("v277", "F2A04E13254580D589934762303B7684ED51BFA1D146BC454893B3AA4A736713"),
         "authority_v15_33families_20261212": ("v281", "914B1FB263050E8817692BBC5D1FA32B87A3BDF4E5028EBDB8ADC75A33CE73D3"),
+        "authority_v16_34families_20261212": ("v285", "B70364D8442AFD86387D6C762845B39FBE175561FBDB8C0C86DD60E10A02B880"),
+        "authority_v17_34families_20261212": ("v292", "C080D199EC3C10FFEB594B0CDB28B0686BDFC380DD1B8961DD7625753BD7A850"),
     }
+    if plan["release_id"] not in screens and any(g["family"] == "ac0911" for g in plan["groups"]):
+        raise ReviewHubError("missing release-specific BGM screen")
+    if any(g["family"] == "ac0908" and g["evidence"]["kind"] != "premia_voice_revision"
+           for g in plan["groups"]):
+        raise ReviewHubError("retired ac0908 mix omits req3511")
     if plan["release_id"] not in screens:
-        if any(g["family"] == "ac0911" for g in plan["groups"]):
-            raise ReviewHubError("missing release-specific BGM screen")
         return
     version, digest = screens[plan["release_id"]]
     screen_path = Path(plan["hub_root"]).parent / f"native416_bgm_screen_{version}_20261212/BGM_SCREEN.json"

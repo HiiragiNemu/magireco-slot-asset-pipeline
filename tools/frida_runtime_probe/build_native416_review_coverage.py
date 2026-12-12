@@ -140,6 +140,16 @@ def build(root, plan_path, output):
     baseline = keyed(rows(paths["families"]), "family_root")
     current = keyed(load(paths["overlay"])["families"], "family")
     reviewed = review_index(release, plan_path)
+    if "ac4001" in reviewed:
+        group, = (g for g in read_plan(plan_path)["groups"] if g["family"] == "ac4001")
+        evidence = group["evidence"]
+        check("ac4001" not in current and group["review_group_id"] == "ac4001_standby_material_v284"
+              and evidence["kind"] == "standby_source_collection" and group["audio_profile"] == "silent"
+              and [x["edition"] for x in reviewed["ac4001"]] == ["material"]
+              and file_sha256(Path(evidence["path"])) == evidence["sha256"]
+              and load(Path(evidence["path"]))["media"] == group["media"], "standby release drift")
+        current["ac4001"] = {"state": "MATERIAL_PRODUCED_REVIEW_CANDIDATE"}
+        bindings["ac4001"] = evidence
     check(len(baseline) == 116 and set(reviewed) | set(current) <= set(baseline),
           "universe coverage drift")
     routes = [x for x in rows(paths["routes"]) if x["base_name"] in baseline]
@@ -173,10 +183,20 @@ def build(root, plan_path, output):
             note = "v276: v265 BGM traces 551/552 removed; check 39.567s and 73.567s; verify 001 and 005 offsets"
         if group and group[0]["review_group_id"].endswith("_v280"):
             note = "v280: check 90.567-94.68s voice and SE; v276 BGM exclusions retained at 39.567s and 73.567s"
+        if family == "ac0908" and group and group[0]["review_group_id"].endswith("_v291"):
+            note = "v291: check restored PREMIA req3511 at 108.100; original game caption only; shutter order unresolved"
+        if family in {"ac0908", "ac0911", "ac0915", "ac4901", "ac4902"} and group:
+            note += "; check v283 shutter stop/replacement overlap before promotion"
+        if family == "ac1102" and group:
+            note += "; voice without individual text 4036/4043/4044/4046; check v289"
         if family == "ac0911" and group and group[0]["review_group_id"].endswith("_v265"):
             raise ValueError("withdrawn ac0911 BGM leakage; require v276 replacement")
         if family == "ac0005":
             note = "v261: listen to title SE across 100f edit; v252 silent retired"
+        if family == "ac4001" and group:
+            check(not audio[family], "standby event audio requires re-audit")
+            note = ("v284: material only, 1219 source frames including 20 outside the 1199f first pass; "
+                    "100f parent default, hold unresolved; check c02 and c05 endings")
         if family in {"ac6003", "ac6004", "ac6005"}:
             note = load(paths[family])["status"] + "; retain old quarantine; recheck replacement coverage and human playback"
         if family == "ac0101":

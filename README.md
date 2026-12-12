@@ -9,13 +9,17 @@
 ## 当前状态 · 2026-12-12
 
 - 唯一开发及默认分支：`codex/corrected-runtime-pipeline`。本项目不另开分支或 PR。
-- 原生 416×232 集中审查入口 v15：**33 组、77 个文件**。22 组三版、10 组仅 NONE、1 组纯素材。
-  每组选一版约 92 分 10 秒。全部为待人工播放候选，不是已批准投稿清单。
-- 当前 416 来源表覆盖 **116 个系列**：33 个已有候选，58 个待代码审计，20 个待分类，5 个隔离。
-  差额 83 是未进入本入口的系列，不代表还差 83 部成片。其他尺寸及 with-BGM 不在此分母内。
+- 原生 416×232 集中审查入口 v17：**34 组、78 个文件**。22 组三版、10 组仅 NONE、2 组纯素材。
+  每组选一版约 92 分 51 秒。全部为待人工播放候选，不是已批准投稿清单。
+- 当前 416 来源表覆盖 **116 个系列**：34 个已有候选，57 个待代码审计，20 个待分类，5 个隔离。
+  差额 82 是未进入本入口的系列，不代表还差 82 部成片。其他尺寸及 with-BGM 不在此分母内。
+- v17 修复第 4 组 ac0908 的 PREMIA 漏音：1:48.100 鹤乃的语音已加回三版，未重编码画面。
+  v16 比 v15 只新增第 34 组普通待机素材 ac4001。五段完整源片共 1,219 帧，不代表单局时长。
+  ac0908、ac0911、ac0915、ac4901、ac4902 的 29 处快门声有重叠风险，暂缓音效定版。
+  见[父场景时序、成片语音复核和待验区间](docs/research/2026-12-12-native416-standby-and-shutter.md)。
 - 已修复 ac0005 标题音效、ac0908 / ac0911 的结局画面与重叠区，以及 13 组的音频时间轴。
   [前期时钟复核](docs/research/2026-12-12-native416-review-and-sample-clock.md)。
-- 相比 v12，仅需重新打开第 22 组 ac0911 和第 26 组 ac4902。前者移除两处 BGM 并校准对白、
+- v12 至 v15 修订第 22 组 ac0911 和第 26 组 ac4902。前者移除两处 BGM 并校准对白、
   音效起点，后者移除三处重复快门。详见[复听时间与验证范围](docs/research/2026-12-12-native416-slot-overlaps-and-bgm.md)。
 - P16／ac6003、P17／ac6004、P18／ac6005，以及未闭合的 child-local → event-global 时序继续隔离。
   旧 v24/v25 的 QA、旧 READY 数字或历史人工批准不能自动外推到后续重建版本。
@@ -113,7 +117,7 @@ python -B -m unittest
 
 ## 研究导航与历史边界
 
-- [v15 原生 416 审查计划](tools/frida_runtime_probe/series_proposals/native416_authoritative_longform_review_hub_v15_20261212.json)
+- [v17 原生 416 审查计划](tools/frida_runtime_probe/series_proposals/native416_authoritative_longform_review_hub_v17_20261212.json)
 - [ac0908 历史复核（结局映射已被 12 月记录纠正）](docs/research/2026-08-24-ac0908-exhaustive-authority-after-reverse.md)
 - [ac1102 旧长片与新内容全集复核](docs/research/2026-08-24-ac1102-legacy-longform-code-authority.md)
 - [ac7205 代码权威与长片重建](docs/research/2026-08-24-ac7205-code-authority-and-v150-production.md)

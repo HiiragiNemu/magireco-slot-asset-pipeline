@@ -51,9 +51,17 @@ def match_position(x, track, start, radius=1024):
     cc = np.fft.irfft(np.fft.rfft(b, n)*np.fft.rfft(a[::-1], n), n)[len(a)-1:len(b)]
     sums = np.cumsum(np.r_[0, b*b])
     energy = np.maximum(0, sums[len(a):]-sums[:-len(a)])
-    cosine = cc/(np.linalg.norm(a)*np.sqrt(energy)+1e-12)
+    # A quiet tail can have zero prefix-sum energy and nonzero FFT roundoff.
+    # Do not let such a window outrank the real signal (or score above one).
+    valid = energy > max(1e-12, 1e-12*float(sums[-1]))
+    if not valid.any():
+        return None
+    cosine = np.full_like(cc, -np.inf)
+    cosine[valid] = cc[valid]/(np.linalg.norm(a)*np.sqrt(energy[valid])+1e-12)
     i = int(cosine.argmax())
-    return dict(lag=i+lo-start, cosine=round(float(cosine[i]), 6))
+    exact = b[i:i+len(a)]
+    score = float(a @ exact)/(np.linalg.norm(a)*np.linalg.norm(exact)+1e-12)
+    return dict(lag=i+lo-start, cosine=round(float(np.clip(score, -1., 1.)), 6))
 
 
 def projection(x, y, z):
