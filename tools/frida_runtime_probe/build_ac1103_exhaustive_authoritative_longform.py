@@ -6,6 +6,8 @@ code-reachable complete event presentation once.  The 31 mutually exclusive
 DirInfo rows remain route evidence; they are not promoted to 31 standalone
 final products.  In particular, ac1103_013 (the former 18-second revival
 fragment) is retained as the final chapter of this collection.
+v350 keeps these historical inputs for analysis only: the two endpoint
+clocks inherited from excluded music cannot authorize another render.
 """
 
 from __future__ import annotations
@@ -22,9 +24,11 @@ from typing import Any, Mapping, Sequence
 
 try:
     from .build_event_production_manifests import file_sha256
+    from .composition_contract import EXCLUDED_MUSIC_TAILS, TAIL_HOLD
 except ImportError:
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
     from tools.frida_runtime_probe.build_event_production_manifests import file_sha256
+    from tools.frida_runtime_probe.composition_contract import EXCLUDED_MUSIC_TAILS, TAIL_HOLD
 
 
 EDITORIAL_ORDER = (
@@ -52,6 +56,7 @@ EXPECTED_UNIQUE_SOURCE_IDENTITIES = 35
 EXPECTED_RETAINED_AUDIO_OCCURRENCES = 57
 EXPECTED_SUBTITLE_OCCURRENCES = 33
 EXPECTED_EXCLUDED_BGM_OCCURRENCES = 2
+HELD_EVENTS = tuple(e for e in EDITORIAL_ORDER if e in EXCLUDED_MUSIC_TAILS)
 
 
 class Ac1103ExhaustiveError(ValueError):
@@ -253,6 +258,10 @@ def validate_source_checkpoint(
         event_row = summary_events[event]
         quality = manifest.get("quality_gates", {})
         no_bgm = manifest.get("strict_no_bgm_sound_bus_contract", {})
+        excluded = ["229"] if event in HELD_EVENTS else []
+        if ([str(x) for x in no_bgm.get("excluded_bgm_request_ids", [])] != excluded
+                or any(str(x["request_id"]) == "229" for x in manifest["audio"])):
+            raise Ac1103ExhaustiveError(f"request 229 disposition differs: {event}")
         if (
             manifest.get("schema") != "magireco-event-production-v3"
             or manifest.get("event") != event
@@ -332,6 +341,8 @@ def validate_source_checkpoint(
         "audio_occurrences": audio_occurrences,
         "subtitle_occurrences": subtitle_occurrences,
         "frame_count": frame_count,
+        "blocked_events": list(HELD_EVENTS),
+        "render_allowed": False,
     }
 
 
@@ -350,14 +361,23 @@ def build_inputs(args: argparse.Namespace) -> dict[str, Path]:
         for event in EDITORIAL_ORDER:
             source_manifest = validated["manifests"][event]
             prepared_manifest = bind_exact_ac1103_013_audio_roles(source_manifest)
+            if event in HELD_EVENTS:
+                prepared_manifest["quality_gates"].update(
+                    ready=False, render_ready=False, composition_resolved=False, errors=[TAIL_HOLD]
+                )
             write_json(events_root / f"{event}.json", prepared_manifest)
 
+        readiness = {
+            "ready_event_names": [e for e in EDITORIAL_ORDER if e not in HELD_EVENTS],
+            "not_ready_family_events": list(HELD_EVENTS),
+            "ready_family_events": EXPECTED_EVENT_COUNT - len(HELD_EVENTS),
+        }
         source_series = {
             "schema": "magireco-series-editions-v1",
             "series": "ac1103",
-            "status": "passed",
+            "status": TAIL_HOLD,
             "event_count": EXPECTED_EVENT_COUNT,
-            "family_state": {"ready_event_names": list(EDITORIAL_ORDER)},
+            "family_state": readiness,
             "product_scopes": {event: PRODUCT_SCOPE for event in EDITORIAL_ORDER},
             "natural_session_claims": {event: False for event in EDITORIAL_ORDER},
             "ordering_evidence": (
@@ -373,7 +393,7 @@ def build_inputs(args: argparse.Namespace) -> dict[str, Path]:
         series = {
             "schema": "magireco-ac1103-exhaustive-editorial-series-v1",
             "series": "ac1103_exhaustive",
-            "status": "passed",
+            "status": TAIL_HOLD,
             "event_count": EXPECTED_EVENT_COUNT,
             "title_zh": "鹤乃外送修行 全入口·全选项·全结局完整合集",
             "event_sequence": list(EDITORIAL_ORDER),
@@ -388,9 +408,7 @@ def build_inputs(args: argparse.Namespace) -> dict[str, Path]:
             "family_state": {
                 "production_manifest_root": str(output_root),
                 "known_family_events": EXPECTED_EVENT_COUNT,
-                "ready_family_events": EXPECTED_EVENT_COUNT,
-                "not_ready_family_events": [],
-                "ready_event_names": list(EDITORIAL_ORDER),
+                **readiness,
             },
             "event_manifest_sha256": {
                 event: file_sha256(events_root / f"{event}.json") for event in EDITORIAL_ORDER
@@ -414,7 +432,8 @@ def build_inputs(args: argparse.Namespace) -> dict[str, Path]:
 
         authority = {
             "schema": "magireco-ac1103-exhaustive-editorial-order-authority-v1",
-            "status": "PASS_READY_FOR_RENDER",
+            "status": TAIL_HOLD,
+            "blocked_events": list(HELD_EVENTS),
             "family": "ac1103",
             "native_dimensions": {"width": 416, "height": 232},
             "frame_rate": "30/1",
@@ -437,7 +456,7 @@ def build_inputs(args: argparse.Namespace) -> dict[str, Path]:
             "closed_gates": {
                 "dirinfo_route_universe": "CLOSED_31_OF_31",
                 "event_global_parent_child_timing": "CLOSED_13_OF_13",
-                "strict_no_bgm_sound_bus": "CLOSED_REQUEST_229_EXCLUDED_IN_012_AND_013",
+                "strict_no_bgm_sound_bus": "CLOSED_REQUEST_229_EXCLUDED_IN_006_AND_013",
                 "ac1103_013_renderer_audio_role_schema": "CLOSED_BY_HASH_BOUND_NORMALIZATION",
                 "duplicate_free_editorial_order": "CLOSED_13_OF_13_UNIQUE",
             },
@@ -445,7 +464,7 @@ def build_inputs(args: argparse.Namespace) -> dict[str, Path]:
                 "legacy_short_route_fragments_are_final_products": False,
                 "legacy_ac1103_013_18s_is_final_product": False,
                 "legacy_ac1103_013_18s_role": "chapter_evidence_only",
-                "new_exhaustive_render_allowed": True,
+                "new_exhaustive_render_allowed": False,
                 "human_playback_required": True,
             },
             "source_authority": snapshot(validated["authority_path"]),
@@ -469,7 +488,8 @@ def build_inputs(args: argparse.Namespace) -> dict[str, Path]:
 
         verification_record = {
             "schema": "magireco-ac1103-exhaustive-input-verification-v1",
-            "status": "PASS_READY_FOR_RENDER",
+            "status": TAIL_HOLD,
+            "blocked_events": list(HELD_EVENTS),
             "checks": {
                 "dirinfo_routes": EXPECTED_ROUTE_COUNT,
                 "complete_event_presentations": EXPECTED_EVENT_COUNT,
@@ -500,7 +520,8 @@ def build_inputs(args: argparse.Namespace) -> dict[str, Path]:
             "# ac1103 exhaustive authoritative longform inputs\n\n"
             "All 31 DirInfo rows are represented by 13 distinct complete event presentations. "
             "Each appears once in an editorial longform; the former 18-second ac1103_013 "
-            "standalone is retained only as chapter evidence. Human playback is required.\n",
+            "standalone is retained only as chapter evidence. DO NOT RENDER: _006 and "
+            "_013 inherit endpoints from excluded music (v350).\n",
             encoding="utf-8",
         )
         (staging / "ROLLBACK.ps1").write_text(
@@ -536,14 +557,31 @@ def load_existing_inputs(output_root: Path) -> dict[str, Path]:
     translation_path = output_root / "translations" / "ac1103_exhaustive_zh_v1.json"
     series = read_json(series_path)
     if (
-        verification.get("status") != "PASS_READY_FOR_RENDER"
+        verification.get("status") != TAIL_HOLD
+        or verification.get("blocked_events") != list(HELD_EVENTS)
         or verification.get("checks", {}).get("unique_complete_presentations") != EXPECTED_EVENT_COUNT
-        or authority.get("status") != "PASS_READY_FOR_RENDER"
-        or authority.get("decision", {}).get("new_exhaustive_render_allowed") is not True
+        or authority.get("status") != TAIL_HOLD
+        or authority.get("blocked_events") != list(HELD_EVENTS)
+        or authority.get("decision", {}).get("new_exhaustive_render_allowed") is not False
+        or verification.get("authority", {}).get("sha256") != file_sha256(
+            output_root / "AC1103_EXHAUSTIVE_EDITORIAL_AUTHORITY.json")
+        or verification.get("series_proposal", {}).get("sha256") != file_sha256(series_path)
+        or series.get("family_state", {}).get("not_ready_family_events") != list(HELD_EVENTS)
+        or series.get("status") != TAIL_HOLD
         or series.get("event_sequence") != list(EDITORIAL_ORDER)
         or not translation_path.is_file()
     ):
         raise Ac1103ExhaustiveError("existing ac1103 input checkpoint differs")
+    for event in EDITORIAL_ORDER:
+        event_path = output_root / "events" / f"{event}.json"
+        if (not event_path.is_file()
+                or file_sha256(event_path) != series.get("event_manifest_sha256", {}).get(event)):
+            raise Ac1103ExhaustiveError(f"event evidence changed: {event}")
+        if event in HELD_EVENTS:
+            gates = read_json(event_path)["quality_gates"]
+            if (any(gates.get(k) is not False for k in ("ready", "render_ready", "composition_resolved"))
+                    or gates.get("errors") != [TAIL_HOLD]):
+                raise Ac1103ExhaustiveError(f"endpoint hold missing: {event}")
     return {
         "output_root": output_root,
         "series_path": series_path,
@@ -622,7 +660,9 @@ def verify_production(production_root: Path, ffprobe: str) -> dict[str, Any]:
         raise Ac1103ExhaustiveError("edition container durations differ")
     report = {
         "schema": "magireco-ac1103-exhaustive-production-verification-v1",
-        "status": "AUTOMATED_QA_PASSED_HUMAN_PLAYBACK_REQUIRED",
+        "status": TAIL_HOLD,
+        "publication_approved": False,
+        "blocked_events": list(HELD_EVENTS),
         "content_group_count": 1,
         "edition_file_count": 3,
         "ordered_complete_event_presentations": EXPECTED_EVENT_COUNT,
@@ -636,11 +676,12 @@ def verify_production(production_root: Path, ffprobe: str) -> dict[str, Any]:
         "source_media_modified": False,
         "bilibili_uploaded": False,
     }
-    write_json(production_root / "PRODUCTION_VERIFICATION.json", report)
     return report
 
 
 def render(args: argparse.Namespace, inputs: Mapping[str, Path]) -> dict[str, Any]:
+    if HELD_EVENTS:
+        raise Ac1103ExhaustiveError(f"{TAIL_HOLD}: {HELD_EVENTS}")
     production_root = args.production_root.resolve()
     if production_root.exists():
         raise FileExistsError(f"immutable production root already exists: {production_root}")
@@ -680,9 +721,9 @@ def render(args: argparse.Namespace, inputs: Mapping[str, Path]) -> dict[str, An
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--source-manifest-root", required=True, type=Path)
-    parser.add_argument("--base-translation-map", required=True, type=Path)
-    parser.add_argument("--output-input-root", required=True, type=Path)
+    parser.add_argument("--source-manifest-root", type=Path)
+    parser.add_argument("--base-translation-map", type=Path)
+    parser.add_argument("--output-input-root", type=Path)
     parser.add_argument("--production-root", type=Path)
     parser.add_argument("--family-builder", type=Path)
     parser.add_argument("--layout-profile", type=Path)
@@ -699,6 +740,11 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         parser.error("--render and --verify-existing-production are mutually exclusive")
     if args.verify_existing_production and args.production_root is None:
         parser.error("--verify-existing-production requires --production-root")
+    if not args.verify_existing_production:
+        if args.output_input_root is None:
+            parser.error("input root required")
+        if not args.reuse_inputs and (args.source_manifest_root is None or args.base_translation_map is None):
+            parser.error("source manifest root and translation map required")
     if args.render and any(
         value is None
         for value in (
@@ -716,14 +762,20 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
 
 def main(argv: Sequence[str] | None = None) -> int:
     args = parse_args(argv)
+    if args.render and HELD_EVENTS:
+        raise SystemExit(f"{TAIL_HOLD}: {HELD_EVENTS}")
+    if args.verify_existing_production:
+        report = verify_production(args.production_root.resolve(), args.ffprobe)
+        print(json.dumps(report, indent=2))
+        return 0
     if args.reuse_inputs:
         inputs = load_existing_inputs(args.output_input_root)
-        print(f"PASS_REOPEN inputs={inputs['output_root']}")
+        print(f"{TAIL_HOLD} evidence_only={inputs['output_root']}")
     else:
         inputs = build_inputs(args)
         print(
-            "PASS routes=31 event_presentations=13 unique_presentations=13 "
-            "visual_sources=35 audio_gate=CLOSED timing_gate=CLOSED "
+            f"{TAIL_HOLD} routes=31 event_presentations=13 unique_presentations=13 "
+            "visual_sources=35 audio_gate=CLOSED timing_gate=HOLD "
             f"inputs={inputs['output_root']}"
         )
     if args.render:
@@ -731,13 +783,6 @@ def main(argv: Sequence[str] | None = None) -> int:
         media = report["media"]
         print(
             f"PASS_RENDER editions=3 frames={media[0]['frame_count']} "
-            f"duration={media[0]['duration_seconds']:.3f}s production={args.production_root.resolve()}"
-        )
-    elif args.verify_existing_production:
-        report = verify_production(args.production_root.resolve(), args.ffprobe)
-        media = report["media"]
-        print(
-            f"PASS_VERIFY_EXISTING editions=3 frames={media[0]['frame_count']} "
             f"duration={media[0]['duration_seconds']:.3f}s production={args.production_root.resolve()}"
         )
     return 0

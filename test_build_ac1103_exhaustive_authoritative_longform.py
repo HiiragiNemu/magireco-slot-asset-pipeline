@@ -92,6 +92,8 @@ class Ac1103ExhaustiveLongformTests(unittest.TestCase):
     @unittest.skipUnless(SOURCE_ROOT.is_dir(), "durable ac1103 checkpoint unavailable")
     def test_durable_source_checkpoint_closes_all_routes_and_presentations(self) -> None:
         result = validate_source_checkpoint(SOURCE_ROOT, TRANSLATION_MAP)
+        self.assertFalse(result["render_allowed"])
+        self.assertEqual(result["blocked_events"], ["ac1103_006", "ac1103_013"])
         self.assertEqual(len(result["routes"]), 31)
         self.assertEqual(len(result["manifests"]), 13)
         self.assertEqual(result["frame_count"], 3114)
@@ -119,7 +121,12 @@ class Ac1103ExhaustiveLongformTests(unittest.TestCase):
             verification = json.loads(
                 (output / "VERIFICATION_RECORD.json").read_text(encoding="utf-8")
             )
-            self.assertEqual(authority["status"], "PASS_READY_FOR_RENDER")
+            self.assertEqual(authority["status"], "HOLD_EXCLUDED_BGM_ENDPOINT")
+            self.assertEqual(verification["status"], authority["status"])
+            self.assertEqual(verification["blocked_events"], ["ac1103_006", "ac1103_013"])
+            self.assertFalse(authority["decision"]["new_exhaustive_render_allowed"])
+            self.assertEqual(authority["closed_gates"]["strict_no_bgm_sound_bus"],
+                             "CLOSED_REQUEST_229_EXCLUDED_IN_006_AND_013")
             self.assertFalse(
                 authority["decision"]["legacy_ac1103_013_18s_is_final_product"]
             )
@@ -134,10 +141,19 @@ class Ac1103ExhaustiveLongformTests(unittest.TestCase):
                 (output / "events" / "ac1103_013.json").read_text(encoding="utf-8")
             )
             self.assertEqual(normalized["audio"][0]["volume_bus"], "SE")
+            self.assertFalse(normalized["quality_gates"]["ready"])
+            self.assertFalse(normalized["quality_gates"]["composition_resolved"])
+            series = json.loads(result["series_path"].read_text(encoding="utf-8"))
+            self.assertEqual(series["family_state"]["not_ready_family_events"], verification["blocked_events"])
+            self.assertIn("ac1103_012", series["family_state"]["ready_event_names"])
             self.assertTrue((output / "ROLLBACK.ps1").is_file())
             self.assertEqual(result["output_root"], output.resolve())
             reopened = load_existing_inputs(output)
             self.assertEqual(reopened["series_path"], result["series_path"])
+            normalized["quality_gates"]["ready"] = True
+            (output / "events" / "ac1103_013.json").write_text(json.dumps(normalized), encoding="utf-8")
+            with self.assertRaisesRegex(Ac1103ExhaustiveError, "event evidence changed"):
+                load_existing_inputs(output)
 
     def test_reopen_fails_closed_on_incomplete_checkpoint(self) -> None:
         with tempfile.TemporaryDirectory() as temp:

@@ -28,12 +28,25 @@ REVIVAL_CLIP = "ac1104_lev_c020_fukkatu_win_LP"
 REVIVAL_SHA256 = "5125D83A67C93BEA2F466094DB36455E059848B998F78E54A707D739B724F856"
 REVIVAL_HOLD = ("ac1104_016: HOLD_DECODER_LOOP_PHASE (v349); 5 source frames, "
                 "23 scene ticks. Do not hold the last frame or infer decoder phase.")
+EXCLUDED_MUSIC_TAILS = {"ac1103_006": 12908, "ac1103_013": 17987}
+TAIL_HOLD = "HOLD_EXCLUDED_BGM_ENDPOINT"
 
 
 def require_resolved_movie_clock(manifest: dict[str, Any]) -> None:
     """Production only. Old metadata stays readable for negative controls."""
-    if str(manifest.get("event", "")).strip().lower() == REVIVAL_EVENT:
+    event = str(manifest.get("event", "")).strip().lower()
+    if event == REVIVAL_EVENT:
         raise RuntimeError(REVIVAL_HOLD)
+    # v350: former request 229 was stripped from the mix, not from
+    # the chapter clock. Neither a shorter endpoint nor padding is implied.
+    if event in EXCLUDED_MUSIC_TAILS:
+        ms = EXCLUDED_MUSIC_TAILS[event]
+        evidence = manifest.get("timing_repair_provenance", {})
+        if (not isinstance(evidence, dict)
+                or evidence.get("render_frame_count_preserved_after_bgm_exclusion") or (
+                str(manifest.get("timeline_content_end_ms")) == str(ms)
+                and str(manifest.get("render_frame_count")) == str((ms*30+999)//1000))):
+            raise RuntimeError(f"{event}: {TAIL_HOLD} (v350), req229 ended at {ms}ms")
     for row in manifest.get("clips") or []:
         if not isinstance(row, dict):
             continue
