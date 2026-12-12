@@ -26,7 +26,7 @@ def composition_contract_projection(manifest: dict[str, Any]) -> dict[str, Any]:
 
     if not isinstance(manifest, dict):
         raise RuntimeError("event manifest must be a JSON object")
-    return {
+    projection = {
         "schema": COMPOSITION_CONTRACT_SCHEMA,
         "event": copy.deepcopy(manifest.get("event")),
         "native_dimensions": copy.deepcopy(manifest.get("native_dimensions")),
@@ -52,6 +52,14 @@ def composition_contract_projection(manifest: dict[str, Any]) -> dict[str, Any]:
         "composition_plan": copy.deepcopy(manifest.get("composition_plan")),
         "clips": copy.deepcopy(manifest.get("clips")),
     }
+    # Do not reuse pre-fix framesync renders under the same composition hash.
+    plan = projection["composition_plan"]
+    if (projection["video_composition_model"] == "timed_full_frame_layers"
+            and isinstance(plan, dict) and isinstance(plan.get("clips"), list)
+            and any(isinstance(c, dict) and c.get("role") in {"screen_overlay", "loop_screen_overlay"}
+                    for c in plan["clips"])):
+        projection["layer_clock"] = "native_cfr_integer_pts_half_open_v1"
+    return projection
 
 
 def composition_contract_sha256(manifest: dict[str, Any]) -> str:

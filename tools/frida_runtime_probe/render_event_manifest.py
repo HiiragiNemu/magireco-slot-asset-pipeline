@@ -12,6 +12,7 @@ import shutil
 import subprocess
 import tempfile
 import uuid
+from fractions import Fraction
 from pathlib import Path
 
 try:
@@ -191,6 +192,114 @@ def resolve_non_loop_overlay_duration_ms(
     return duration_ms
 
 
+def frame_at_ms(ms: int, rate: str) -> int:
+    """Recover authored CFR boundaries from integer milliseconds (nearest tick)."""
+    fps = Fraction(rate)
+    if ms < 0 or fps <= 0:
+        raise ValueError("negative boundary or nonpositive frame rate")
+    return round(ms * fps / 1000)
+
+
+def layer_clock(rate: str, first: int = 0) -> str:
+    # concat emits microseconds, so a nominal frame at 2/30 can sort just
+    # before its counterpart. Rebase BOTH inputs before framesync, not after.
+    fps = Fraction(rate)
+    if first < 0 or fps <= 0:
+        raise ValueError("invalid layer clock")
+    return f"settb={fps.denominator}/{fps.numerator},setpts=N+{first}"
+
+
+def verify_layer_input(path: Path, info: dict, rate: str, ffprobe: str) -> dict:
+    """A new clock may remove rounding noise, never missing frames or true VFR."""
+    stream, = [s for s in info["streams"] if s.get("codec_type") == "video"]
+    count = int(stream.get("nb_frames") or 0)
+    if count <= 0 or Fraction(rate) <= 0:
+        raise ValueError("invalid timed input size or rate")
+    proof = probe_video_timeline(path, ffprobe, expected_duration_ms=round(count * 1000 / Fraction(rate)),
+                                 expected_frame_rate=rate, label=path.name)
+    if proof["frame_count"] != count or Fraction(str(proof["first_pts"])) != 0:
+        raise ValueError("timed layer is not a zero-based native CFR stream")
+    return proof
+
+
+def overlay_filters(*, source: str, base: str, output: str, row: dict,
+                    first: int, end: int, rate: str, width: int, height: int) -> list[str]:
+    if first < 0 or end <= first:
+        raise ValueError("overlay has no complete native frames")
+    blend = row.get("blend_mode", "screen")
+    rgba = blend in {"black_key", "opaque"}
+    fmt = "rgba" if rgba else "gbrp"
+    scale = f"scale={width}:{height}:flags=lanczos," if row.get("scale_to_native") else ""
+    key = ""
+    if blend == "black_key":
+        key = (f"colorkey=0x000000:{float(row.get('black_similarity', 0.08)):.4f}:"
+               f"{float(row.get('black_blend', 0.12)):.4f},")
+    if not rgba and blend != "screen":
+        raise ValueError(f"unsupported overlay blend mode: {blend}")
+    operation = "overlay=0:0:format=auto" if rgba else "blend=all_mode=screen"
+    return [
+        f"[{base}]format={fmt}[under_{output}]",
+        f"[{source}]trim=end_frame={end-first},{scale}format={fmt},{key}"
+        f"{layer_clock(rate, first)}[over_{output}]",
+        f"[under_{output}][over_{output}]{operation}:eof_action=pass:repeatlast=0:shortest=0[{output}]",
+    ]
+
+
+def timed_overlay_graph(plan: dict, clip_by_name: dict, rate: str, width: int, height: int,
+                        count: int, duration_ms: int, pixel_format: str) -> tuple[list[str], list[str]]:
+    """Assign one input frame to each native presentation tick. No fractional PTS joins."""
+    rows = plan["clips"]
+    bg = sorted((x for x in rows if x["role"] in {"background", "loop_background"}),
+                key=lambda x: int(x["start_ms"]))
+    overlay = sorted((x for x in rows if x["role"] in {"screen_overlay", "loop_screen_overlay"}),
+                     key=lambda x: (x["role"] == "loop_screen_overlay", int(x["start_ms"])))
+    if (not bg or not overlay or len(rows) != len(bg)+len(overlay)
+            or any(x["role"] != "background" for x in bg[:-1]) or bg[0]["role"] != "background"):
+        raise ValueError("unverified timed layer order")
+    inputs, graph, labels = [], [], []
+    def register(row):
+        path, info = clip_by_name[row["dgm_name"]]
+        video, = [s for s in info["streams"] if s["codec_type"] == "video"]
+        size = int(video.get("nb_frames") or 0)
+        if size <= 0 or Fraction(video["r_frame_rate"]) != Fraction(rate):
+            raise ValueError("unverified native frame count or rate")
+        if row["role"].startswith("loop_"):
+            inputs.extend(["-stream_loop", "-1"])
+        inputs.extend(["-i", str(path)])
+        return info, size
+    starts = [frame_at_ms(int(x["start_ms"]), rate) for x in bg] + [count]
+    if starts[0]:
+        graph.append(f"color=c=black:s={width}x{height}:r={rate},trim=end_frame={starts[0]}[pre]")
+        labels.append("[pre]")
+    for i, row in enumerate(bg):
+        span = starts[i+1] - starts[i]
+        if span <= 0:
+            raise ValueError("non-increasing background frame indices")
+        _, size = register(row)
+        pad = ""
+        if span > size and row["role"] == "background":
+            if plan.get("extension_policy") != "hold_last_frame":
+                raise ValueError("uncovered background frames")
+            pad = f"tpad=stop_mode=clone:stop={span-size},"
+        labels.append(f"[bg{i}]")
+        graph.append(f"[{i}:v:0]{pad}trim=end_frame={span},{layer_clock(rate)}[bg{i}]")
+    graph.append("".join(labels) + f"concat=n={len(labels)}:v=1:a=0,{layer_clock(rate)}[base0]")
+    for j, row in enumerate(overlay):
+        info, size = register(row)
+        ms = int(row["start_ms"])
+        first = frame_at_ms(ms, rate)
+        end = count
+        if row["role"] == "screen_overlay":
+            span = resolve_non_loop_overlay_duration_ms(row, info, duration_ms)
+            end = min(count, frame_at_ms(ms + span, rate))
+            if end-first > size:
+                raise ValueError("overlay extends beyond its last source frame")
+        graph.extend(overlay_filters(source=f"{len(bg)+j}:v:0", base=f"base{j}", output=f"base{j+1}",
+                                     row=row, first=first, end=end, rate=rate, width=width, height=height))
+    graph.append(f"[base{len(overlay)}]trim=end_frame={count},{layer_clock(rate)},format={pixel_format}[v]")
+    return inputs, graph
+
+
 def audited_video_frame_count(path: Path, ffprobe: str) -> int:
     payload = production_probe(path, ffprobe)
     streams = [
@@ -219,7 +328,7 @@ def probe(path: Path, ffprobe: str) -> dict:
             "-v",
             "error",
             "-show_entries",
-            "stream=codec_name,codec_type,width,height,r_frame_rate,pix_fmt,"
+            "stream=codec_name,codec_type,width,height,r_frame_rate,pix_fmt,nb_frames,"
             "sample_rate,channels,duration:format=duration,size",
             "-of",
             "json",
@@ -937,219 +1046,100 @@ def _main(args: argparse.Namespace, transaction_cleanup: list[Path]) -> int:
             row["dgm_name"]: (Path(row["path"]).resolve(), clip_probes[index])
             for index, row in enumerate(manifest["clips"])
         }
-        plan_clips = plan.get("clips", [])
-        backgrounds = sorted(
-            [row for row in plan_clips if row.get("role") == "background"],
-            key=lambda row: int(row["start_ms"]),
-        )
-        loop_backgrounds = [
-            row for row in plan_clips if row.get("role") == "loop_background"
-        ]
-        overlays = sorted(
-            [row for row in plan_clips if row.get("role") == "screen_overlay"],
-            key=lambda row: int(row["start_ms"]),
-        )
-        loop_overlays = sorted(
-            [
-                row
-                for row in plan_clips
-                if row.get("role") == "loop_screen_overlay"
-            ],
-            key=lambda row: int(row["start_ms"]),
-        )
-        if not backgrounds or len(loop_backgrounds) > 1:
-            raise SystemExit("invalid timed composition background plan")
-        loop_background = loop_backgrounds[0] if loop_backgrounds else None
-        video_inputs: list[str] = []
-        video_filters: list[str] = []
-        background_labels: list[str] = []
-        boundaries = [
-            *(int(row["start_ms"]) for row in backgrounds[1:]),
-            *(
-                [int(loop_background["start_ms"])]
-                if loop_background
-                else [render_duration_ms]
-            ),
-        ]
-        input_index = 0
-        first_background_start_ms = int(backgrounds[0]["start_ms"])
-        if first_background_start_ms > 0:
-            video_filters.append(
-                f"color=c=black:s={width}x{height}:r={frame_rate}:"
-                f"d={first_background_start_ms / 1000:.6f}[bgpre]"
-            )
-            background_labels.append("[bgpre]")
-        for row, end_ms in zip(backgrounds, boundaries):
-            start_ms = int(row["start_ms"])
-            duration_ms = end_ms - start_ms
-            if duration_ms <= 0:
-                raise SystemExit("background start times are not increasing")
-            clip_path, clip_probe = clip_by_name[row["dgm_name"]]
-            video_inputs.extend(["-i", str(clip_path)])
-            label = f"bg{len(background_labels)}"
-            source_duration_ms = round(float(clip_probe["format"]["duration"]) * 1000)
-            if duration_ms > source_duration_ms + 34:
-                if extension_policy != "hold_last_frame":
-                    raise SystemExit(
-                        "timed composition background ends before its planned "
-                        f"interval: {row['dgm_name']}"
-                    )
-                hold_duration_sec = (duration_ms - source_duration_ms) / 1000
-                video_filters.append(
-                    f"[{input_index}:v:0]"
-                    f"tpad=stop_mode=clone:stop_duration={hold_duration_sec:.6f},"
-                    f"trim=duration={duration_ms / 1000:.6f},"
-                    f"setpts=PTS-STARTPTS[{label}]"
+        if any(row.get("role") in {"screen_overlay", "loop_screen_overlay"} for row in plan["clips"]):
+            try:
+                for path, info in clip_by_name.values():
+                    verify_layer_input(path, info, frame_rate, args.ffprobe)
+                video_inputs, video_filters = timed_overlay_graph(
+                    plan, clip_by_name, frame_rate, width, height,
+                    target_frame_count, render_duration_ms, pixel_format,
                 )
-            else:
+            except (ValueError, RuntimeError, ZeroDivisionError) as error:
+                raise SystemExit(f"timed layer clock: {error}") from error
+        else:
+            plan_clips = plan.get("clips", [])
+            backgrounds = sorted(
+                [row for row in plan_clips if row.get("role") == "background"],
+                key=lambda row: int(row["start_ms"]),
+            )
+            loop_backgrounds = [
+                row for row in plan_clips if row.get("role") == "loop_background"
+            ]
+            if not backgrounds or len(loop_backgrounds) > 1:
+                raise SystemExit("invalid timed composition background plan")
+            loop_background = loop_backgrounds[0] if loop_backgrounds else None
+            video_inputs: list[str] = []
+            video_filters: list[str] = []
+            background_labels: list[str] = []
+            boundaries = [
+                *(int(row["start_ms"]) for row in backgrounds[1:]),
+                *(
+                    [int(loop_background["start_ms"])]
+                    if loop_background
+                    else [render_duration_ms]
+                ),
+            ]
+            input_index = 0
+            first_background_start_ms = int(backgrounds[0]["start_ms"])
+            if first_background_start_ms > 0:
+                video_filters.append(
+                    f"color=c=black:s={width}x{height}:r={frame_rate}:"
+                    f"d={first_background_start_ms / 1000:.6f}[bgpre]"
+                )
+                background_labels.append("[bgpre]")
+            for row, end_ms in zip(backgrounds, boundaries):
+                start_ms = int(row["start_ms"])
+                duration_ms = end_ms - start_ms
+                if duration_ms <= 0:
+                    raise SystemExit("background start times are not increasing")
+                clip_path, clip_probe = clip_by_name[row["dgm_name"]]
+                video_inputs.extend(["-i", str(clip_path)])
+                label = f"bg{len(background_labels)}"
+                source_duration_ms = round(float(clip_probe["format"]["duration"]) * 1000)
+                if duration_ms > source_duration_ms + 34:
+                    if extension_policy != "hold_last_frame":
+                        raise SystemExit(
+                            "timed composition background ends before its planned "
+                            f"interval: {row['dgm_name']}"
+                        )
+                    hold_duration_sec = (duration_ms - source_duration_ms) / 1000
+                    video_filters.append(
+                        f"[{input_index}:v:0]"
+                        f"tpad=stop_mode=clone:stop_duration={hold_duration_sec:.6f},"
+                        f"trim=duration={duration_ms / 1000:.6f},"
+                        f"setpts=PTS-STARTPTS[{label}]"
+                    )
+                else:
+                    video_filters.append(
+                        f"[{input_index}:v:0]trim=duration={duration_ms / 1000:.6f},"
+                        f"setpts=PTS-STARTPTS[{label}]"
+                    )
+                background_labels.append(f"[{label}]")
+                input_index += 1
+            if loop_background:
+                start_ms = int(loop_background["start_ms"])
+                duration_ms = render_duration_ms - start_ms
+                if duration_ms <= 0:
+                    raise SystemExit("loop background begins after render end")
+                clip_path, _ = clip_by_name[loop_background["dgm_name"]]
+                video_inputs.extend(["-stream_loop", "-1", "-i", str(clip_path)])
+                label = f"bg{len(background_labels)}"
                 video_filters.append(
                     f"[{input_index}:v:0]trim=duration={duration_ms / 1000:.6f},"
                     f"setpts=PTS-STARTPTS[{label}]"
                 )
-            background_labels.append(f"[{label}]")
-            input_index += 1
-        if loop_background:
-            start_ms = int(loop_background["start_ms"])
-            duration_ms = render_duration_ms - start_ms
-            if duration_ms <= 0:
-                raise SystemExit("loop background begins after render end")
-            clip_path, _ = clip_by_name[loop_background["dgm_name"]]
-            video_inputs.extend(["-stream_loop", "-1", "-i", str(clip_path)])
-            label = f"bg{len(background_labels)}"
+                background_labels.append(f"[{label}]")
+                input_index += 1
             video_filters.append(
-                f"[{input_index}:v:0]trim=duration={duration_ms / 1000:.6f},"
-                f"setpts=PTS-STARTPTS[{label}]"
-            )
-            background_labels.append(f"[{label}]")
-            input_index += 1
-        video_filters.append(
-            "".join(background_labels)
-            + f"concat=n={len(background_labels)}:v=1:a=0[base0]"
-        )
-        current_label = "base0"
-        for overlay_index, row in enumerate(overlays):
-            start_ms = int(row["start_ms"])
-            clip_path, clip_probe = clip_by_name[row["dgm_name"]]
-            duration_ms = resolve_non_loop_overlay_duration_ms(
-                row, clip_probe, render_duration_ms
-            )
-            duration_sec = duration_ms / 1000
-            blend_mode = str(row.get("blend_mode", "screen"))
-            video_inputs.extend(["-i", str(clip_path)])
-            overlay_label = f"overlay{overlay_index}"
-            background_label = f"base_rgb{overlay_index}"
-            output_label = f"base{overlay_index + 1}"
-            base_pixel_format = (
-                "rgba" if blend_mode in {"black_key", "opaque"} else "gbrp"
+                "".join(background_labels)
+                + f"concat=n={len(background_labels)}:v=1:a=0[base0]"
             )
             video_filters.append(
-                f"[{current_label}]format={base_pixel_format}[{background_label}]"
+                f"[base0]fps={frame_rate},"
+                "tpad=stop_mode=clone:stop=2,"
+                f"trim=end_frame={target_frame_count},setpts=PTS-STARTPTS,"
+                f"format={pixel_format}[v]"
             )
-            video_filters.append(
-                f"[{input_index}:v:0]trim=duration={duration_sec:.6f},"
-                + (
-                    f"scale={width}:{height}:flags=lanczos,"
-                    if row.get("scale_to_native")
-                    else ""
-                )
-                + (
-                    "format=rgba,colorkey=0x000000:"
-                    f"{float(row.get('black_similarity', 0.08)):.4f}:"
-                    f"{float(row.get('black_blend', 0.12)):.4f},"
-                    if blend_mode == "black_key"
-                    else (
-                        "format=rgba,"
-                        if blend_mode == "opaque"
-                        else "format=gbrp,"
-                    )
-                )
-                + f"setpts=PTS-STARTPTS+{start_ms / 1000:.6f}/TB"
-                f"[{overlay_label}]"
-            )
-            if blend_mode in {"black_key", "opaque"}:
-                video_filters.append(
-                    f"[{background_label}][{overlay_label}]"
-                    "overlay=0:0:eof_action=pass:repeatlast=0:shortest=0:format=auto:"
-                    f"enable='between(t,{start_ms / 1000:.6f},"
-                    f"{start_ms / 1000 + duration_sec:.6f})'"
-                    f"[{output_label}]"
-                )
-            elif blend_mode == "screen":
-                video_filters.append(
-                    f"[{background_label}][{overlay_label}]"
-                    "blend=all_mode=screen:"
-                    f"enable='between(t,{start_ms / 1000:.6f},"
-                    f"{start_ms / 1000 + duration_sec:.6f})'"
-                    f"[{output_label}]"
-                )
-            else:
-                raise SystemExit(f"unsupported overlay blend mode: {blend_mode}")
-            current_label = output_label
-            input_index += 1
-        for overlay_index, row in enumerate(
-            loop_overlays, start=len(overlays)
-        ):
-            start_ms = int(row["start_ms"])
-            duration_sec = (render_duration_ms - start_ms) / 1000
-            if duration_sec <= 0:
-                raise SystemExit("loop screen overlay begins after render end")
-            clip_path, _ = clip_by_name[row["dgm_name"]]
-            blend_mode = str(row.get("blend_mode", "screen"))
-            video_inputs.extend(["-stream_loop", "-1", "-i", str(clip_path)])
-            overlay_label = f"overlay{overlay_index}"
-            background_label = f"base_rgb{overlay_index}"
-            output_label = f"base{overlay_index + 1}"
-            base_pixel_format = (
-                "rgba" if blend_mode in {"black_key", "opaque"} else "gbrp"
-            )
-            video_filters.append(
-                f"[{current_label}]format={base_pixel_format}[{background_label}]"
-            )
-            video_filters.append(
-                f"[{input_index}:v:0]trim=duration={duration_sec:.6f},"
-                + (
-                    f"scale={width}:{height}:flags=lanczos,"
-                    if row.get("scale_to_native")
-                    else ""
-                )
-                + (
-                    "format=rgba,colorkey=0x000000:"
-                    f"{float(row.get('black_similarity', 0.08)):.4f}:"
-                    f"{float(row.get('black_blend', 0.12)):.4f},"
-                    if blend_mode == "black_key"
-                    else (
-                        "format=rgba,"
-                        if blend_mode == "opaque"
-                        else "format=gbrp,"
-                    )
-                )
-                + f"setpts=PTS-STARTPTS+{start_ms / 1000:.6f}/TB"
-                f"[{overlay_label}]"
-            )
-            if blend_mode in {"black_key", "opaque"}:
-                video_filters.append(
-                    f"[{background_label}][{overlay_label}]"
-                    "overlay=0:0:eof_action=pass:repeatlast=0:shortest=0:format=auto:"
-                    f"enable='gte(t,{start_ms / 1000:.6f})'"
-                    f"[{output_label}]"
-                )
-            elif blend_mode == "screen":
-                video_filters.append(
-                    f"[{background_label}][{overlay_label}]"
-                    "blend=all_mode=screen:"
-                    f"enable='gte(t,{start_ms / 1000:.6f})'"
-                    f"[{output_label}]"
-                )
-            else:
-                raise SystemExit(f"unsupported overlay blend mode: {blend_mode}")
-            current_label = output_label
-            input_index += 1
-        video_filters.append(
-            f"[{current_label}]fps={frame_rate},"
-            "tpad=stop_mode=clone:stop=2,"
-            f"trim=end_frame={target_frame_count},setpts=PTS-STARTPTS,"
-            f"format={pixel_format}[v]"
-        )
         run(
             [
                 args.ffmpeg,
