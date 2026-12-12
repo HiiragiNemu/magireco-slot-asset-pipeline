@@ -1,0 +1,728 @@
+{
+  "base_index_sha256": "748A23F3769B3C5F87E732861E41082DA0B10C7B9BD12E15B455BEFFC0E74F93",
+  "base_plan": {
+    "filename": "native416_authoritative_longform_review_hub_v21_20261213.json",
+    "sha256": "E0A3CE5CD6AD0A9352BF03B401AF405432FECECAB082A9297176572F003EEE8A"
+  },
+  "release_id": "authority_v22_35families_20261213",
+  "replace_groups": [
+    {
+      "audio_profile": "no_bgm",
+      "content_type": "story",
+      "event_container_count": 21,
+      "evidence": {
+        "kind": "presentation_grid_revision",
+        "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v334_native416_presentation_grid_20261213\\ac7205\\PRODUCTION_VERIFICATION.json",
+        "sha256": "48AEB29AA8A33C262B1801D31F631F318685FAEF1F7491FD90791F515860B065"
+      },
+      "family": "ac7205",
+      "media": [
+        {
+          "audio_channels": 2,
+          "audio_codec": "aac",
+          "audio_sample_rate": 48000,
+          "duration_seconds": 127.566667,
+          "edition": "none",
+          "frame_count": 3827,
+          "frame_rate": "30/1",
+          "height": 232,
+          "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v334_native416_presentation_grid_20261213\\ac7205\\ac7205_v334__none.mp4",
+          "probe_sha256": "930780CBB2A01DA131DF9F2158325D16C562906702CCFB5E1D034CDE0AC0BD89",
+          "sha256": "E37CD31BB7661C9C9C82658BC0A3FC6986D32225E8424079B00EF7D500DEC361",
+          "video_codec": "h264",
+          "width": 416
+        },
+        {
+          "audio_channels": 2,
+          "audio_codec": "aac",
+          "audio_sample_rate": 48000,
+          "duration_seconds": 127.566667,
+          "edition": "ja",
+          "frame_count": 3827,
+          "frame_rate": "30/1",
+          "height": 232,
+          "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v334_native416_presentation_grid_20261213\\ac7205\\ac7205_v334__ja.mp4",
+          "probe_sha256": "930780CBB2A01DA131DF9F2158325D16C562906702CCFB5E1D034CDE0AC0BD89",
+          "sha256": "982676EAFC5D7B0B1974FDF66925E0887B27DC417D88B7C50D6B82E1DCE136A0",
+          "video_codec": "h264",
+          "width": 416
+        },
+        {
+          "audio_channels": 2,
+          "audio_codec": "aac",
+          "audio_sample_rate": 48000,
+          "duration_seconds": 127.566667,
+          "edition": "zh",
+          "frame_count": 3827,
+          "frame_rate": "30/1",
+          "height": 232,
+          "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v334_native416_presentation_grid_20261213\\ac7205\\ac7205_v334__zh.mp4",
+          "probe_sha256": "930780CBB2A01DA131DF9F2158325D16C562906702CCFB5E1D034CDE0AC0BD89",
+          "sha256": "BEF2C189E7746FCB5D253D6FDCC5DB7239833830A178DDB611AD958ADD30FF3C",
+          "video_codec": "h264",
+          "width": 416
+        }
+      ],
+      "review_group_id": "ac7205_exhaustive_native416_v334",
+      "title": "丘比新闻与魔女化身抉择_全事件全结果完整合集_ac7205",
+      "unique_complete_presentation_count": 21
+    },
+    {
+      "audio_profile": "no_bgm",
+      "content_type": "story",
+      "event_container_count": 13,
+      "evidence": {
+        "kind": "presentation_grid_revision",
+        "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v334_native416_presentation_grid_20261213\\ac1103\\PRODUCTION_VERIFICATION.json",
+        "sha256": "F01C5EC110B780535B4D261242B289728B0554929B7A866EAD16A75C2AC9E15B"
+      },
+      "family": "ac1103",
+      "media": [
+        {
+          "audio_channels": 2,
+          "audio_codec": "aac",
+          "audio_sample_rate": 48000,
+          "duration_seconds": 103.8,
+          "edition": "none",
+          "frame_count": 3114,
+          "frame_rate": "30/1",
+          "height": 232,
+          "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v334_native416_presentation_grid_20261213\\ac1103\\ac1103_v334__none.mp4",
+          "probe_sha256": "27D35B3324661C96AFCD85874F292A4CA24A3A034867E1C9B9E177BFD0C1556E",
+          "sha256": "F31C0F43240E92450E627CA5F209710FF2AFD58084DC94A1E998280D7A92C079",
+          "video_codec": "h264",
+          "width": 416
+        },
+        {
+          "audio_channels": 2,
+          "audio_codec": "aac",
+          "audio_sample_rate": 48000,
+          "duration_seconds": 103.8,
+          "edition": "ja",
+          "frame_count": 3114,
+          "frame_rate": "30/1",
+          "height": 232,
+          "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v334_native416_presentation_grid_20261213\\ac1103\\ac1103_v334__ja.mp4",
+          "probe_sha256": "27D35B3324661C96AFCD85874F292A4CA24A3A034867E1C9B9E177BFD0C1556E",
+          "sha256": "8C0EDF47FEF907178FA672D3DD94E4459B8A252A981DC8FD20F49B938DE7958A",
+          "video_codec": "h264",
+          "width": 416
+        },
+        {
+          "audio_channels": 2,
+          "audio_codec": "aac",
+          "audio_sample_rate": 48000,
+          "duration_seconds": 103.8,
+          "edition": "zh",
+          "frame_count": 3114,
+          "frame_rate": "30/1",
+          "height": 232,
+          "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v334_native416_presentation_grid_20261213\\ac1103\\ac1103_v334__zh.mp4",
+          "probe_sha256": "27D35B3324661C96AFCD85874F292A4CA24A3A034867E1C9B9E177BFD0C1556E",
+          "sha256": "71ACEB08B93076FA679541F9894FFDD9B6A259446B1E2984E54D005745BB01E7",
+          "video_codec": "h264",
+          "width": 416
+        }
+      ],
+      "review_group_id": "ac1103_exhaustive_native416_v334",
+      "title": "外送修行_全路线全结果完整合集_ac1103",
+      "unique_complete_presentation_count": 13
+    },
+    {
+      "audio_profile": "no_bgm",
+      "content_type": "story",
+      "event_container_count": 15,
+      "evidence": {
+        "kind": "presentation_grid_revision",
+        "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v334_native416_presentation_grid_20261213\\ac1102\\PRODUCTION_VERIFICATION.json",
+        "sha256": "C4D08F1E6005F4033E05F0601B2DE3E0B2D70836D209112345523592B9B9A429"
+      },
+      "family": "ac1102",
+      "media": [
+        {
+          "audio_channels": 2,
+          "audio_codec": "aac",
+          "audio_sample_rate": 48000,
+          "duration_seconds": 136.366667,
+          "edition": "none",
+          "frame_count": 4091,
+          "frame_rate": "30/1",
+          "height": 232,
+          "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v334_native416_presentation_grid_20261213\\ac1102\\ac1102_v334__none.mp4",
+          "probe_sha256": "9F00D1BAF4EDAB7E2F248109A51F583FBCB205D8F1E17E0A0F9FD22CF436575A",
+          "sha256": "E2BB054D2BECF695359E9C1096C3A997FFC4C1B581BC9B3463A2C999FFF63FD2",
+          "video_codec": "h264",
+          "width": 416
+        },
+        {
+          "audio_channels": 2,
+          "audio_codec": "aac",
+          "audio_sample_rate": 48000,
+          "duration_seconds": 136.366667,
+          "edition": "ja",
+          "frame_count": 4091,
+          "frame_rate": "30/1",
+          "height": 232,
+          "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v334_native416_presentation_grid_20261213\\ac1102\\ac1102_v334__ja.mp4",
+          "probe_sha256": "9F00D1BAF4EDAB7E2F248109A51F583FBCB205D8F1E17E0A0F9FD22CF436575A",
+          "sha256": "A05087E29CD1365AC55692F4E1A559B8D8CDB073D9BBC16206EAB542E0765226",
+          "video_codec": "h264",
+          "width": 416
+        },
+        {
+          "audio_channels": 2,
+          "audio_codec": "aac",
+          "audio_sample_rate": 48000,
+          "duration_seconds": 136.366667,
+          "edition": "zh",
+          "frame_count": 4091,
+          "frame_rate": "30/1",
+          "height": 232,
+          "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v334_native416_presentation_grid_20261213\\ac1102\\ac1102_v334__zh.mp4",
+          "probe_sha256": "9F00D1BAF4EDAB7E2F248109A51F583FBCB205D8F1E17E0A0F9FD22CF436575A",
+          "sha256": "F4195C16A43338ABE3954B2F7DE9B20ABCC9EA0DDAF46696E59FD62B879D3088",
+          "video_codec": "h264",
+          "width": 416
+        }
+      ],
+      "review_group_id": "ac1102_exhaustive_native416_v334",
+      "title": "菲莉希亚牧场_全入口全选项全结局完整合集_ac1102",
+      "unique_complete_presentation_count": 15
+    },
+    {
+      "audio_profile": "no_bgm",
+      "content_type": "story",
+      "event_container_count": 17,
+      "evidence": {
+        "kind": "presentation_grid_revision",
+        "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v334_native416_presentation_grid_20261213\\ac1104\\PRODUCTION_VERIFICATION.json",
+        "sha256": "9668C2FDE56A3A2999429205CBB9EE73680C751CF2A52A5B62EA55489BB818A8"
+      },
+      "family": "ac1104",
+      "media": [
+        {
+          "audio_channels": 2,
+          "audio_codec": "aac",
+          "audio_sample_rate": 48000,
+          "duration_seconds": 140.7,
+          "edition": "none",
+          "frame_count": 4221,
+          "frame_rate": "30/1",
+          "height": 232,
+          "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v316_native416_limiter_clock_20261213\\ac1104\\video\\ac1104_exhaustive_full_no_bgm_editions_v1__none.mp4",
+          "probe_sha256": "1759FB9C9B926B1997B4F9CEFBF1B01C7088AEC122C70C72566BAF7769539AAB",
+          "sha256": "436563840D31B5EF136856656F1D53BC0B8DAF30C0A71625F19A6E2394168583",
+          "video_codec": "h264",
+          "width": 416
+        },
+        {
+          "audio_channels": 2,
+          "audio_codec": "aac",
+          "audio_sample_rate": 48000,
+          "duration_seconds": 140.7,
+          "edition": "ja",
+          "frame_count": 4221,
+          "frame_rate": "30/1",
+          "height": 232,
+          "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v334_native416_presentation_grid_20261213\\ac1104\\ac1104_v334__ja.mp4",
+          "probe_sha256": "1759FB9C9B926B1997B4F9CEFBF1B01C7088AEC122C70C72566BAF7769539AAB",
+          "sha256": "A7D9225ADD0E235BF7191B94D958879C9F29C7E2D9D97F6FD8F642E5FF884B92",
+          "video_codec": "h264",
+          "width": 416
+        },
+        {
+          "audio_channels": 2,
+          "audio_codec": "aac",
+          "audio_sample_rate": 48000,
+          "duration_seconds": 140.7,
+          "edition": "zh",
+          "frame_count": 4221,
+          "frame_rate": "30/1",
+          "height": 232,
+          "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v334_native416_presentation_grid_20261213\\ac1104\\ac1104_v334__zh.mp4",
+          "probe_sha256": "1759FB9C9B926B1997B4F9CEFBF1B01C7088AEC122C70C72566BAF7769539AAB",
+          "sha256": "520BAD025E08D5375A8293D6386C96CCE28FE91509135ED22067CE6525F3F1B8",
+          "video_codec": "h264",
+          "width": 416
+        }
+      ],
+      "review_group_id": "ac1104_exhaustive_native416_v334",
+      "title": "香蕉船对决_全路线全结果完整合集_ac1104",
+      "unique_complete_presentation_count": 17
+    },
+    {
+      "audio_profile": "no_bgm",
+      "content_type": "story",
+      "event_container_count": 13,
+      "evidence": {
+        "kind": "presentation_grid_revision",
+        "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v334_native416_presentation_grid_20261213\\ac1101\\PRODUCTION_VERIFICATION.json",
+        "sha256": "17015593E8860E9283AECD2F1FCBCF3489E3AD8042B39F7E1F1CD60DB455472A"
+      },
+      "family": "ac1101",
+      "media": [
+        {
+          "audio_channels": 2,
+          "audio_codec": "aac",
+          "audio_sample_rate": 48000,
+          "duration_seconds": 95.033333,
+          "edition": "none",
+          "frame_count": 2851,
+          "frame_rate": "30/1",
+          "height": 232,
+          "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v334_native416_presentation_grid_20261213\\ac1101\\ac1101_v334__none.mp4",
+          "probe_sha256": "07EEE81D3622A46232E26ACA9FFDF68E6E277999866A5233D585A6FAA99B3C53",
+          "sha256": "3E5712F76930C124F417998055CFD2994AAC06D10EC5EF1B6A0935D203DAD43F",
+          "video_codec": "h264",
+          "width": 416
+        },
+        {
+          "audio_channels": 2,
+          "audio_codec": "aac",
+          "audio_sample_rate": 48000,
+          "duration_seconds": 95.033333,
+          "edition": "ja",
+          "frame_count": 2851,
+          "frame_rate": "30/1",
+          "height": 232,
+          "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v334_native416_presentation_grid_20261213\\ac1101\\ac1101_v334__ja.mp4",
+          "probe_sha256": "07EEE81D3622A46232E26ACA9FFDF68E6E277999866A5233D585A6FAA99B3C53",
+          "sha256": "D54B8806695BF56B2BC108F113E6E39A465C7E5A8B0E569FB4026012E317E6AD",
+          "video_codec": "h264",
+          "width": 416
+        },
+        {
+          "audio_channels": 2,
+          "audio_codec": "aac",
+          "audio_sample_rate": 48000,
+          "duration_seconds": 95.033333,
+          "edition": "zh",
+          "frame_count": 2851,
+          "frame_rate": "30/1",
+          "height": 232,
+          "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v334_native416_presentation_grid_20261213\\ac1101\\ac1101_v334__zh.mp4",
+          "probe_sha256": "07EEE81D3622A46232E26ACA9FFDF68E6E277999866A5233D585A6FAA99B3C53",
+          "sha256": "441FD5F78E48EF7BC7802CF8FD76E8586140FF6BC1573150F67EFCA8A2FD36EE",
+          "video_codec": "h264",
+          "width": 416
+        }
+      ],
+      "review_group_id": "ac1101_exhaustive_native416_v334",
+      "title": "沙奈猫锅挑战_全入口全选项全结局完整合集_ac1101",
+      "unique_complete_presentation_count": 13
+    },
+    {
+      "audio_profile": "no_bgm",
+      "content_type": "story",
+      "event_container_count": 14,
+      "evidence": {
+        "kind": "presentation_grid_revision",
+        "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v334_native416_presentation_grid_20261213\\ac7206\\PRODUCTION_VERIFICATION.json",
+        "sha256": "3F836E037C721344C3EAFB4D8942D957C1E4316936609F130C292BCD53A23FAE"
+      },
+      "family": "ac7206",
+      "media": [
+        {
+          "audio_channels": 2,
+          "audio_codec": "aac",
+          "audio_sample_rate": 48000,
+          "duration_seconds": 54.0,
+          "edition": "none",
+          "frame_count": 1620,
+          "frame_rate": "30/1",
+          "height": 232,
+          "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v316_native416_limiter_clock_20261213\\ac7206\\video\\ac7206_exhaustive_full_no_bgm_editions_v1__none.mp4",
+          "probe_sha256": "932949C250FDC9250D39B8E1BA1E15486D8276C5ED804312FA784C4320727E3A",
+          "sha256": "4B0FFF7245B6F3E662EA70137B5A91708444BD1D0A2A0E93A78162F1888CA32D",
+          "video_codec": "h264",
+          "width": 416
+        },
+        {
+          "audio_channels": 2,
+          "audio_codec": "aac",
+          "audio_sample_rate": 48000,
+          "duration_seconds": 54.0,
+          "edition": "ja",
+          "frame_count": 1620,
+          "frame_rate": "30/1",
+          "height": 232,
+          "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v334_native416_presentation_grid_20261213\\ac7206\\ac7206_v334__ja.mp4",
+          "probe_sha256": "932949C250FDC9250D39B8E1BA1E15486D8276C5ED804312FA784C4320727E3A",
+          "sha256": "6284ADB0514ABA672C99EB9E9C703579D6A0C25B417D6375601ACC69BFB03A0D",
+          "video_codec": "h264",
+          "width": 416
+        },
+        {
+          "audio_channels": 2,
+          "audio_codec": "aac",
+          "audio_sample_rate": 48000,
+          "duration_seconds": 54.0,
+          "edition": "zh",
+          "frame_count": 1620,
+          "frame_rate": "30/1",
+          "height": 232,
+          "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v334_native416_presentation_grid_20261213\\ac7206\\ac7206_v334__zh.mp4",
+          "probe_sha256": "932949C250FDC9250D39B8E1BA1E15486D8276C5ED804312FA784C4320727E3A",
+          "sha256": "50AF4B457C7720BA847AB4239CDF62E59C97BB5C869227FEA3C4171C349295C2",
+          "video_codec": "h264",
+          "width": 416
+        }
+      ],
+      "review_group_id": "ac7206_exhaustive_native416_v334",
+      "title": "阿莉娜绘画演出_全入口全结果完整合集_ac7206",
+      "unique_complete_presentation_count": 14
+    },
+    {
+      "audio_profile": "no_bgm",
+      "content_type": "story",
+      "event_container_count": 5,
+      "evidence": {
+        "kind": "presentation_grid_revision",
+        "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v334_native416_presentation_grid_20261213\\ac7210\\PRODUCTION_VERIFICATION.json",
+        "sha256": "4F5AA45B29DD0EE1F26EF3AC78437D19FE3112DE6C1C7A3730FC495C7B849D22"
+      },
+      "family": "ac7210",
+      "media": [
+        {
+          "audio_channels": 2,
+          "audio_codec": "aac",
+          "audio_sample_rate": 48000,
+          "duration_seconds": 45.133333,
+          "edition": "none",
+          "frame_count": 1354,
+          "frame_rate": "30/1",
+          "height": 232,
+          "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v334_native416_presentation_grid_20261213\\ac7210\\ac7210_v334__none.mp4",
+          "probe_sha256": "61C72F0377D4673F4C49745E2BF2D41DDFB6F5BA30DD55A5D4B79B80EFBCF48F",
+          "sha256": "B64C49658D6CC614DB472DD55E5837A060B7CBB2DD575A145AC86167205603C4",
+          "video_codec": "h264",
+          "width": 416
+        },
+        {
+          "audio_channels": 2,
+          "audio_codec": "aac",
+          "audio_sample_rate": 48000,
+          "duration_seconds": 45.133333,
+          "edition": "ja",
+          "frame_count": 1354,
+          "frame_rate": "30/1",
+          "height": 232,
+          "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v334_native416_presentation_grid_20261213\\ac7210\\ac7210_v334__ja.mp4",
+          "probe_sha256": "61C72F0377D4673F4C49745E2BF2D41DDFB6F5BA30DD55A5D4B79B80EFBCF48F",
+          "sha256": "243982BE758B5FFE18FE85C2C86015B97D792DA7AF29D214C57FE61BDD1CEB2D",
+          "video_codec": "h264",
+          "width": 416
+        },
+        {
+          "audio_channels": 2,
+          "audio_codec": "aac",
+          "audio_sample_rate": 48000,
+          "duration_seconds": 45.133333,
+          "edition": "zh",
+          "frame_count": 1354,
+          "frame_rate": "30/1",
+          "height": 232,
+          "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v334_native416_presentation_grid_20261213\\ac7210\\ac7210_v334__zh.mp4",
+          "probe_sha256": "61C72F0377D4673F4C49745E2BF2D41DDFB6F5BA30DD55A5D4B79B80EFBCF48F",
+          "sha256": "974FEB0231C28E8F84163DCA5DC4659254437010D0B3111DAB71B8AE38DDAB12",
+          "video_codec": "h264",
+          "width": 416
+        }
+      ],
+      "review_group_id": "ac7210_exhaustive_native416_v334",
+      "title": "八千代与鹤乃火箭突击_全分支全结果完整合集_ac7210",
+      "unique_complete_presentation_count": 5
+    },
+    {
+      "audio_profile": "silent",
+      "content_type": "material",
+      "event_container_count": 25,
+      "evidence": {
+        "kind": "presentation_grid_revision",
+        "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v334_native416_presentation_grid_20261213\\ac7118\\PRODUCTION_VERIFICATION.json",
+        "sha256": "FC517C439B8B101CDDFE1B32EEEDCEE1A9347DB83F7EC68379A45F8874745B32"
+      },
+      "family": "ac7118",
+      "media": [
+        {
+          "audio_channels": 2,
+          "audio_codec": "aac",
+          "audio_sample_rate": 48000,
+          "duration_seconds": 514.333333,
+          "edition": "material",
+          "frame_count": 15430,
+          "frame_rate": "30/1",
+          "height": 232,
+          "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v334_native416_presentation_grid_20261213\\ac7118\\ac7118_v334.mp4",
+          "probe_sha256": "704B92C8D2BE3DF9D599E58B3EBD34E808479DD79BF051BFC35975399BDF787D",
+          "sha256": "D2DE6F37E7B8FDAC865950D7A3A3DE1F2AE9C035C1778C569BC6D01B61CFE187",
+          "video_codec": "h264",
+          "width": 416
+        }
+      ],
+      "review_group_id": "ac7118_exhaustive_native416_v334",
+      "title": "全角色资料动画穷尽合集_ac7118",
+      "unique_complete_presentation_count": 45
+    },
+    {
+      "audio_profile": "no_bgm",
+      "content_type": "story",
+      "editorial_unit_count": 220,
+      "event_container_count": 205,
+      "evidence": {
+        "kind": "presentation_grid_revision",
+        "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v334_native416_presentation_grid_20261213\\ac4901\\PRODUCTION_VERIFICATION.json",
+        "sha256": "D67085088A7036BF6D4985716CEE8BF185B2D68AEE8046B7CA5BC4B259834B51"
+      },
+      "family": "ac4901",
+      "media": [
+        {
+          "audio_channels": 2,
+          "audio_codec": "aac",
+          "audio_sample_rate": 48000,
+          "duration_seconds": 1188.467,
+          "edition": "none",
+          "frame_count": 35654,
+          "frame_rate": "30/1",
+          "height": 232,
+          "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v334_native416_presentation_grid_20261213\\ac4901\\ac4901_v334__none.mp4",
+          "probe_sha256": "D33C7A9EA488356B1304BE14B446E36F3FEC1A09916BF12453E6A91F6D20C59D",
+          "sha256": "A42CF0BC5E48F0DCAAD470C05E2328EFCA7BB778F73845FD35B9B6FD1662F386",
+          "video_codec": "h264",
+          "width": 416
+        },
+        {
+          "audio_channels": 2,
+          "audio_codec": "aac",
+          "audio_sample_rate": 48000,
+          "duration_seconds": 1188.467,
+          "edition": "ja",
+          "frame_count": 35654,
+          "frame_rate": "30/1",
+          "height": 232,
+          "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v334_native416_presentation_grid_20261213\\ac4901\\ac4901_v334__ja.mp4",
+          "probe_sha256": "D33C7A9EA488356B1304BE14B446E36F3FEC1A09916BF12453E6A91F6D20C59D",
+          "sha256": "7CAE5D42742346CC26113258B309613FB692A2E35021531EC7FBA9011F4CA247",
+          "video_codec": "h264",
+          "width": 416
+        },
+        {
+          "audio_channels": 2,
+          "audio_codec": "aac",
+          "audio_sample_rate": 48000,
+          "duration_seconds": 1188.467,
+          "edition": "zh",
+          "frame_count": 35654,
+          "frame_rate": "30/1",
+          "height": 232,
+          "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v334_native416_presentation_grid_20261213\\ac4901\\ac4901_v334__zh.mp4",
+          "probe_sha256": "D33C7A9EA488356B1304BE14B446E36F3FEC1A09916BF12453E6A91F6D20C59D",
+          "sha256": "780C132DEA06D093478448BF20D08C73D6F8D1E8B682DD7BA2CDC37B1FB23D79",
+          "video_codec": "h264",
+          "width": 416
+        }
+      ],
+      "review_group_id": "ac4901_exhaustive_native416_v334",
+      "title": "ac4901全路线全独特演出穷尽合集",
+      "unique_complete_presentation_count": 203
+    },
+    {
+      "audio_profile": "no_bgm",
+      "clock_plan": {
+        "path": "D:\\Codex\\State\\worktrees\\2fe8\\com.universal777.magireco-Ga9DaxEd9F9Lqn9OVKVSfw==\\tools\\frida_runtime_probe\\series_proposals\\native416_sample_clock_v265_20261212.json",
+        "sha256": "B4DB8DD186804429919D72BAFF030CCC523E42B87FA01E1720B9721A6C64AA54"
+      },
+      "content_type": "story",
+      "event_container_count": 12,
+      "evidence": {
+        "kind": "presentation_grid_revision",
+        "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v334_native416_presentation_grid_20261213\\ac0917\\PRODUCTION_VERIFICATION.json",
+        "sha256": "33B90312CF09712F8D95C6F379C0302B95CFC7E679B2000F5C2F42B6DA579F93"
+      },
+      "family": "ac0917",
+      "media": [
+        {
+          "audio_channels": 2,
+          "audio_codec": "aac",
+          "audio_sample_rate": 48000,
+          "duration_seconds": 91.133333,
+          "edition": "none",
+          "frame_count": 2734,
+          "frame_rate": "30/1",
+          "height": 232,
+          "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v334_native416_presentation_grid_20261213\\ac0917\\ac0917_v334__none.mp4",
+          "probe_sha256": "083E150DA6A80A4BE3EAD91FFEB3BE2EE0F3C277B9F5F1AE36DD51A4DF15FFCC",
+          "sha256": "059EDC481ADE10D212EEBF76E8DB5388434A3847FDB76742D4A6D4D7AB3792AE",
+          "video_codec": "h264",
+          "width": 416
+        },
+        {
+          "audio_channels": 2,
+          "audio_codec": "aac",
+          "audio_sample_rate": 48000,
+          "duration_seconds": 91.133333,
+          "edition": "ja",
+          "frame_count": 2734,
+          "frame_rate": "30/1",
+          "height": 232,
+          "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v334_native416_presentation_grid_20261213\\ac0917\\ac0917_v334__ja.mp4",
+          "probe_sha256": "083E150DA6A80A4BE3EAD91FFEB3BE2EE0F3C277B9F5F1AE36DD51A4DF15FFCC",
+          "sha256": "7D2C579CA720C96389AE6A90128B9F96C7D10A0A772CC96821060AB85442C732",
+          "video_codec": "h264",
+          "width": 416
+        },
+        {
+          "audio_channels": 2,
+          "audio_codec": "aac",
+          "audio_sample_rate": 48000,
+          "duration_seconds": 91.133333,
+          "edition": "zh",
+          "frame_count": 2734,
+          "frame_rate": "30/1",
+          "height": 232,
+          "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v334_native416_presentation_grid_20261213\\ac0917\\ac0917_v334__zh.mp4",
+          "probe_sha256": "083E150DA6A80A4BE3EAD91FFEB3BE2EE0F3C277B9F5F1AE36DD51A4DF15FFCC",
+          "sha256": "F7733FAC99A4E1DD93613ECFFDE41133052CB3FA7751CB9CA1B725899E18B036",
+          "video_codec": "h264",
+          "width": 416
+        }
+      ],
+      "review_group_id": "ac0917_exhaustive_native416_v334",
+      "title": "里见灯花演说与全部路线演出穷尽合集_ac0917",
+      "unique_complete_presentation_count": 12
+    },
+    {
+      "audio_profile": "no_bgm",
+      "content_type": "story",
+      "editorial_unit_count": 5,
+      "event_container_count": 1,
+      "evidence": {
+        "kind": "presentation_grid_revision",
+        "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v334_native416_presentation_grid_20261213\\ac0001\\PRODUCTION_VERIFICATION.json",
+        "sha256": "B5309BB37B68FBED7A7E4EBB82590DDFAF45B47ADC957BDD26BA5B2934473AEF"
+      },
+      "family": "ac0001",
+      "media": [
+        {
+          "audio_channels": 2,
+          "audio_codec": "aac",
+          "audio_sample_rate": 48000,
+          "duration_seconds": 50.433333,
+          "edition": "none",
+          "frame_count": 1513,
+          "frame_rate": "30/1",
+          "height": 232,
+          "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v334_native416_presentation_grid_20261213\\ac0001\\ac0001_v334__none.mp4",
+          "probe_sha256": "6195FCECD60510C518206DD2AF3FC29A4929EFEAD1ABEB4E6EE0B06019EA80F6",
+          "sha256": "708A25D0A3A253D40E535D34F8C304FE169E57DF79345D35D0747C7B9A4D1BEB",
+          "video_codec": "h264",
+          "width": 416
+        }
+      ],
+      "review_group_id": "ac0001_exhaustive_native416_v334",
+      "supplemental_evidence": [
+        {
+          "kind": "single_release",
+          "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v225_ac0001_exhaustive_authoritative_longform_20260824\\manifests\\RELEASE_MANIFEST.json",
+          "sha256": "3333DEFD98969D17C841078D5CCE73717689372153DB2E8BA19835BF4465077B"
+        },
+        {
+          "kind": "single_qa",
+          "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v225_ac0001_exhaustive_authoritative_longform_20260824\\manifests\\INDEPENDENT_QA.json",
+          "sha256": "D75CFFB2A65AF793B2ABC20770D377566930103AB0F732E1EA2AE8727419F2CC"
+        }
+      ],
+      "title": "咖啡店四人会面完整场景_ac0001",
+      "unique_complete_presentation_count": 1
+    },
+    {
+      "audio_profile": "no_bgm",
+      "content_type": "story",
+      "editorial_unit_count": 5,
+      "event_container_count": 1,
+      "evidence": {
+        "kind": "presentation_grid_revision",
+        "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v334_native416_presentation_grid_20261213\\ac0002\\PRODUCTION_VERIFICATION.json",
+        "sha256": "D86709AED3FE056F0F825CA9C3A52238BA4CFA2A458AECB10FF418BB129C60BA"
+      },
+      "family": "ac0002",
+      "media": [
+        {
+          "audio_channels": 2,
+          "audio_codec": "aac",
+          "audio_sample_rate": 48000,
+          "duration_seconds": 47.133333,
+          "edition": "none",
+          "frame_count": 1414,
+          "frame_rate": "30/1",
+          "height": 232,
+          "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v334_native416_presentation_grid_20261213\\ac0002\\ac0002_v334__none.mp4",
+          "probe_sha256": "E0E0305CCBEFF3E8168FFBDDC7AFEA1B6BA188D6F4F5052BAF7543C22160DD4F",
+          "sha256": "1ACD91BFB407A913D68D41DF6A83D9A90EB2C4E8E251F9EDC7E890CE369D5730",
+          "video_codec": "h264",
+          "width": 416
+        }
+      ],
+      "review_group_id": "ac0002_exhaustive_native416_v334",
+      "supplemental_evidence": [
+        {
+          "kind": "single_release",
+          "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v231_ac0002_exhaustive_authoritative_longform_20260824\\manifests\\RELEASE_MANIFEST.json",
+          "sha256": "C07B741809C95ADB7A6C9F5FDF18707963119DD8D2C1F99273E4EE90E91821DC"
+        },
+        {
+          "kind": "single_qa",
+          "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v231_ac0002_exhaustive_authoritative_longform_20260824\\manifests\\INDEPENDENT_QA.json",
+          "sha256": "79A75F8EC81FF8CFD7BBAB3E661F07E07B8491A5BA801FF67739457AF9D6B7CE"
+        }
+      ],
+      "title": "三人前往神社完整场景_ac0002",
+      "unique_complete_presentation_count": 1
+    },
+    {
+      "audio_profile": "no_bgm",
+      "content_type": "story",
+      "editorial_unit_count": 1,
+      "event_container_count": 1,
+      "evidence": {
+        "kind": "presentation_grid_revision",
+        "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v334_native416_presentation_grid_20261213\\ac0003\\PRODUCTION_VERIFICATION.json",
+        "sha256": "EF5665F1C03E50BC41DD721C5B2DE46CDF83D5D35883EADF7F8D5BD8BE678333"
+      },
+      "family": "ac0003",
+      "media": [
+        {
+          "audio_channels": 2,
+          "audio_codec": "aac",
+          "audio_sample_rate": 48000,
+          "duration_seconds": 46.833333,
+          "edition": "none",
+          "frame_count": 1405,
+          "frame_rate": "30/1",
+          "height": 232,
+          "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v334_native416_presentation_grid_20261213\\ac0003\\ac0003_v334__none.mp4",
+          "probe_sha256": "2B9740ABC424585B1C65DE6831E8D1F963D137A81158BFBBD251BC635DFB248C",
+          "sha256": "20AA46C023D993989BEE134EC188FF633C0A78355D2441CCC00AC11BF6E74DCA",
+          "video_codec": "h264",
+          "width": 416
+        }
+      ],
+      "review_group_id": "ac0003_exhaustive_native416_v334",
+      "supplemental_evidence": [
+        {
+          "kind": "single_release",
+          "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v237_ac0003_exhaustive_authoritative_longform_20260824\\manifests\\RELEASE_MANIFEST.json",
+          "sha256": "97E82AF9FB68E7BF783F3EFAAC612A325A68BD9EB9A93BC68F72EB0F7BD5CC73"
+        },
+        {
+          "kind": "single_qa",
+          "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v237_ac0003_exhaustive_authoritative_longform_20260824\\manifests\\INDEPENDENT_QA.json",
+          "sha256": "366EA6ED8EF04F9EA15AEFC0B903C5AB159B34AC86A427F4650CD3B1C88E534D"
+        }
+      ],
+      "title": "两人在零食店完整场景_ac0003",
+      "unique_complete_presentation_count": 1
+    }
+  ],
+  "schema": "magireco-native416-authoritative-longform-review-hub-plan-v1"
+}

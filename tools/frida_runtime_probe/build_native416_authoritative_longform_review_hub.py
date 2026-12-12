@@ -433,6 +433,12 @@ def _validate_evidence(
             validate_group(group, payload)
         except (ValueError, KeyError, TypeError, IndexError) as exc:
             raise ReviewHubError("countdown evidence drift") from exc
+    elif kind == "presentation_grid_revision":
+        from tools.frida_runtime_probe import repair_native416_presentation_grid as grid
+        try:
+            grid.validate(group, payload)
+        except (ValueError, KeyError, TypeError, IndexError, RuntimeError, OSError) as exc:
+            raise ReviewHubError(f"presentation evidence drift: {path}") from exc
     elif kind == "ranch_voice_captions":
         from tools.frida_runtime_probe import repair_ac1102_voice_captions as ranch
         try:
@@ -463,7 +469,8 @@ def _validate_evidence(
         if group["family"] in REPAIRED_CHAPTERS or group["family"] in PRIMING_FAMILIES:
             raise ReviewHubError("retired longform with invalid AAC timeline")
         _check_supplements(group, payload, media)
-    if kind in {"production_verification_media", "title_se_revision", "sample_clock_revision", "standby_source_collection",
+    if kind in {"production_verification_media", "presentation_grid_revision",
+                "title_se_revision", "sample_clock_revision", "standby_source_collection",
                 "ranch_voice_captions", "countdown_all_results", "float_headroom_revision", "limiter_clock_revision",
                 "chapter_padding_revision", "exact_slot_alias_revision", "bus_leak_revision", "premia_voice_revision"}:
         if payload.get("status") != "AUTOMATED_QA_PASSED_HUMAN_PLAYBACK_REQUIRED":
@@ -842,13 +849,26 @@ def _write_release_metadata(
             guide_lines.append("    - v291：1:47.900–1:53.900，注意 1:48.100 鹤乃开口。三版复用原游戏字层，未新增译文。此前版本漏掉 req3511。")
         if group["family"] in {"ac0908", "ac0911", "ac0915", "ac4901", "ac4902"}:
             guide_lines.append("    - 有快门音尾叠加风险，仍在查停止时钟；请勿投稿。")
+        revised_grid = group["evidence"]["kind"] == "presentation_grid_revision"
+        if revised_grid:
+            note = {
+                "ac1101": "41.533–45.533 秒看 NEXT 暗部，53.700–54.700 秒看暗转。修了透明度和字幕。尾帧、循环和 947/1040 音效待证，不定稿。",
+                "ac1103": "修订第 10、14 页出点。检查复活段合句和图层，暂不定稿。",
+                "ac1104": "修订 13 处出点。14.667 和 21.667 秒各有一帧双人并发；另核叠层和尾帧，暂不定稿。",
+                "ac1102": "修订字幕入点，牧场效果层与听写仍待复查。",
+                "ac7205": "请核对字幕出入、片头叠层和同通道音效停止位置。",
+                "ac7206": "检查字幕边界；片头和 0:43.824 两对同画异声有意保留。",
+                "ac7210": "检查三个字幕入点及同通道音效的停止位置。",
+                "ac4901": "保留 v312 重混、220 段及全部底图。只修封装时长，不改变音量。",
+            }.get(group["family"], "只校正封装时长，未修改 H.264 或 AAC 码流。")
+            guide_lines.append("    - v334：音轨不变。"+note)
         if group["evidence"]["kind"] == "limiter_clock_revision":
             guide_lines.append("    - v316：已修正旧限幅器延时，从原声重混，保留画面与字幕。请听转场、效果音和对白相对音量。")
             if group["family"] == "ac7206":
                 guide_lines.append("    - 重点听片头和 0:43.824；两对同画异声为有意保留。")
             if group["family"] in {"ac7205", "ac7210"}:
                 guide_lines.append("    - 同通道音效的停止位置有待实机对照，暂不投稿。")
-        if group["family"] == "ac1102" and group["evidence"]["kind"] == "limiter_clock_revision":
+        if group["family"] == "ac1102" and (revised_grid or group["evidence"]["kind"] == "limiter_clock_revision"):
             guide_lines.append("    - 已保留 v296 听写字幕，复核 1:28.933、1:51.500、1:52.534 和 1:58.800–2:10.087 的语气及分页。")
         elif group["family"] == "ac1102" and group["evidence"]["kind"] == "ranch_voice_captions":
             guide_lines.append("    - v296：日中补听写字幕，重点看 1:28.933、1:51.500、1:52.534 和 1:58.800–2:10.087。最后一段淡出与下一句重叠，请核对语气及分页。音轨及 NONE 未改。")
@@ -874,7 +894,7 @@ def _write_release_metadata(
                 "ac6007": "    - v312：从原声重混并重建采样时钟。留意 7.567 秒转场，未认定游戏真实停声时刻。",
                 "ac7002": "    - v312：修复静音轨分包。保留原 5 段画面；无新增配音或字幕。",
             }[group["family"]])
-        elif group["family"] in {"ac6007", "ac4901", "ac7002"}:
+        elif not revised_grid and group["family"] in {"ac6007", "ac4901", "ac7002"}:
             guide_lines.append("    - 旧版 AAC 分包间隔不均，片尾与画面相差不超过 1 毫秒，留意章节切换处。")
         if group["family"] == "ac0911":
             guide_lines.append("    - 复看 2:09、2:26、2:42、2:59 附近的四次开门和结果画面。")
@@ -1021,6 +1041,13 @@ def read_plan(plan_path: Path, _parents=()) -> dict[str, Any]:
     if base["schema"] != SCHEMA or plan["schema"] != SCHEMA:
         raise ReviewHubError("expected one complete base plan")
     previous = Path(base["hub_root"]) / "releases" / base["release_id"]
+    grid_revision = plan["release_id"] == "authority_v22_35families_20261213"
+    if grid_revision:
+        from tools.frida_runtime_probe import repair_native416_presentation_grid as grid
+        try:
+            grid.guard(plan, base)
+        except (KeyError, ValueError, TypeError) as exc:
+            raise ReviewHubError("invalid v334 correction set") from exc
     if "append_groups" in plan:
         extra = plan["append_groups"]
         names = {g["family"] for g in base["groups"]}
@@ -1047,7 +1074,10 @@ def read_plan(plan_path: Path, _parents=()) -> dict[str, Any]:
                 and group["review_group_id"] == "ac1102_exhaustive_native416_v316"):
             # The new evidence must still bind the v296 subtitle revision, not the old v120 picture.
             continue
+        if grid_revision and group["evidence"]["kind"] == "presentation_grid_revision":
+            continue  # guard fixes the parent and group set; validate() replays its original audio gates.
         if old_group["evidence"]["kind"] in {"bus_leak_revision", "exact_slot_alias_revision", "premia_voice_revision",
+                                             "presentation_grid_revision",
                                              "ranch_voice_captions", "float_headroom_revision",
                                              "limiter_clock_revision"} and (
                 group["evidence"]["kind"] != old_group["evidence"]["kind"]):
@@ -1078,7 +1108,14 @@ def _check_bus_screen(plan, plan_digest):
         "authority_v19_35families_20261212": ("v304", "29BF2FF78A3EC6391803BB13689F8611D2B79A40DE814DE9C2F13983FEDFDD04"),
         "authority_v20_35families_20261212": ("v313", "5A33648F3A8C96C809D2345BDEA24FB7106E55A53D394B76A1B0C4488D5E6EF3"),
         "authority_v21_35families_20261213": ("v317", "E06A13C3DAD7F1569192D492BCD5BB846BBE7D835104CB85E725777968354BEE"),
+        "authority_v22_35families_20261213": ("v335", "22AD925F484CBB0208BDD08E488296039C499E5F53BF4B7DB389E7F601C38BF3"),
     }
+    if plan["release_id"] == "authority_v22_35families_20261213":
+        from tools.frida_runtime_probe import repair_native416_presentation_grid as grid
+        revised = {g["family"] for g in plan["groups"] if g["evidence"]["kind"] == grid.KIND}
+        if (plan_digest != "C3F8F4A6F85BFA011E239414FBC5063D313B7802166BE2E492A1E66DC5B66AB0"
+                or revised != grid.FAMILIES or plan != read_plan(grid.PLAN)):
+            raise ReviewHubError("v334 review set or bound parent changed")
     if plan["release_id"] == "authority_v21_35families_20261213":
         from tools.frida_runtime_probe.repair_native416_limiter_clock import TARGETS
         revised = {g["family"] for g in plan["groups"] if g["evidence"]["kind"] == "limiter_clock_revision"}
@@ -1093,7 +1130,8 @@ def _check_bus_screen(plan, plan_digest):
     if any(g["family"] == "ac0908" and g["evidence"]["kind"] != "premia_voice_revision"
            for g in plan["groups"]):
         raise ReviewHubError("retired ac0908 mix omits req3511")
-    if any(g["family"] == "ac1102" and g["evidence"]["kind"] not in {"ranch_voice_captions", "limiter_clock_revision"}
+    if any(g["family"] == "ac1102" and g["evidence"]["kind"] not in {
+            "ranch_voice_captions", "limiter_clock_revision", "presentation_grid_revision"}
            for g in plan["groups"]):
         raise ReviewHubError("retired ac1102 subtitles omit four voice requests")
     if plan["release_id"] not in screens:

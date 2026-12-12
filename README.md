@@ -8,7 +8,8 @@
 
 ## 当前状态 · 2026-12-13
 
-- **[设备 3 实测、透明度与字幕复查](docs/research/2026-12-13-native416-adb-alpha-and-pts.md)**：第 6 组的 3 个双流对照版已恢复暗转和提示暗部，未替换审查片。第 2、5、6 组共 19 条字幕出现延长重叠，保留独立对照。35 组 79 文件均已核对画面时间戳，4 个 NONE 在章节边界偏差不足 1 毫秒。人工入口仍是 v21，勿把内部对照当作定稿。
+- **[v22 画面和字幕修订](docs/research/2026-12-13-native416-presentation-grid.md)**：原入口已更新。13 组换了 29 个文件，其余 50 个沿用。第 6 组恢复暗转和提示暗部，第 2、5、6 组去掉剪辑引入的 20 对字幕重叠。79 个文件均按 30 fps 逐帧回读，音频码流未改。仅供审看，不代表实机口型或所有层的时序都已证实。
+- [修订前的设备 3 实测、透明度与字幕复查](docs/research/2026-12-13-native416-adb-alpha-and-pts.md)：v21 的时间戳、字幕及双流对照。
 
 - **[旧片叠层与隔离对照](docs/research/2026-12-13-native416-adb-and-overlay-recheck.md)**：第 6 组 00:41.533 的提示丢失暗部，00:53.700 的暗转未生效。已阻止旧渲染器按同一方式重做这两章，暂缓定稿。第 1、2、3、5 组同类叠层待核。P16 隔离对照已补 3 个续句；P16–18 均未放行。设备 3 再次用 ADB 验证待机片段，不算剧情验收。
 - **[实机采集、第二场景与隔离片复查](docs/research/2026-12-13-native416-scene-clocks-and-adb.md)**：已用 ADB 验证设备 3 的片头播放顺序与方向。当前第 2、3、5、6、8 组有 12 处效果取舍待核，特别是第 6 组 00:41.533、00:53.700。P16 后期修订仍漏 3 条续句，P16–18 继续隔离。未换片。
@@ -16,7 +17,7 @@
 - **[旧成片复查及处置表](docs/research/2026-12-12-final-media-recheck.md)**：旧 P11、P13、P24 和外送修行混入 BGM，旧 P14 有整段重复。不要按历史批准直接复用。
 - **[v20 音轨修订与公共尾段复核](docs/research/2026-12-12-native416-v20-audio-and-endings.md)**：第 27 组旧混音有 201/220 段发生削波。第 24、27 组从原声重混，第 19 组修正静音轨。仅替换 7 个文件，画面与章节未改。第 25–27 组暂不定剪。
 - 唯一开发及默认分支：`codex/corrected-runtime-pipeline`。本项目不另开分支或 PR。
-- 原生 416×232 集中审查入口 v21：**35 组、79 个文件**。22 组三版、11 组仅 NONE、2 组纯素材。
+- 原生 416×232 集中审查入口 v22：**35 组、79 个文件**。22 组三版、11 组仅 NONE、2 组纯素材。
   每组选一版约 93 分 12 秒。全部为待人工播放候选，不是已批准投稿清单。
 - 当前 416 来源表覆盖 **116 个系列**：35 个已有候选，56 个待代码审计，20 个待分类，5 个隔离。
   差额 81 是未进入本入口的系列，不代表还差 81 部成片。其他尺寸及 with-BGM 不在此分母内。
@@ -134,7 +135,7 @@ python -B -m unittest
 
 ## 研究导航与历史边界
 
-- [v21 原生 416 审查计划](tools/frida_runtime_probe/series_proposals/native416_authoritative_longform_review_hub_v21_20261213.json)
+- [v22 原生 416 审查计划](tools/frida_runtime_probe/series_proposals/native416_authoritative_longform_review_hub_v22_20261213.json)
 - [ac0908 历史复核（结局映射已被 12 月记录纠正）](docs/research/2026-08-24-ac0908-exhaustive-authority-after-reverse.md)
 - [ac1102 旧长片与新内容全集复核](docs/research/2026-08-24-ac1102-legacy-longform-code-authority.md)
 - [ac7205 代码权威与长片重建](docs/research/2026-08-24-ac7205-code-authority-and-v150-production.md)

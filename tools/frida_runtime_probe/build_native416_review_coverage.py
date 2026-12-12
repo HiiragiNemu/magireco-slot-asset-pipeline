@@ -197,18 +197,34 @@ def build(root, plan_path, output):
             note = "v291: check restored PREMIA req3511 at 108.100; original game caption only; shutter order unresolved"
         if family in {"ac0908", "ac0911", "ac0915", "ac4901", "ac4902"} and group:
             note += "; check v283 shutter stop/replacement overlap before promotion"
-        if group and group[0]["review_group_id"] == f"{family}_exhaustive_native416_v312":
+        grid = group and group[0]["review_group_id"] == f"{family}_exhaustive_native416_v334"
+        if grid:
+            from .repair_native416_presentation_grid import METRICS, MUX_ONLY
+            if family in MUX_ONLY:
+                note += "; v334 exact track duration only, packet content unchanged"
+                if family == "ac0917":
+                    note += "; retain v265 chapter clock checks"
+            else:
+                pages, starts, exits = METRICS[family]
+                note += f"; v334 {pages} pages per language, {starts} start and {exits} exit changes; recheck burns"
+                if family == "ac1101":
+                    note += "; verify NEXT and fade, 482 held base frames, 947/1040 unresolved"
+                if family in {"ac7205", "ac1102", "ac1103", "ac1104"}:
+                    note += "; legacy overlays need alpha, placement and stop evidence"
+        if group and (group[0]["review_group_id"] == f"{family}_exhaustive_native416_v312"
+                      or (grid and family == "ac4901")):
             note += {"ac4901": "; v312 float mix, verify headroom and shutter overlaps",
                      "ac6007": "; v312 source remix, verify existing 227f intro SE cut",
                      "ac7002": "; v312 silent AAC repacketized, no new cues"}[family]
         if family in {"ac0915", "ac4901", "ac4902"} and group:
             note += "; compare shared tails before approval"
-        if group and group[0]["review_group_id"] == f"{family}_exhaustive_native416_v316":
+        if group and (group[0]["review_group_id"] == f"{family}_exhaustive_native416_v316"
+                      or (grid and family in METRICS)):
             note += "; v316 original OGG remix; recheck transient level, dialogue, and transitions"
             if family in {"ac7205", "ac7210"}:
                 note += "; hold pending same-slot stop evidence"
         if family == "ac1102" and group:
-            if group[0]["review_group_id"] in {"ac1102_exhaustive_native416_v296", "ac1102_exhaustive_native416_v316"}:
+            if grid or group[0]["review_group_id"] in {"ac1102_exhaustive_native416_v296", "ac1102_exhaustive_native416_v316"}:
                 note += "; v296 listening draft 4036/4043/4044/4046; not game text, check fading 4046 against 4047"
             else:
                 note += "; voice without individual text 4036/4043/4044/4046; check v289"
