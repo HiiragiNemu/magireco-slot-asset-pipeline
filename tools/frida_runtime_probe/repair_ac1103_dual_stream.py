@@ -68,10 +68,10 @@ def validate_scope(root, pins, doc, rows, missing, mix, pages):
     ref, = doc["runtime_event_manifest_sources"]
     runtime = pinned(pins, Path(ref["path"]), fx.RUNTIME)
     event = "ac1103_013"
-    # Movie creation is not a display timestamp. Include missing add names
-    # here but never substitute another file for them in the comparison.
-    loaded = [x["official_name"] for x in runtime["video_assets"]]
-    check(len(loaded) == 14 and Counter(loaded) ==
+    # The original observations are Z2D string writes, not successful opens.
+    # Count missing add names here without inventing substitute footage.
+    written = [x["official_name"] for x in runtime["video_assets"]]
+    check(len(written) == 14 and Counter(written) ==
           Counter(x["name"] for x in rows+missing if x["event"] == event), "revival layer mismatch")
     sounds = [(x["request_id"], x["relative_ms"]) for x in runtime["sound_assets"]]
     keep = [(c["request"], c["start_sample"]//48) for c in mix["cues"] if c["unit"] == event]
