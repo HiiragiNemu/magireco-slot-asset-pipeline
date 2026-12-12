@@ -62,9 +62,10 @@ ac7002 解码为零；ac6007 的 10 段与 ac4901 的 220 段按帧切点核对�
   请求长 17,166 ms；SMZ 4786 头按 PCM 字节推算 824,001 采样，仅作旁证；OGG 9900
   实有 499,681 采样（10.410021 秒）。本包 9,952 个 OGG 里没有长度在 824,001 ±96 之内的对象。
   下一步核对实际播放来源及停止点。禁止拉伸、补空白或据长度替换。该问题不阻塞其他系列。
-- ac0101 v262：33 行、80 格、31 事件、66 个宿主实例，59 组可读取画面，2 个 premia_add 未闭合。
+- ac0101 v262：33 行、80 格、31 事件、66 个宿主实例，59 组可读取画面；2 个 premia_add
+  在当前编译表中没有可加载的精确名称，不作为缺失剧情或独立产量。
   候选 39 SE、30 VOICE；6 BGM 排除；18 个事件的声音越过最长已知 cut，9 个有 request 75。
-  先核持续/循环、跨切点停止与叠层，再核文字和对白。当前无可提交的 ac0101 成片。
+  先核持续/循环、跨切点停止与叠层，再核文字和对白。当前无可提交的 ac0101 成片。详见 v270。
 - ac6003、ac6004 后续取证已覆盖早期 child-local 问题，ac6004 的 req3260 已找回。
   ac6005 的已有证据针对 CU 成功线；上述三个旧版及 ac0921、ac7204 保持隔离。
   查到修复依据不等于替代品覆盖全部路线，更不代表通过播放验收。
@@ -72,6 +73,24 @@ ac7002 解码为零；ac6007 的 10 段与 ac4901 的 220 段按帧切点核对�
   `5A0AE3CE7F25B89A3B9A13D11BF36AAA1DE04FACEB612357FA04F42426F17EBF`，
   Z2D `146BC4016362A3924FFF921DCF4662F282368A9FD8DD554C2343B4F67031E94C`。
   与既有本地证据样本匹配，不视为新的运行时调度捕获。
+
+## ac0101 · 首遍画面边界（v270）
+
+- 先校验 v262 指纹。FFmpeg 直接读部分共享 USM 到结尾会报告 demux 错误；
+  改为按容器的偏移和填充字段只读 SFV、ALP 数据包，分别严格解码，并用层表的宽、高和帧数核对。
+  59 个输入形成 62 次层引用（门层在四结局中复用）。把全透明像素的隐藏色归零后，
+  未检出完全相同的整段画面层，也未检出相同的整套输入区间。这不排除相同片段、遮蔽或语义重复。
+- 027–030 各有一个 100 帧、无节点的同名场景，另有一个带画面的 SHUTTER 场景。
+  029 的门层 [0,30)，WIN [18,78)。不能用空场景长度代替画面截止点，也不能顺接两个场景。
+  026 中首遍 PREMIA 效果按父 cut 取 [0,60) 和 [60,180)，不擅自把 200 帧的后段全放完。
+  31 个事件的**首遍画面**共 3,843 帧，不是最终成片时长，也不是 31 部片。
+- 改看实际有画面的 cut 后，有 19 条 SE、8 条 VOICE 越过首遍画面末尾。
+  029 的 req439 多出 16,817 采样，req424 多出 106,764 采样。
+  008–015 的 req8343 都在帧 6 起，超过 45 帧画面。先验证尾音是否续播、LP 是否继续；
+  不能只看文件长短推断保持时长。
+- 016、022、025、026 各有一对对白的原始区间相交。022 两人均从第 1 帧开始。
+  未确定总线是否允许叠播或打断。17 个不同语音请求有 9 个仍缺当前目录的日语正文依据，
+  请求标签不可直接充当字幕。现有采集只读取场景定义，未记录这些分支的真实播放过程。
 
 ## 复核（仓库根运行，已配置本机输入）
 
@@ -91,10 +110,11 @@ python -B -m tools.frida_runtime_probe.audit_native416_playback --plan $v12
 python -B -m tools.frida_runtime_probe.build_native416_authoritative_longform_review_hub --plan $v12 --dry-run
 python -B -m tools.frida_runtime_probe.build_native416_review_coverage --root $r --plan $v12
 python -B -m tools.frida_runtime_probe.audit_native416_audio_sources --root $r --ledger "$r/native416_review_coverage_v268_20261212"
+python -B -m tools.frida_runtime_probe.audit_ac0101_cut_coverage --evidence "$r/ac0101_native416_evidence_v262_20261212/AC0101_EVIDENCE.json"
 python -B -m unittest
 ```
 
-100 个定向测试通过；全仓 1,044 项，1,040 通过、4 跳过。验收入口对 77 项逐一校验哈希、同文件身份与媒体参数；
+v270 检查点 103 个定向测试通过；全仓 1,047 项，1,043 通过、4 跳过。验收入口对 77 项逐一校验哈希、同文件身份与媒体参数；
 沿用已锁定的历史索引计帧仅限同一文件、同哈希、同探测结果，替换品重新解码计帧。
 已在隔离联接对演练 `ROLLBACK.ps1`，一次回退成功，重复执行被拒绝；真实 CURRENT 保持 v12。
 回退仅用于恢复指针，不能恢复旧片的审查资格。
@@ -107,3 +127,4 @@ python -B -m unittest
 | native416_review_coverage_v268_20261212/SUMMARY.json | 93040FE1BA7CFA03726AC3BCB984029459492073641FCA8A8822EEA9774E9736 |
 | native416_package_audio_v269_20261212/PACKAGE_AUDIO_AUDIT.json | 55C0E17AAF74F94B6DBA4EE5FF9BED9AFFA27B18383291911D3E776351D2E068 |
 | ac0101_native416_evidence_v262_20261212/AC0101_EVIDENCE.json | ABAA8220A344F9D7A41758A05A672A96FE67D01E90162C5A08A2710DAA75A3FB |
+| ac0101_cut_coverage_v270_20261212/CUT_COVERAGE.json | 9469D8599D3880AFABE128D3AFA37D5E0FD045B877417270059743F736251AE5 |

@@ -4,9 +4,39 @@ from unittest.mock import patch
 
 from tools.frida_runtime_probe import audit_ac0101_native416_evidence as audit
 from tools.frida_runtime_probe import build_native416_review_coverage as coverage
+from tools.frida_runtime_probe import audit_ac0101_cut_coverage as cuts
 
 
 class EvidenceTests(unittest.TestCase):
+    def test_control_shell_does_not_extend_win_layer(self):
+        host = dict(host="WIN", motion_key=[18, 77]*3+[-1], parent_start_frame=18, cut_end_inclusive=77)
+        layer = dict(host="WIN", start=0, end_inclusive=59, frame_count=60)
+        self.assertEqual(cuts.intervals(host, layer), (18, 78))
+        with self.assertRaises(ValueError):
+            cuts.intervals(dict(host, motion_key=[18, 77, 18, 90, 18, 77, -1]), layer)
+        self.assertEqual(cuts.intervals(dict(host, motion_key=[0, 259]*3+[-1],
+                                            parent_start_frame=0, cut_end_inclusive=179),
+                                        dict(layer, start=60, end_inclusive=259, frame_count=200)), (60, 180))
+
+    def test_voice_overlap_is_a_question_not_a_stop(self):
+        def q(i, pos, size, bus="VOICE"):
+            return dict(request=i, start_sample=pos, duration_samples=size, bus=bus)
+        rows = [q(4704, 4800, 32402), q(4902, 17600, 53318), q(483, 0, 66560, "SE")]
+        self.assertEqual(cuts.overlap(rows), [
+            dict(requests=[4704, 4902], start=17600, end_exclusive=37202)])
+        self.assertEqual(cuts.overlap([q(1, 0, 5), q(2, 5, 15)]), [])
+
+    def test_color_alpha_packet_bounds_and_ignored_metadata(self):
+        def block(tag, payload, kind=0):
+            return tag + (26+len(payload)).to_bytes(4, "big") + bytes([0,24,0,2,0,0,0,kind]) + bytes(16) + payload + bytes(2)
+        frame = b"\0\0\1\xb3frame"
+        data = (block(b"@SFV", b"metadata", 3) + block(b"@ALP", frame)
+                + block(b"@SFA", b"excluded sound") + block(b"@SFV", frame))
+        self.assertEqual(cuts.elementary(data), {b"@ALP": frame, b"@SFV": frame})
+        for bad in (data[:-1], data+b"bad", block(b"@SFV", frame), data[:8]+bytes(24)+data[32:]):
+            with self.assertRaises(ValueError):
+                cuts.elementary(bad)
+
     def test_motion_key_not_child_zero(self):
         node = dict(time_remap_pointer=None, motions=[
             dict(is_z2d_motion=True, keys=[dict(floats=[6, 60, 6, 35, 6, 35, -1])])])
