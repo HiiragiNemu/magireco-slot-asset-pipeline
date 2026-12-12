@@ -167,12 +167,21 @@ def build(root, plan_path, output):
                 note += "; check shutter overlaps, CZ/ZENCHOU and layer order"
         if group and group[0]["review_group_id"].endswith("_v267"):
             note = "v267: per-chapter padding removed, check 85s change and 170s tail"
+        if group and group[0]["review_group_id"].endswith("_v272"):
+            note = "v272: listen for single shutter at 68.533, 73.967, 578.833 s; v265 P12 superseded"
+        if group and group[0]["review_group_id"].endswith("_v276"):
+            note = "v276: v265 BGM traces 551/552 removed; check 39.567s and 73.567s; verify 001 and 005 offsets"
+        if group and group[0]["review_group_id"].endswith("_v280"):
+            note = "v280: check 90.567-94.68s voice and SE; v276 BGM exclusions retained at 39.567s and 73.567s"
+        if family == "ac0911" and group and group[0]["review_group_id"].endswith("_v265"):
+            raise ValueError("withdrawn ac0911 BGM leakage; require v276 replacement")
         if family == "ac0005":
             note = "v261: listen to title SE across 100f edit; v252 silent retired"
         if family in {"ac6003", "ac6004", "ac6005"}:
             note = load(paths[family])["status"] + "; retain old quarantine; recheck replacement coverage and human playback"
         if family == "ac0101":
-            note = "v262: resolve tails/stops, shutter order, premia clip and captions"
+            note = ("v270-v273: resolve 025/026 slot 8 transitions, 8343 tail, stops, shutter order, "
+                    "premia clip and uncertain 4501/4705/4903 lines; ASR not approval")
         if errors:
             note = "resolve event component length: " + ",".join(errors)
         primary = next((i for i in group if i["primary_review"]), {})

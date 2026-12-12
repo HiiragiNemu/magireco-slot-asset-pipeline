@@ -231,7 +231,34 @@ def _check_clock_revision(group, payload, media):
     family = group["family"]
     n = REPAIRED_CHAPTERS.get(family)
     checks = payload.get("checks", {})
-    if not (n and payload.get("schema") == "native416_sample_clock_v1"
+    schema = "native416_sample_clock_v1"
+    if group.get("evidence", {}).get("kind") == "bus_leak_revision":
+        from tools.frida_runtime_probe import ac0911_bus_contract
+        grid = group["review_group_id"] == "ac0911_exhaustive_native416_v280"
+        schema = ac0911_bus_contract.GRID_SCHEMA if grid else ac0911_bus_contract.SCHEMA
+        if family != "ac0911" or not (grid or group["review_group_id"] == "ac0911_exhaustive_native416_v276"):
+            raise ReviewHubError("wrong ac0911 bus replacement")
+        try:
+            prior = json.loads(_bound_path(payload["source_evidence"]).read_text(encoding="utf-8-sig"))
+            _bound_path(payload["mix"]["route_screen"])
+            if grid:
+                clocks = json.loads(_bound_path(payload["mix"]["clock_report"]).read_text(encoding="utf-8-sig"))
+                ac0911_bus_contract.validate_grid(prior, payload, clocks)
+            else:
+                ac0911_bus_contract.validate(prior, payload)
+        except (ValueError, KeyError, TypeError, IndexError) as exc:
+            raise ReviewHubError("ac0911 bus exclusion failed") from exc
+    elif group.get("evidence", {}).get("kind") == "exact_slot_alias_revision":
+        from tools.frida_runtime_probe import ac4902_slot_contract
+        schema = ac4902_slot_contract.SCHEMA
+        if family != "ac4902" or group["review_group_id"] != "ac4902_exhaustive_native416_v272":
+            raise ReviewHubError("wrong P12 replacement group")
+        try:
+            prior = json.loads(_bound_path(payload["source_evidence"]).read_text(encoding="utf-8-sig"))
+            ac4902_slot_contract.check_revision(prior, payload)
+        except (ValueError, KeyError, TypeError, IndexError) as exc:
+            raise ReviewHubError("P12 slot evidence mismatch") from exc
+    if not (n and payload.get("schema") == schema
             and payload.get("family") == family and payload.get("samples_per_frame") == 1600
             and payload.get("strict_no_bgm") is True and payload.get("source_media_modified") is False
             and payload.get("publication_approved") is False and payload.get("bilibili_uploaded") is False
@@ -356,14 +383,14 @@ def _validate_evidence(
         raise ReviewHubError(f"unsafe timing or audio evidence: {path}")
     if kind == "chapter_padding_revision":
         _check_padding_revision(group, payload, media)
-    elif kind == "sample_clock_revision":
+    elif kind in {"sample_clock_revision", "exact_slot_alias_revision", "bus_leak_revision"}:
         _check_clock_revision(group, payload, media)
     else:
         if group["family"] in REPAIRED_CHAPTERS or group["family"] in PRIMING_FAMILIES:
             raise ReviewHubError("retired longform with invalid AAC timeline")
         _check_supplements(group, payload, media)
     if kind in {"production_verification_media", "title_se_revision", "sample_clock_revision",
-                "chapter_padding_revision"}:
+                "chapter_padding_revision", "exact_slot_alias_revision", "bus_leak_revision"}:
         if payload.get("status") != "AUTOMATED_QA_PASSED_HUMAN_PLAYBACK_REQUIRED":
             raise ReviewHubError(f"evidence status is not review-ready: {path}")
         by_edition = {
@@ -734,7 +761,13 @@ def _write_release_metadata(
         )
         if group["family"] == "ac0005":
             guide_lines.append("    - 首看 0–5 秒：标题音效从片头起，跨第 100 帧保留原始衰减，后段静音。")
-        if group["family"] in REPAIRED_CHAPTERS:
+        if group["review_group_id"] == "ac0911_exhaustive_native416_v280":
+            guide_lines.append("    - v280：重点重听 1:30.57–1:34.68 黑江开口及音效；0:39.57–0:56.57、1:13.57–1:30.57 检查去除 551、552 后的对白。")
+        elif group["evidence"]["kind"] == "bus_leak_revision":
+            guide_lines.append("    - v276：重听 0:39.57–0:56.57、1:13.57–1:30.57；保留黑江对白和结果音效，去除旧轨的 551、552。")
+        elif group["evidence"]["kind"] == "exact_slot_alias_revision":
+            guide_lines.append("    - v272 只去除三处重复快门音效。重点复听 1:08.53、1:13.97、9:38.83 各约两秒。")
+        elif group["family"] in REPAIRED_CHAPTERS:
             guide_lines.append("    - v265 音轨已重建。请重新打开文件，重点看章节切换和最后一句对白或音效。")
         if group["family"] in PRIMING_FAMILIES:
             guide_lines.append("    - v267 保留画面，移除逐段 AAC 填充；复看 1:25 转场和 2:50 尾卡。")
@@ -889,6 +922,13 @@ def read_plan(plan_path: Path, _parents=()) -> dict[str, Any]:
         raise ReviewHubError("empty or duplicate replacement")
     previous = Path(base["hub_root"]) / "releases" / base["release_id"]
     groups = [replacements.pop(g["family"], g) for g in base["groups"]]
+    for old_group, group in zip(base["groups"], groups, strict=True):
+        if (old_group["review_group_id"] == "ac0911_exhaustive_native416_v280"
+                and group != old_group):
+            raise ReviewHubError("new ac0911 revision must verify the parent clock")
+        if old_group["evidence"]["kind"] in {"bus_leak_revision", "exact_slot_alias_revision"} and (
+                group["evidence"]["kind"] != old_group["evidence"]["kind"]):
+            raise ReviewHubError("revision would reinstate a withdrawn audio track")
     if replacements:
         raise ReviewHubError("unknown replacement family")
     return {**base, "groups": groups, "release_id": plan["release_id"],
@@ -896,11 +936,40 @@ def read_plan(plan_path: Path, _parents=()) -> dict[str, Any]:
             "expected_previous_current_target": str(previous)}
 
 
+def _check_bus_screen(plan, plan_digest):
+    """Publishing this repair requires an edition-complete decoded audio screen."""
+    for group in plan["groups"]:
+        if group["family"] == "ac0911" and group["evidence"]["kind"] != "bus_leak_revision":
+            raise ReviewHubError("withdrawn ac0911 candidates: verify BGM 551/552 before publication")
+        if group["family"] == "ac4902" and group["evidence"]["kind"] != "exact_slot_alias_revision":
+            raise ReviewHubError("withdrawn ac4902 duplicate shutter mix")
+    screens = {
+        "authority_v14_33families_20261212": ("v277", "F2A04E13254580D589934762303B7684ED51BFA1D146BC454893B3AA4A736713"),
+        "authority_v15_33families_20261212": ("v281", "914B1FB263050E8817692BBC5D1FA32B87A3BDF4E5028EBDB8ADC75A33CE73D3"),
+    }
+    if plan["release_id"] not in screens:
+        if any(g["family"] == "ac0911" for g in plan["groups"]):
+            raise ReviewHubError("missing release-specific BGM screen")
+        return
+    version, digest = screens[plan["release_id"]]
+    screen_path = Path(plan["hub_root"]).parent / f"native416_bgm_screen_{version}_20261212/BGM_SCREEN.json"
+    if file_sha256(screen_path) != digest:
+        raise ReviewHubError("BGM screen not verified")
+    screen = json.loads(screen_path.read_text(encoding="utf-8-sig"))
+    expected = [(g["family"], m["edition"], m["sha256"]) for g in plan["groups"] for m in g["media"]]
+    seen = [(g["family"], m["edition"], m["sha256"]) for g in screen["groups"] for m in g["files"]]
+    if (screen["plan_sha256"] != plan_digest or screen["flagged"] or seen != expected
+            or screen["status"] != "NO_MATCH_IN_TESTED_TEMPLATES"):
+        raise ReviewHubError("BGM screen does not cover this release")
+
+
 def build(
     plan_path: Path, *, dry_run: bool, publish_current_link: bool
 ) -> dict[str, Any]:
     plan = read_plan(plan_path)
     plan_digest = file_sha256(plan_path)
+    if not dry_run:
+        _check_bus_screen(plan, plan_digest)
     groups = validate_plan(plan)
     hub_root = Path(str(plan["hub_root"]))
     release_root = hub_root / "releases" / str(plan["release_id"])

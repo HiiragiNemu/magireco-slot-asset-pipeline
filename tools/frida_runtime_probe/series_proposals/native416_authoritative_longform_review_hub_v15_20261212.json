@@ -1,0 +1,75 @@
+{
+  "schema": "magireco-native416-authoritative-longform-review-hub-plan-v1",
+  "release_id": "authority_v15_33families_20261212",
+  "base_plan": {
+    "filename": "native416_authoritative_longform_review_hub_v14_20261212.json",
+    "sha256": "B5DF7EBFFBE6D9B6C0D9733813D9D41027970254E90E702E70CD0AA2EE33D89E"
+  },
+  "base_index_sha256": "398C067CFA875D31ABC60F47CE77EEDB992867D202601E5298B409C3D2120B49",
+  "replace_groups": [
+    {
+      "family": "ac0911",
+      "title": "黑江邀请彩羽前往神滨与挑战演出_全部14路线17事件完整合集_ac0911",
+      "content_type": "story",
+      "event_container_count": 17,
+      "unique_complete_presentation_count": 17,
+      "review_group_id": "ac0911_exhaustive_native416_v280",
+      "evidence": {
+        "kind": "bus_leak_revision",
+        "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v280_ac0911_parent_clock_20261212\\ac0911\\PRODUCTION_VERIFICATION.json",
+        "sha256": "F815FDB7FBB620173D36306B7A558DDE543D7E99ACE9AB5DD6097E9FB8FA46A6"
+      },
+      "clock_plan": {
+        "path": "D:\\Codex\\State\\worktrees\\2fe8\\com.universal777.magireco-Ga9DaxEd9F9Lqn9OVKVSfw==\\tools\\frida_runtime_probe\\series_proposals\\native416_sample_clock_v265_20261212.json",
+        "sha256": "B4DB8DD186804429919D72BAFF030CCC523E42B87FA01E1720B9721A6C64AA54"
+      },
+      "media": [
+        {
+          "edition": "none",
+          "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v280_ac0911_parent_clock_20261212\\ac0911\\video\\ac0911_黑江邀请彩羽前往神滨与挑战演出全部分支_严格无BGM__none.mp4",
+          "sha256": "68FA559E5B94CAC8FA8FF120FE5CFAA2ACCA3CFBC262C95B7E473D7ABC402E54",
+          "duration_seconds": 183.833333,
+          "frame_count": 5515,
+          "width": 416,
+          "height": 232,
+          "frame_rate": "30/1",
+          "video_codec": "h264",
+          "audio_codec": "aac",
+          "audio_sample_rate": 48000,
+          "audio_channels": 2,
+          "probe_sha256": "5139066159ED5B081CDB4A78DBD322DD97F1D7F958FA3E52E54D44E66A11AB29"
+        },
+        {
+          "edition": "ja",
+          "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v280_ac0911_parent_clock_20261212\\ac0911\\video\\ac0911_黑江邀请彩羽前往神滨与挑战演出全部分支_严格无BGM__ja.mp4",
+          "sha256": "316E2B30E10C191C6B562FC04BD19CE46A3DEA7D56ACD96B400C44E5A7D48018",
+          "duration_seconds": 183.833333,
+          "frame_count": 5515,
+          "width": 416,
+          "height": 232,
+          "frame_rate": "30/1",
+          "video_codec": "h264",
+          "audio_codec": "aac",
+          "audio_sample_rate": 48000,
+          "audio_channels": 2,
+          "probe_sha256": "5139066159ED5B081CDB4A78DBD322DD97F1D7F958FA3E52E54D44E66A11AB29"
+        },
+        {
+          "edition": "zh",
+          "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v280_ac0911_parent_clock_20261212\\ac0911\\video\\ac0911_黑江邀请彩羽前往神滨与挑战演出全部分支_严格无BGM__zh.mp4",
+          "sha256": "47D828652F9285E0AD7DA2F03F1E163E38F18AF6E5178578E04DB8D29C0B98C1",
+          "duration_seconds": 183.833333,
+          "frame_count": 5515,
+          "width": 416,
+          "height": 232,
+          "frame_rate": "30/1",
+          "video_codec": "h264",
+          "audio_codec": "aac",
+          "audio_sample_rate": 48000,
+          "audio_channels": 2,
+          "probe_sha256": "5139066159ED5B081CDB4A78DBD322DD97F1D7F958FA3E52E54D44E66A11AB29"
+        }
+      ]
+    }
+  ]
+}

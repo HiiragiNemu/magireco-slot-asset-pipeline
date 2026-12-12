@@ -16,6 +16,11 @@ from pathlib import Path
 import re
 import sys
 
+try:
+    from .ac0911_bus_contract import reject_legacy_audio
+except ImportError:  # standalone script
+    from ac0911_bus_contract import reject_legacy_audio
+
 
 FPS = 30
 EXPECTED_SLOT_BINARY = "5A0AE3CE7F25B89A3B9A13D11BF36AAA1DE04FACEB612357FA04F42426F17EBF"
@@ -266,6 +271,7 @@ def resolve(args: argparse.Namespace) -> Path:
     if missing:
         raise RuntimeError(f"v75 lacks required inherited events: {missing}")
     for event in inherited_events:
+        reject_legacy_audio(v75[event]["media"])
         if v75[event]["frames"] != PRESENTATION_FRAMES[event]:
             raise RuntimeError(f"v75 presentation frame count changed for {event}")
 

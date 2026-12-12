@@ -12,8 +12,10 @@ import sys
 import uuid
 
 try:
+    from tools.frida_runtime_probe.ac0911_bus_contract import reject_legacy_audio
     from tools.frida_runtime_probe.build_independent_scene_release import file_sha256
 except ModuleNotFoundError:  # direct script execution from the repository root
+    from ac0911_bus_contract import reject_legacy_audio
     from build_independent_scene_release import file_sha256  # type: ignore
 
 
@@ -225,6 +227,8 @@ def validate_probe(value: dict) -> dict:
 
 
 def validate_authority(authority: dict) -> None:
+    for segment in authority.get("v75_event_segments", {}).values():
+        reject_legacy_audio(segment["media"])
     if authority.get("status") != "PRODUCTION_READY_HUMAN_PLAYBACK_REQUIRED_AFTER_RENDER":
         raise RuntimeError("authority is not production ready")
     if authority.get("route_count") != 14 or authority.get("event_container_count") != 17:

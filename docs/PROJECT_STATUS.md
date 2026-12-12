@@ -3,10 +3,12 @@
 ## 2026-12-12 · 当前审查基线（下方均为历史快照）
 
 只使用 `D:\magia\MyProducts\casino\magireco_corrected_research_20260612\manual_review_native416_authoritative_longforms\CURRENT_REVIEW`。
-v12 含 **33 组 / 77 个硬链接**，首看 `ONE_PER_GROUP.csv`；自动通过不等于已投稿或人工通过。
-不要合计 v144、v9、v10、v11 或复用它们的旧版音轨。第 4、9–15、22、23、25、26、28、33 组已修正。
+v15 含 **33 组 / 77 个硬链接**，首看 `ONE_PER_GROUP.csv`；自动通过不等于已投稿或人工通过。
+不要合计旧入口或复用旧音轨。相比 v12，71 个文件未变。重新打开第 22 组黑江（移除两条背景音乐，
+按父场景时钟重放对白及音效）及第 26 组 P12（三处重复快门已消除）。相比 v14 仅第 22 组有变化。
 416 范围仍有 58 系列待代码审计、20 待分类、5 隔离。ac0101、ac6002_016 仍有具体阻断。
-见 [12 月复核和下一步](research/2026-12-12-native416-review-and-sample-clock.md)；旧指针和旧设备命令不作为操作入口。
+见 [v15 复听要点、覆盖表和下一步](research/2026-12-12-native416-slot-overlaps-and-bgm.md)
+与 [v12 原始复核记录](research/2026-12-12-native416-review-and-sample-clock.md)。旧指针和旧设备命令不作为操作入口。
 
 ## 2026-10-03 整合状态（历史）
 

@@ -1,0 +1,75 @@
+{
+  "schema": "magireco-native416-authoritative-longform-review-hub-plan-v1",
+  "release_id": "authority_v13_33families_20261212",
+  "base_plan": {
+    "filename": "native416_authoritative_longform_review_hub_v12_20261212.json",
+    "sha256": "1233C5BC85795F122B06076D34D9A54C338723126231BB2EF9D7DE05D7721237"
+  },
+  "base_index_sha256": "06DF407191204CB86C3C0EF97B0C99AC615D2D42129FDCFCEF85A07DBBAF42CB",
+  "replace_groups": [
+    {
+      "family": "ac4902",
+      "title": "魔法少女们迎战神滨魔女群全路线穷尽合集_ac4902",
+      "content_type": "story",
+      "event_container_count": 64,
+      "unique_complete_presentation_count": 48,
+      "review_group_id": "ac4902_exhaustive_native416_v272",
+      "evidence": {
+        "kind": "exact_slot_alias_revision",
+        "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v272_ac4902_exact_slot_aliases_20261212\\ac4902\\PRODUCTION_VERIFICATION.json",
+        "sha256": "C322DCB64DCC078B098F23B1F80F22ACFA72B23EDA97C12C36219881F646FBD5"
+      },
+      "clock_plan": {
+        "path": "D:\\Codex\\State\\worktrees\\2fe8\\com.universal777.magireco-Ga9DaxEd9F9Lqn9OVKVSfw==\\tools\\frida_runtime_probe\\series_proposals\\native416_sample_clock_v265_20261212.json",
+        "sha256": "B4DB8DD186804429919D72BAFF030CCC523E42B87FA01E1720B9721A6C64AA54"
+      },
+      "media": [
+        {
+          "edition": "none",
+          "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v272_ac4902_exact_slot_aliases_20261212\\ac4902\\video\\ac4902_魔法少女们迎战神滨魔女群全路线穷尽合集_严格无BGM__none.mp4",
+          "sha256": "5F2331ACD892F1C04320FC7432A0C0C7865BB7EBB89772C98087245EC76F22B3",
+          "duration_seconds": 635.967,
+          "frame_count": 19079,
+          "width": 416,
+          "height": 232,
+          "frame_rate": "30/1",
+          "video_codec": "h264",
+          "audio_codec": "aac",
+          "audio_sample_rate": 48000,
+          "audio_channels": 2,
+          "probe_sha256": "C3C67477D1FFA985F5CAEAB70C705884309169B4AB11E19F20B0AE399078C0E1"
+        },
+        {
+          "edition": "ja",
+          "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v272_ac4902_exact_slot_aliases_20261212\\ac4902\\video\\ac4902_魔法少女们迎战神滨魔女群全路线穷尽合集_严格无BGM__ja.mp4",
+          "sha256": "AF44C58459D37A51D000872F983A0D25A7F7C93941058AEB03C97145CDE6A20F",
+          "duration_seconds": 635.967,
+          "frame_count": 19079,
+          "width": 416,
+          "height": 232,
+          "frame_rate": "30/1",
+          "video_codec": "h264",
+          "audio_codec": "aac",
+          "audio_sample_rate": 48000,
+          "audio_channels": 2,
+          "probe_sha256": "C3C67477D1FFA985F5CAEAB70C705884309169B4AB11E19F20B0AE399078C0E1"
+        },
+        {
+          "edition": "zh",
+          "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v272_ac4902_exact_slot_aliases_20261212\\ac4902\\video\\ac4902_魔法少女们迎战神滨魔女群全路线穷尽合集_严格无BGM__zh.mp4",
+          "sha256": "8AA744A6E1E000CD4D8244AEA6ECF185EECC2ADE78E9422675B6464B3F743855",
+          "duration_seconds": 635.967,
+          "frame_count": 19079,
+          "width": 416,
+          "height": 232,
+          "frame_rate": "30/1",
+          "video_codec": "h264",
+          "audio_codec": "aac",
+          "audio_sample_rate": 48000,
+          "audio_channels": 2,
+          "probe_sha256": "C3C67477D1FFA985F5CAEAB70C705884309169B4AB11E19F20B0AE399078C0E1"
+        }
+      ]
+    }
+  ]
+}

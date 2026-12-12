@@ -261,13 +261,15 @@ def render(out, old, aac, family, m, visual, edition):
     return sources
 
 
-def build_family(plan_path, plan, family, group, mode):
+def build_family(plan_path, plan, family, group, mode, *, revision=None):
     final = Path(plan["output"]) / family
     m = load(verified(plan["families"][family]["production"]))
     visual = load(verified(plan["visual_revision"])) if family in ("ac0908", "ac0911") else {}
     frames = group["media"][0]["frame_count"]
     require({x["edition"] for x in group["media"]} == {"none", "ja", "zh"}, "edition set drift")
     pcm, trace = mix(plan, family, m, visual, frames)
+    if revision:
+        trace = revision.apply(pcm, trace, m["chapters"], group)
     print(f"MIX {family} frames={frames} inputs={len(trace['cues'])} gain={trace['gain']:.5f}", flush=True)
     if mode == "preflight":
         return
@@ -294,7 +296,14 @@ def build_family(plan_path, plan, family, group, mode):
                 picture = verified(next(q for q in visual["outputs"] if q["edition"] == edition))
             relative = Path("video") / old.name
             out = stage / relative
-            if writing:
+            if revision:
+                # Audio-only replacement: even a family previously assembled
+                # from separate cuts must reuse the final approved picture grid.
+                cuts = []
+                if writing:
+                    ff("-n", "-i", old, "-i", aac, "-map", "0:v:0", "-map", "1:a:0",
+                       "-map_metadata", 0, "-map_chapters", 0, "-c", "copy", "-movflags", "+faststart", out)
+            elif writing:
                 cuts = render(out, picture, aac, family, m, visual, edition)
             else:
                 cuts = [binding(p) for p, _ in chapter_inputs(family, m, visual, edition)] if family == "ac0911" else []
@@ -304,7 +313,11 @@ def build_family(plan_path, plan, family, group, mode):
             require(clean(clock), f"non-grid AAC {clock}")
             track = stream_sha(out, "a:0")
             if not tracks:
-                minimum = similarity(pcm, audio(out), m["chapters"])
+                decoded = audio(out)
+                minimum = similarity(pcm, decoded, m["chapters"])
+                if revision:
+                    trace["window_qa"] = revision.compare(pcm, decoded, audio(old))
+                del decoded
             tracks.add(track)
             require(len(tracks) == 1, "editions have different audio")
             ch = chapters(out)
@@ -326,6 +339,9 @@ def build_family(plan_path, plan, family, group, mode):
             unique_complete_presentation_count=group["unique_complete_presentation_count"],
             minimum_audible_chapter_cosine=minimum, samples_per_frame=SPF, mix=trace, checks=checks,
             chapters=m["chapters"], media=media, shutter_order_basis=visual.get("layer_order_basis"))
+        if revision:
+            report["schema"] = revision.SCHEMA
+            revision.validate(report)
         if writing:
             write_json(stage/manifest.name, report)
             stage.rename(final)

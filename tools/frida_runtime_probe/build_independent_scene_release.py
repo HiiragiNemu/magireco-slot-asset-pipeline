@@ -1104,7 +1104,10 @@ def build_event_pcm(
     filters.append(
         "".join(labels)
         + f"amix=inputs={len(labels)}:duration=longest:normalize=0:dropout_transition=0,"
-        f"alimiter=limit=0.95,apad=whole_len={samples},"
+        # Account for the limiter's 239-sample lookahead before the hard
+        # presentation cut. Otherwise the first samples are silent and the
+        # final samples are dropped even when the file length is correct.
+        f"alimiter=limit=0.95:latency=1,apad=whole_len={samples},"
         f"atrim=end_sample={samples},asetpts=N/SR/TB[mix]"
     )
     command.extend(
@@ -1605,7 +1608,7 @@ def build_release(
             "audio": {
                 "policy": "no_bgm",
                 "bgm_layers": [],
-                "mix": "unity gain per official OGG; amix normalize=0; alimiter=0.95",
+                "mix": "unity gain per official OGG; amix normalize=0; alimiter=0.95 latency compensated",
                 "event_pcm": event_pcm_audits,
                 "source_scene_pcm_f32le_sha256": scene_pcm_sha256,
                 "master_audio_packet_sha256": master_packet,
@@ -1687,7 +1690,7 @@ def build_release(
                 "bgm_policy": "intentionally_excluded",
                 "bgm_layers": [],
                 "voice_se_policy": "preserve_verified_original",
-                "mix_algorithm": "unity gain; amix normalize=0; alimiter=0.95; exact event sample trim/pad; one AAC encode",
+                "mix_algorithm": "unity gain; amix normalize=0; alimiter=0.95 latency compensated; exact event sample trim/pad; one AAC encode",
                 "layers": [
                     {
                         key: value

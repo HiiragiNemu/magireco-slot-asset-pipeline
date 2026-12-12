@@ -1,11 +1,14 @@
 # 2026-12-12 · 原生 416 长片审查与采样时钟复核
 
+> **v12 历史快照**。同一入口现指向 [v15](2026-12-12-native416-slot-overlaps-and-bgm.md)。
+> 第 22、26 组在此之后发现实际音频问题。旧版仅用于复现差异，勿用于播放验收或投稿。
+
 ## 先看哪里
 
 唯一面向人的目录：
 `D:\magia\MyProducts\casino\magireco_corrected_research_20260612\manual_review_native416_authoritative_longforms\CURRENT_REVIEW`。
 打开 `00_START_HERE.md` 看具体时间点，或按 `ONE_PER_GROUP.csv` 一组先看一次（优先 ZH）。
-入口是目录联接，指向 `releases\authority_v12_33families_20261212`。视频是硬链接，只读播放。
+此处记录的是当时联接目标 `releases\authority_v12_33families_20261212`。视频是硬链接，只读播放。
 77 个不同文件：22 ZH、22 JP、32 NONE、1 MATERIAL。按内容算 30 story、1 routes、1 gameplay_effect、1 material。
 全看首选版 5,530.43 秒。旧 v144 的 20 组已包含在 v9 的 24 组内，不要重复验收或相加。
 
@@ -116,13 +119,13 @@ python -B -m unittest
 
 v270 检查点 103 个定向测试通过；全仓 1,047 项，1,043 通过、4 跳过。验收入口对 77 项逐一校验哈希、同文件身份与媒体参数；
 沿用已锁定的历史索引计帧仅限同一文件、同哈希、同探测结果，替换品重新解码计帧。
-已在隔离联接对演练 `ROLLBACK.ps1`，一次回退成功，重复执行被拒绝；真实 CURRENT 保持 v12。
+已在隔离联接对演练 `ROLLBACK.ps1`，一次回退成功，重复执行被拒绝；当时真实 CURRENT 保持 v12。
 回退仅用于恢复指针，不能恢复旧片的审查资格。
 
 | 本地文件（相对于上述 $r） | SHA-256 |
 | --- | --- |
-| manual_review_native416_authoritative_longforms/CURRENT_REVIEW/HUMAN_REVIEW_INDEX.json | 06DF407191204CB86C3C0EF97B0C99AC615D2D42129FDCFCEF85A07DBBAF42CB |
-| manual_review_native416_authoritative_longforms/CURRENT_REVIEW/VERIFICATION_RECORD.json | 56079B0ADF45ACE8AD7AB393F58553FCFBF031A9D9796EF7DA182CD7D6A293F2 |
+| manual_review_native416_authoritative_longforms/releases/authority_v12_33families_20261212/HUMAN_REVIEW_INDEX.json | 06DF407191204CB86C3C0EF97B0C99AC615D2D42129FDCFCEF85A07DBBAF42CB |
+| manual_review_native416_authoritative_longforms/releases/authority_v12_33families_20261212/VERIFICATION_RECORD.json | 56079B0ADF45ACE8AD7AB393F58553FCFBF031A9D9796EF7DA182CD7D6A293F2 |
 | no_bgm_editions_v267_ac7101_ac7107_chapter_padding_20261212/PLAYBACK_AUDIT.json | 83FCDE29A9791C03ABDDBA5C2E9C8014B225548092CB50C12F5BC1D8DBB71BE2 |
 | native416_review_coverage_v268_20261212/SUMMARY.json | 93040FE1BA7CFA03726AC3BCB984029459492073641FCA8A8822EEA9774E9736 |
 | native416_package_audio_v269_20261212/PACKAGE_AUDIO_AUDIT.json | 55C0E17AAF74F94B6DBA4EE5FF9BED9AFFA27B18383291911D3E776351D2E068 |

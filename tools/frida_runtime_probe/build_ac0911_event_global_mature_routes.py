@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the current strict-no-BGM ac0911 mature-route review set.
+"""Historical ac0911 route builder. v35 rows 003/005 are withdrawn for BGM.
 
 Unchanged route artifacts are hard-linked from the immutable v35 source;
 DirInfo row 006 is hard-linked from the strict-no-BGM v69r2 replacement.
@@ -20,6 +20,7 @@ from pathlib import Path
 from typing import Any
 
 try:
+    from tools.frida_runtime_probe.ac0911_bus_contract import reject_legacy_audio
     from tools.frida_runtime_probe.build_ac0908_reference_showcase import (
         assert_srt_round_trip,
         milliseconds_for_samples,
@@ -40,6 +41,7 @@ try:
         _encode_edition,
     )
 except ModuleNotFoundError:
+    from ac0911_bus_contract import reject_legacy_audio
     from build_ac0908_reference_showcase import (  # type: ignore
         assert_srt_round_trip,
         milliseconds_for_samples,
@@ -296,6 +298,7 @@ def build_route(
     source = route_artifact_paths(source_root, route)
     target = route_artifact_paths(destination_root, route)
     manifest = read_json(source["manifest"])
+    reject_legacy_audio(manifest["media"])
     if strict:
         validate_source_artifact(
             source["manifest"],
@@ -572,6 +575,7 @@ def verify_output(output_root: Path, ffprobe: str = "ffprobe") -> dict[str, Any]
         raise ValueError("ac0911 v75 route boundary differs")
     media = []
     for product in [*routes, manifest["showcase"]]:
+        reject_legacy_audio(product["media"])
         for edition in EDITIONS:
             row = product["media"][edition]
             path = output_root / row["path"]
@@ -606,6 +610,9 @@ def build(plan_path: Path, output_root: Path, ffmpeg: str, ffprobe: str) -> Path
     authorities = validate_authorities(state)
     v35_sums = v35_sha_map(state["v35"])
     v35_manifest = read_json(state["v35"] / "BATCH_MANIFEST.json")
+    for product in v35_manifest["routes"]:
+        if product["product_id"].split("__", 1)[1] != plan["strict_no_bgm_route"]:
+            reject_legacy_audio(product["media"])
     if [row["product_id"].split("__", 1)[1] for row in v35_manifest.get("routes", [])] != state["routes"]:
         raise ValueError("v35 route order differs")
     strict_plan = read_json(state["strict_plan"])
