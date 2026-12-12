@@ -65,6 +65,37 @@ except ImportError:  # direct script execution
 CLEAN_VISUAL_READY_SCHEMA = "magireco-clean-visual-release-ready-v1"
 SHA256_RE = re.compile(r"^[0-9A-F]{64}$")
 
+# v327: these exact legacy MP4s contain only the colour stream.  In
+# particular, "screen" with the all-black ANTEN source is the identity.
+# Do not blacklist material archives, backgrounds, other variants of a
+# name or dedicated renderers that consume the original second stream.
+LOST_ALPHA_COLOR_TRACKS = {
+    "AEAF58ABDD92B17363251C3409FF09AD9CE3EF140CB93CDCEC64CE87D2A8822E": "ac8000_cmn_tx_tuduku",
+    "1FE63D6781F977C67C079D8FEF588B3056667780D0FD2F57B13409C05C833CEA": "ac8000_cmn_tx_tuduku_LP",
+    "6601C607AD45E27CF3C94CE05A3E161DAC5F0BC6A52A416254C5C33E3798AC4C": "ac8040_kyo_anten",
+}
+
+
+def reject_lost_alpha_overlays(manifest: dict) -> None:
+    """Reject known lossy inputs before dry run or staging, even under an alias."""
+    if manifest.get("video_composition_model") != "timed_full_frame_layers":
+        return
+    plan = manifest.get("composition_plan") or {}
+    if not isinstance(plan, dict) or not isinstance(plan.get("clips", []), list):
+        raise RuntimeError("invalid timed composition plan")
+    overlays = {
+        row.get("dgm_name") for row in plan.get("clips", [])
+        if isinstance(row, dict) and row.get("role") in {"screen_overlay", "loop_screen_overlay"}
+    }
+    for clip in manifest.get("clips") or []:
+        if not isinstance(clip, dict) or clip.get("dgm_name") not in overlays:
+            continue
+        digest = str(clip.get("source_sha256", "")).strip().upper()
+        name = LOST_ALPHA_COLOR_TRACKS.get(digest)
+        if name:
+            raise RuntimeError(f"{name}: color-only overlay loses the bound alpha stream; "
+                               "requires verified dual-stream composition (v327)")
+
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser()
@@ -609,6 +640,7 @@ def _main(args: argparse.Namespace, transaction_cleanup: list[Path]) -> int:
     if args.clean_visual_only:
         try:
             validate_explicit_composition_plan(manifest)
+            reject_lost_alpha_overlays(manifest)
             clip_source_snapshots = snapshot_clip_source_hashes(manifest)
         except RuntimeError as error:
             raise SystemExit(str(error)) from error
@@ -636,6 +668,10 @@ def _main(args: argparse.Namespace, transaction_cleanup: list[Path]) -> int:
             )
             return 0
     else:
+        try:
+            reject_lost_alpha_overlays(manifest)
+        except RuntimeError as error:
+            raise SystemExit(str(error)) from error
         font_config = load_font_config(
             Path(args.font_config).resolve() if args.font_config else None
         )
