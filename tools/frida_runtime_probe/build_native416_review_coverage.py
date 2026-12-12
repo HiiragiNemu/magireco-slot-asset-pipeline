@@ -150,6 +150,16 @@ def build(root, plan_path, output):
               and load(Path(evidence["path"]))["media"] == group["media"], "standby release drift")
         current["ac4001"] = {"state": "MATERIAL_PRODUCED_REVIEW_CANDIDATE"}
         bindings["ac4001"] = evidence
+    if "ac4913" in reviewed:
+        from .build_ac4913_countdown import validate_group
+        group, = (g for g in read_plan(plan_path)["groups"] if g["family"] == "ac4913")
+        evidence = group["evidence"]
+        check("ac4913" not in current and [x["edition"] for x in reviewed["ac4913"]] == ["none"]
+              and file_sha256(Path(evidence["path"])) == evidence["sha256"]
+              and reviewed["ac4913"][0]["sha256"] == group["media"][0]["sha256"], "countdown release drift")
+        validate_group(group, load(Path(evidence["path"])))
+        current["ac4913"] = {"state": "PRODUCED_REVIEW_CANDIDATE"}
+        bindings["ac4913"] = evidence
     check(len(baseline) == 116 and set(reviewed) | set(current) <= set(baseline),
           "universe coverage drift")
     routes = [x for x in rows(paths["routes"]) if x["base_name"] in baseline]
@@ -200,6 +210,10 @@ def build(root, plan_path, output):
             check(not audio[family], "standby event audio requires re-audit")
             note = ("v284: material only, 1219 source frames including 20 outside the 1199f first pass; "
                     "100f parent default, hold unresolved; check c02 and c05 endings")
+        if family == "ac4913" and group:
+            check(counts == {"SE": 6, "BGM": 3} and not errors, "countdown event audio classification")
+            note = ("v303: review result cuts at 4/8.667/14.800s; selector 4 aliases; authored LP for "
+                    "untrimmed SE, editorial timing not a native hold; no upload")
         if family in {"ac6003", "ac6004", "ac6005"}:
             note = load(paths[family])["status"] + "; retain old quarantine; recheck replacement coverage and human playback"
         if family == "ac0101":

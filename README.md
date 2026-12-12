@@ -9,10 +9,12 @@
 ## 当前状态 · 2026-12-12
 
 - 唯一开发及默认分支：`codex/corrected-runtime-pipeline`。本项目不另开分支或 PR。
-- 原生 416×232 集中审查入口 v18：**34 组、78 个文件**。22 组三版、10 组仅 NONE、2 组纯素材。
-  每组选一版约 92 分 51 秒。全部为待人工播放候选，不是已批准投稿清单。
-- 当前 416 来源表覆盖 **116 个系列**：34 个已有候选，57 个待代码审计，20 个待分类，5 个隔离。
-  差额 82 是未进入本入口的系列，不代表还差 82 部成片。其他尺寸及 with-BGM 不在此分母内。
+- 原生 416×232 集中审查入口 v19：**35 组、79 个文件**。22 组三版、11 组仅 NONE、2 组纯素材。
+  每组选一版约 93 分 12 秒。全部为待人工播放候选，不是已批准投稿清单。
+- 当前 416 来源表覆盖 **116 个系列**：35 个已有候选，56 个待代码审计，20 个待分类，5 个隔离。
+  差额 81 是未进入本入口的系列，不代表还差 81 部成片。其他尺寸及 with-BGM 不在此分母内。
+- v19 仅新增第 35 组 [ac4913 倒计时三结果合集](docs/research/2026-12-12-native416-countdown-and-boundaries.md)。
+  无对白；公共倒计时一次，发展、WIN、麻美告知各一次。保留完整音效的剪辑时长不代表游戏实机时长。
 - v18 只替换第 3 组菲莉希亚牧场的 JA、ZH，给 4 处已有语音补听写字幕。未改音轨或 NONE。
   请复看 1:28.933、1:51.500–1:54.641 和 1:58.800–2:10.087，尤其是最后两句的衔接。
   见[牧场字幕来源与验收限制](docs/research/2026-12-12-native416-standby-and-shutter.md#v18-牧场听写字幕)。
@@ -121,7 +123,7 @@ python -B -m unittest
 
 ## 研究导航与历史边界
 
-- [v18 原生 416 审查计划](tools/frida_runtime_probe/series_proposals/native416_authoritative_longform_review_hub_v18_20261212.json)
+- [v19 原生 416 审查计划](tools/frida_runtime_probe/series_proposals/native416_authoritative_longform_review_hub_v19_20261212.json)
 - [ac0908 历史复核（结局映射已被 12 月记录纠正）](docs/research/2026-08-24-ac0908-exhaustive-authority-after-reverse.md)
 - [ac1102 旧长片与新内容全集复核](docs/research/2026-08-24-ac1102-legacy-longform-code-authority.md)
 - [ac7205 代码权威与长片重建](docs/research/2026-08-24-ac7205-code-authority-and-v150-production.md)

@@ -1,0 +1,110 @@
+{
+  "schema": "ac4913_countdown_plan_v1",
+  "out": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v303_ac4913_countdown_native416_20261212",
+  "apk": "D:\\magia\\MyProducts\\casino\\com.universal777.magireco-Ga9DaxEd9F9Lqn9OVKVSfw==\\split_InstallTimePack.apk",
+  "cri": "D:\\magia\\MyProducts\\casino\\com.universal777.magireco-Ga9DaxEd9F9Lqn9OVKVSfw==\\downloaded_assets\\Unpacked_main\\cri.bin",
+  "inputs": {
+    "binary": {
+      "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\ida_static_scheduler_analysis_v1_20260808\\sample\\libGameProc.so",
+      "sha256": "5A0AE3CE7F25B89A3B9A13D11BF36AAA1DE04FACEB612357FA04F42426F17EBF"
+    },
+    "routes": {
+      "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\native_dirinfo_event_tables_v255_20260824\\dirinfo_event_routes.csv",
+      "sha256": "25A9393DF3C94633EDBCC5916BAFD480D8D5C6FD435147687F3031DA28027670"
+    },
+    "index": {
+      "path": "D:\\magia\\MyProducts\\casino\\com.universal777.magireco-Ga9DaxEd9F9Lqn9OVKVSfw==\\downloaded_assets\\Unpacked_main\\cri_add.bin",
+      "sha256": "97EACA9DC1D97BD4B611B0E39C703B3893261082DE313DF80B74862D94E08CD2"
+    },
+    "events": {
+      "path": "D:\\magia\\MyProducts\\casino\\magireco_bili_fulltest_20260603\\event_timeline_official\\event_timeline_events.csv",
+      "sha256": "189AD5ACFD183068BCC446A737FFF12A36AD1861C745D41A8B604DAECDE77BCB"
+    },
+    "components": {
+      "path": "D:\\magia\\MyProducts\\casino\\magireco_bili_fulltest_20260603\\event_timeline_official\\event_audio_components.csv",
+      "sha256": "9E7A1B1F2948305E1472BDEF7DD9713B7E271FCB4A0DFDA91E456F58A382602B"
+    },
+    "catalog": {
+      "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\native416_static_source_universe_v219r5_20260824\\ALL_COMPILED_CRI_MEDIA_PROBES.csv",
+      "sha256": "BAE8822BA3B4E9D3B7214FAF1C21E2403CB9FAE32F3644B26FC3DB251084C37E"
+    },
+    "edges": {
+      "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\native416_static_source_universe_v219r5_20260824\\EXACT_Z2D_DGM_EDGES.csv",
+      "sha256": "A386AB23E1CED4768AC173DF54CF012C1BA6139929E475ACC2479B6F836BD26A"
+    },
+    "reqdata": {
+      "path": "D:\\magia\\MyProducts\\casino\\com.universal777.magireco-Ga9DaxEd9F9Lqn9OVKVSfw==\\asset_manifests\\sound_request_struct_reqdata.csv",
+      "sha256": "B6270A5F65286BEE328672E6B10BE249E474DF0E4786BCE75800C387AC3BC17A"
+    },
+    "event_se": {
+      "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\native416_review_coverage_v298_20261212\\EVENT_COMPONENTS.csv",
+      "sha256": "02577D7D3ED9ED78367D5B12B26B2611040E0214A2AE316D7112FD14F8FFDF0E"
+    },
+    "ogg": {
+      "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\native416_review_coverage_v298_20261212\\OGG_SOURCES.json",
+      "sha256": "9CF7BD8914D3D7441D6030A9D5892F0A231477B7799C563A755BD04A928DA378"
+    },
+    "dispatch": {
+      "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\native416_dispatch_clock_v299_20261212\\DISPATCH.json",
+      "sha256": "20405C55AE011B25F194788D472DA9BDF66C9F9A798381DB77DE4FBF3FBEE2AD"
+    }
+  },
+  "sources": [
+    {
+      "name": "ac4913_at_cntdown_lev_cmn_MR",
+      "index": 4387,
+      "frames": 120,
+      "raw_sha256": "879EBAD2F480AE038B14D2B571BA026F5DD9367E97B42BCD233D61BA13BA6421",
+      "path": "D:\\magia\\MyProducts\\casino\\magireco_bili_fulltest_20260603\\cri_official_video_map\\official_named_videos\\main\\ac4913\\ac4913_at_cntdown_lev_cmn_MR.mp4",
+      "sha256": "B7647D6A03B7A4E414D77644098EE17272E821C06B7BDDC12A4A6FD9B1A9D167"
+    },
+    {
+      "name": "ac4913_at_cntdown_lev_hat_LP",
+      "index": 4388,
+      "frames": 65,
+      "raw_sha256": "94BDFCF374CCA2A7BDDE494141CB3DD318829EFC221D4CC61E9E0868E6147B96",
+      "path": "D:\\magia\\MyProducts\\casino\\magireco_bili_fulltest_20260603\\cri_official_video_map\\official_named_videos\\main\\ac4913\\ac4913_at_cntdown_lev_hat_LP.mp4",
+      "sha256": "5B56EFCB347D33A30868E644C31E1630D7BB19EB67ED762B923EF36337584586"
+    },
+    {
+      "name": "ac4913_at_cntdown_lev_hat_MR",
+      "index": 4389,
+      "frames": 65,
+      "raw_sha256": "4F90BB3DE5CC2312DD7E180C227831626AE1C3620A83FA90F7EF6F7116BE7A87",
+      "path": "D:\\magia\\MyProducts\\casino\\magireco_bili_fulltest_20260603\\cri_official_video_map\\official_named_videos\\main\\ac4913\\ac4913_at_cntdown_lev_hat_MR.mp4",
+      "sha256": "216088A3007390C8BB2E329B7E55377CDA9B4F532AB314F8190DDCDC19F5BA6A"
+    },
+    {
+      "name": "ac4913_at_cntdown_lev_tkmami_LP",
+      "index": 4390,
+      "frames": 65,
+      "raw_sha256": "0FFD95ADE34BD1C4BBFB5A039AD49A4D381B4E43495B27BD21DAD2EDE0826859",
+      "path": "D:\\magia\\MyProducts\\casino\\magireco_bili_fulltest_20260603\\cri_official_video_map\\official_named_videos\\main\\ac4913\\ac4913_at_cntdown_lev_tkmami_LP.mp4",
+      "sha256": "5DEC53A3CECDFF5025A9D5AB48363D6D4888C4A81C8194AC20B72295AC8E98C0"
+    },
+    {
+      "name": "ac4913_at_cntdown_lev_tkmami_MR",
+      "index": 4391,
+      "frames": 65,
+      "raw_sha256": "511D520EBAF5D59A944D36ADDA273CD3F5D450B7AD77DD96AC8A65A8C83C494E",
+      "path": "D:\\magia\\MyProducts\\casino\\magireco_bili_fulltest_20260603\\cri_official_video_map\\official_named_videos\\main\\ac4913\\ac4913_at_cntdown_lev_tkmami_MR.mp4",
+      "sha256": "07A68F9C6056775468F74C707D6C31E853331FE853671FD331822197708B0964"
+    },
+    {
+      "name": "ac4913_at_cntdown_lev_uichan_LP",
+      "index": 4392,
+      "frames": 65,
+      "raw_sha256": "D7A89B7025C9E1D1D478A5A45B26247C8B946A3852184DA2012D81B082E18551",
+      "path": "D:\\magia\\MyProducts\\casino\\magireco_bili_fulltest_20260603\\cri_official_video_map\\official_named_videos\\main\\ac4913\\ac4913_at_cntdown_lev_uichan_LP.mp4",
+      "sha256": "5AD2122E86D353CCA8334F060333FB2949152CBB5B28EFDA5B0115E3E290CA5B"
+    },
+    {
+      "name": "ac4913_at_cntdown_lev_uichan_MR",
+      "index": 4393,
+      "frames": 65,
+      "raw_sha256": "2026A1DFE5A406A84DB053F04A2ED0AEFB20CE9D24BFB1C435BFC49DF4A18781",
+      "path": "D:\\magia\\MyProducts\\casino\\magireco_bili_fulltest_20260603\\cri_official_video_map\\official_named_videos\\main\\ac4913\\ac4913_at_cntdown_lev_uichan_MR.mp4",
+      "sha256": "932F1DA093C93843CC8D6C4C73734641A9CAD8EFDB05E014C2118FE5AD1016F5"
+    }
+  ]
+}

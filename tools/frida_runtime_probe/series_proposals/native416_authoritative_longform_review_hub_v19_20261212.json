@@ -1,0 +1,42 @@
+{
+  "schema": "magireco-native416-authoritative-longform-review-hub-plan-v1",
+  "release_id": "authority_v19_35families_20261212",
+  "base_plan": {
+    "filename": "native416_authoritative_longform_review_hub_v18_20261212.json",
+    "sha256": "9C9B25B7E33F43698CF90C1F3F563298653A4FF446FF8823E351CB29F58FB7CB"
+  },
+  "base_index_sha256": "B4DA38EAD2330D602FBD4A1FBCBA868D78B7D0CA5CEF2CEA2DC6D02D232E10E9",
+  "append_groups": [
+    {
+      "review_group_id": "ac4913_countdown_v303",
+      "family": "ac4913",
+      "title": "AT倒计时：发展、WIN与麻美告知 ac4913",
+      "content_type": "gameplay_effect",
+      "audio_profile": "no_bgm",
+      "event_container_count": 6,
+      "unique_complete_presentation_count": 3,
+      "evidence": {
+        "kind": "countdown_all_results",
+        "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v303_ac4913_countdown_native416_20261212\\PRODUCTION_VERIFICATION.json",
+        "sha256": "C518AD0A0ED1304386589D770C43F24A9733BE417F4BD13488E331B470CF6D0A"
+      },
+      "media": [
+        {
+          "edition": "none",
+          "path": "D:\\magia\\MyProducts\\casino\\magireco_corrected_research_20260612\\no_bgm_editions_v303_ac4913_countdown_native416_20261212\\AT倒计时_发展_WIN与麻美告知_ac4913__none.mp4",
+          "sha256": "67E10B6B390EA44D74CF99A885A2465E478A5341A7A4DC6A62A09D698530DB2F",
+          "duration_seconds": 20.633333,
+          "frame_count": 619,
+          "width": 416,
+          "height": 232,
+          "frame_rate": "30/1",
+          "video_codec": "h264",
+          "audio_codec": "aac",
+          "audio_sample_rate": 48000,
+          "audio_channels": 2,
+          "probe_sha256": "C3614AA0A0C93E3117838658241141DE2FE4E8B8CB23369AF203E165C6314C7C"
+        }
+      ]
+    }
+  ]
+}

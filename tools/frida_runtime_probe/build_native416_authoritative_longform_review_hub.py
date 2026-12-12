@@ -172,7 +172,8 @@ def _check_singletons(plan: Mapping[str, Any], groups: list) -> None:
     """A silent scene snapshot does not exclude event-level sounds."""
     audit = plan.get("singleton_component_audit")
     if not audit:
-        if any(isinstance(g, Mapping) and g.get("supplemental_evidence") for g in groups):
+        if any(isinstance(g, Mapping) and (g.get("supplemental_evidence") or g.get("family") == "ac4913")
+               for g in groups):
             raise ReviewHubError("missing singleton component audit")
         return  # historical plans
     with _bound_path(audit).open(encoding="utf-8-sig", newline="") as stream:
@@ -188,6 +189,12 @@ def _check_singletons(plan: Mapping[str, Any], groups: list) -> None:
                     or rows[0]["leaf_request_id"] != "679" or rows[0]["start_ms"] != "0"
                     or rows[0]["leaf_sound_code"] != "2300" or rows[0]["event_key"] != "*LcFELU7"):
                 raise ReviewHubError("missing or incorrect ac0005 title SE")
+        elif group["family"] == "ac4913":
+            from tools.frida_runtime_probe.build_ac4913_countdown import check_components
+            try:
+                check_components(rows)
+            except (ValueError, KeyError, TypeError) as exc:
+                raise ReviewHubError("missing or incorrect countdown audio") from exc
         elif rows:
             raise ReviewHubError(f"unaccounted singleton event audio: {group['family']}")
 
@@ -418,6 +425,12 @@ def _validate_evidence(
         if kind != "standby_source_collection":
             raise ReviewHubError("missing standby material evidence")
         _check_standby(group, payload, media)
+    elif group["family"] == "ac4913" or kind == "countdown_all_results":
+        from tools.frida_runtime_probe.build_ac4913_countdown import validate_group
+        try:
+            validate_group(group, payload)
+        except (ValueError, KeyError, TypeError, IndexError) as exc:
+            raise ReviewHubError("countdown evidence drift") from exc
     elif kind == "ranch_voice_captions":
         from tools.frida_runtime_probe import repair_ac1102_voice_captions as ranch
         try:
@@ -436,7 +449,7 @@ def _validate_evidence(
             raise ReviewHubError("retired longform with invalid AAC timeline")
         _check_supplements(group, payload, media)
     if kind in {"production_verification_media", "title_se_revision", "sample_clock_revision", "standby_source_collection",
-                "ranch_voice_captions",
+                "ranch_voice_captions", "countdown_all_results",
                 "chapter_padding_revision", "exact_slot_alias_revision", "bus_leak_revision", "premia_voice_revision"}:
         if payload.get("status") != "AUTOMATED_QA_PASSED_HUMAN_PLAYBACK_REQUIRED":
             raise ReviewHubError(f"evidence status is not review-ready: {path}")
@@ -808,6 +821,8 @@ def _write_release_metadata(
         )
         if group["family"] == "ac4001":
             guide_lines.append("    - 素材：按子动画顺序完整保留五段源片，第 2、5 段各含额外 10 帧。请看 16 秒与 40 秒附近。父场景默认 100 帧，非单局时长。")
+        if group["family"] == "ac4913":
+            guide_lines.append("    - 公共倒计时只放一次。4.000、8.667、14.800 秒切到发展、WIN、麻美告知。请核对音效和尾部循环。无对白，不分语种；为合集剪辑，不是单局时长。")
         if group["family"] == "ac0908" and group["evidence"]["kind"] == "premia_voice_revision":
             guide_lines.append("    - v291：1:47.900–1:53.900，注意 1:48.100 鹤乃开口。三版复用原游戏字层，未新增译文。此前版本漏掉 req3511。")
         if group["family"] in {"ac0908", "ac0911", "ac0915", "ac4901", "ac4902"}:
@@ -962,7 +977,7 @@ def publish_current(
 
 def read_plan(plan_path: Path, _parents=()) -> dict[str, Any]:
     """Pin the prior manifest; append new families or revise existing groups, never both."""
-    if plan_path.resolve() in _parents or len(_parents) > 8:
+    if plan_path.resolve() in _parents or len(_parents) > 16:
         raise ReviewHubError("cyclic or excessive revision chain")
     plan = json.loads(plan_path.read_text(encoding="utf-8"))
     if "base_plan" not in plan:
@@ -1020,6 +1035,7 @@ def _check_bus_screen(plan, plan_digest):
         "authority_v16_34families_20261212": ("v285", "B70364D8442AFD86387D6C762845B39FBE175561FBDB8C0C86DD60E10A02B880"),
         "authority_v17_34families_20261212": ("v292", "C080D199EC3C10FFEB594B0CDB28B0686BDFC380DD1B8961DD7625753BD7A850"),
         "authority_v18_34families_20261212": ("v297", "FDB5923209A8150EC7C074508D9DEF895163127032B0415DA1947522FD90B60C"),
+        "authority_v19_35families_20261212": ("v304", "29BF2FF78A3EC6391803BB13689F8611D2B79A40DE814DE9C2F13983FEDFDD04"),
     }
     if plan["release_id"] not in screens and any(g["family"] == "ac0911" for g in plan["groups"]):
         raise ReviewHubError("missing release-specific BGM screen")
