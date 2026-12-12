@@ -32,14 +32,17 @@ def pinned(pins, path, digest):
     return read(path)
 
 
-def verify_release(root, pins):
-    path = root/"manual_review_native416_authoritative_longforms"/"releases"/repair.RELEASE
-    index = pinned(pins, path/"HUMAN_REVIEW_INDEX.json", INDEX)
-    old = pinned(pins, path.parent/"authority_v19_35families_20261212"/"HUMAN_REVIEW_INDEX.json", repair.INDEX)
-    history.link(pins, repair.V20, PLAN)
+def verify_release(root, pins, *, current=repair.RELEASE, current_sha=INDEX,
+                   previous="authority_v19_35families_20261212", previous_sha=repair.INDEX,
+                   plan=repair.V20, plan_sha=PLAN, changed_families=repair.TARGETS):
+    path = root/"manual_review_native416_authoritative_longforms"/"releases"/current
+    index = pinned(pins, path/"HUMAN_REVIEW_INDEX.json", current_sha)
+    old = pinned(pins, path.parent/previous/"HUMAN_REVIEW_INDEX.json", previous_sha)
+    history.link(pins, plan, plan_sha)
     before = {(x["family"], x["edition"]): x for x in old}
     keyed = {(x["family"], x["edition"]): x for x in index}
-    check(len(index) == len(keyed) == len(before) == 79 and keyed.keys() == before.keys(), "media scope")
+    check(len(index) == len(keyed) == len(old) == len(before) == 79 and keyed.keys() == before.keys()
+          and set(changed_families) <= {f for f, _ in keyed}, "media scope")
     records = []
     all_sha = set()
     for (f, e), item in keyed.items():
@@ -52,7 +55,7 @@ def verify_release(root, pins):
               and item["publish_status"] == "DO_NOT_UPLOAD_UNTIL_OWNER_APPROVES", "unexpected promotion")
         history.link(pins, source, item["sha256"])
         changed = item["sha256"] != prior["sha256"]
-        check(changed == (f in repair.TARGETS) and (changed or source.samefile(prior["source_file"])),
+        check(changed == (f in changed_families) and (changed or source.samefile(prior["source_file"])),
               "unexpected replacement")
         check((item["width"], item["height"], item["fps"]) == (416, 232, "30/1")
               and item["frame_count"] == prior["frame_count"], "native format")

@@ -203,8 +203,12 @@ def build(root, plan_path, output):
                      "ac7002": "; v312 silent AAC repacketized, no new cues"}[family]
         if family in {"ac0915", "ac4901", "ac4902"} and group:
             note += "; compare shared tails before approval"
+        if group and group[0]["review_group_id"] == f"{family}_exhaustive_native416_v316":
+            note += "; v316 original OGG remix; recheck transient level, dialogue, and transitions"
+            if family in {"ac7205", "ac7210"}:
+                note += "; hold pending same-slot stop evidence"
         if family == "ac1102" and group:
-            if group[0]["review_group_id"] == "ac1102_exhaustive_native416_v296":
+            if group[0]["review_group_id"] in {"ac1102_exhaustive_native416_v296", "ac1102_exhaustive_native416_v316"}:
                 note += "; v296 listening draft 4036/4043/4044/4046; not game text, check fading 4046 against 4047"
             else:
                 note += "; voice without individual text 4036/4043/4044/4046; check v289"

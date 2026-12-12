@@ -439,6 +439,22 @@ def decoded_pcm_audit(path: Path, ffmpeg: str) -> dict[str, Any]:
     }
 
 
+def float_peak_db(stats: str) -> float:
+    """Measure before volumedetect converts to s16 and hides every overrange."""
+    def one(label):
+        matches = re.findall(rf"\b{label}:\s*(\S+)", stats)
+        if len(matches) != 1:
+            raise RuntimeError(f"missing or ambiguous {label}")
+        return float(matches[0])
+
+    if one("Number of NaNs") != 0 or one("Number of Infs") != 0:
+        raise RuntimeError("nonfinite decoded samples")
+    peak = one("Peak level dB")
+    if math.isnan(peak) or peak >= 0:
+        raise RuntimeError(f"decoded float audio reaches full scale: {peak} dBFS")
+    return peak
+
+
 def volume_audit(path: Path, ffmpeg: str) -> dict[str, Any]:
     result = subprocess.run(
         [
@@ -450,7 +466,9 @@ def volume_audit(path: Path, ffmpeg: str) -> dict[str, Any]:
             "-map",
             "0:a:0",
             "-af",
-            "volumedetect",
+            "aformat=sample_fmts=fltp,"
+            "astats=reset=0:measure_perchannel=none:"
+            "measure_overall=Peak_level+Number_of_NaNs+Number_of_Infs,volumedetect",
             "-f",
             "null",
             os.devnull,
@@ -467,7 +485,8 @@ def volume_audit(path: Path, ffmpeg: str) -> dict[str, Any]:
     peak = re.search(r"max_volume:\s*(-?(?:inf|\d+(?:\.\d+)?))\s*dB", result.stderr, re.I)
     if not mean or not peak:
         raise RuntimeError(f"volumedetect did not return volume metrics for {path}")
-    return {"mean_volume_db": mean.group(1), "max_volume_db": peak.group(1)}
+    return {"mean_volume_db": mean.group(1), "max_volume_db": peak.group(1),
+            "float_peak_dbfs": str(float_peak_db(result.stderr))}
 
 
 def user_verified_audio_oracle_audit(
@@ -1107,7 +1126,9 @@ def build_event_pcm(
         # Account for the limiter's 239-sample lookahead before the hard
         # presentation cut. Otherwise the first samples are silent and the
         # final samples are dropped even when the file length is correct.
-        f"alimiter=limit=0.95:latency=1,apad=whole_len={samples},"
+        # No auto-level: ffmpeg otherwise boosts the limited signal back to
+        # full scale, leaving no margin for AAC transform overshoot.
+        f"alimiter=limit=0.8:level=0:latency=1,apad=whole_len={samples},"
         f"atrim=end_sample={samples},asetpts=N/SR/TB[mix]"
     )
     command.extend(
@@ -1508,8 +1529,8 @@ def build_release(
         if master_packet != final_packet:
             raise RuntimeError("final MP4 did not copy the AAC master packets exactly")
         volume = volume_audit(final_video, ffmpeg)
-        if volume["max_volume_db"].lower() == "-inf" or float(volume["max_volume_db"]) > 0.5:
-            raise RuntimeError("final audio is silent or exceeds the QA peak ceiling")
+        if volume["max_volume_db"].lower() == "-inf":
+            raise RuntimeError("final audio is silent")
         oracle_regression = user_verified_audio_oracle_audit(
             final_video=final_video,
             events=resolved["events"],
@@ -1608,7 +1629,7 @@ def build_release(
             "audio": {
                 "policy": "no_bgm",
                 "bgm_layers": [],
-                "mix": "unity gain per official OGG; amix normalize=0; alimiter=0.95 latency compensated",
+                "mix": "unity gain per official OGG; amix normalize=0; alimiter=0.8 no auto-level, latency compensated",
                 "event_pcm": event_pcm_audits,
                 "source_scene_pcm_f32le_sha256": scene_pcm_sha256,
                 "master_audio_packet_sha256": master_packet,
@@ -1690,7 +1711,7 @@ def build_release(
                 "bgm_policy": "intentionally_excluded",
                 "bgm_layers": [],
                 "voice_se_policy": "preserve_verified_original",
-                "mix_algorithm": "unity gain; amix normalize=0; alimiter=0.95 latency compensated; exact event sample trim/pad; one AAC encode",
+                "mix_algorithm": "unity gain; amix normalize=0; alimiter=0.8 no auto-level, latency compensated; exact event sample trim/pad; one AAC encode",
                 "layers": [
                     {
                         key: value

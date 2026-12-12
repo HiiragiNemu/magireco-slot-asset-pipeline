@@ -327,16 +327,13 @@ def compare(old, candidate, pcm, trace, f):
     return metrics
 
 
-def process(root, old_group, mode):
+def package(dest, old_group, mode, pcm, trace, *, schema, base, compare_audio,
+            make_group, validate, expected_embedded):
+    """Encode once, stream-copy every picture, validate before publishing the group."""
     f = old_group["family"]
-    frames = TARGETS[f][0]
-    dest = root/OUTPUT/f
-    pcm, trace = mix(old_group, root)
-    validate_trace(f, trace)
-    print("CHECK", f, trace["pcm_sha256"], trace["legacy_clipped_units"],
-          trace["legacy_clipped_channel_samples"], trace["source_peak"], flush=True)
-    if mode == "preflight":
-        return
+    frames = len(pcm)//SPF
+    check(mode in ("build", "verify") and pcm.shape == (frames*SPF, 2)
+          and pcm.dtype == np.dtype("<f4") and sha(pcm) == trace["pcm_sha256"], "unbound master")
     writing = mode == "build"
     check(not dest.exists() if writing else dest.is_dir(), f"unexpected destination: {dest}")
     if writing:
@@ -361,6 +358,7 @@ def process(root, old_group, mode):
             validate_media_contract(m, probe, f)
             media.append(dict(edition=edition, path=str(dest/rel), sha256=file_sha256(new), **probe))
             cs = chapters(old)
+            check(len(cs) == expected_embedded, "changed chapter table")
             check(all(abs(float(a["start_time"])*30-b["start_frame"]) < .04
                       and abs(float(a["end_time"])*30-b["end_frame_exclusive"]) < .04
                       for a, b in zip(cs, trace["chapters"])), "chapter grid")
@@ -370,16 +368,16 @@ def process(root, old_group, mode):
                                    aac_sha256=clock.stream_sha(new, "a:0"),
                                    before=clock.packets(old, frames), after=clock.packets(new, frames))
             if edition == "none":
-                metrics = compare(old, new, pcm, trace, f)
+                metrics = compare_audio(old, new, pcm, trace, f)
                 print("AUDIO", f, metrics, flush=True)
-        report = dict(schema=SCHEMA, family=f, base_plan_sha256=BASE, source_evidence=old_group["evidence"],
+        report = dict(schema=schema, family=f, base_plan_sha256=base, source_evidence=old_group["evidence"],
                       media=media, mix=trace, checks=checks, audio_check=metrics, status=GATE,
                       publication_approved=False, strict_no_bgm=True, child_local_only_timing_leak_count=0,
                       blocked_p16_p17_p18_leak_count=0, source_media_modified=False, bilibili_uploaded=False)
         name = "PRODUCTION_VERIFICATION.json"
         raw = history.json_bytes(report)
-        group = new_group(old_group, dict(path=str(dest/name), sha256=sha(raw)), report)
-        check_revision(group, report)
+        group = make_group(old_group, dict(path=str(dest/name), sha256=sha(raw)), report)
+        validate(group, report)
         sums = {name: sha(raw), **{Path(m["path"]).relative_to(dest).as_posix(): m["sha256"] for m in media}}
         artifacts = {name: raw, "SHA256SUMS.txt": "".join(f"{v}  {k}\n" for k, v in sums.items()).encode()}
         if writing:
@@ -389,6 +387,18 @@ def process(root, old_group, mode):
             check((dest/k).read_bytes() == v, "verification record changed")
         print("PASS", mode, f, sha(raw), flush=True)
         return group
+
+
+def process(root, old_group, mode):
+    f = old_group["family"]
+    pcm, trace = mix(old_group, root)
+    validate_trace(f, trace)
+    print("CHECK", f, trace["pcm_sha256"], trace["legacy_clipped_units"],
+          trace["legacy_clipped_channel_samples"], trace["source_peak"], flush=True)
+    if mode != "preflight":
+        return package(root/OUTPUT/f, old_group, mode, pcm, trace, schema=SCHEMA, base=BASE,
+                       compare_audio=compare, make_group=new_group, validate=check_revision,
+                       expected_embedded=TARGETS[f][-1])
 
 
 def main():

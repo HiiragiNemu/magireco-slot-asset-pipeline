@@ -6,12 +6,13 @@
 这不是仅按文件名拼接视频的工具，也不以逐局触发全部演出为目标。代码分析用于确定内容全集、
 分支、层级和调度规则；有限动态采样用于验证仍有疑问的时序与参数。
 
-## 当前状态 · 2026-12-12
+## 当前状态 · 2026-12-13
 
+- **[v21 七组旧长片音轨复查](docs/research/2026-12-13-native416-limiter-and-runtime.md)**：第 1、2、3、5、6、7、8 组共 21 版只换音轨。其余 58 个文件沿用原件。优先复听第 6 组开头、00:32.500 和第 3 组 01:49.867。
 - **[旧成片复查及处置表](docs/research/2026-12-12-final-media-recheck.md)**：旧 P11、P13、P24 和外送修行混入 BGM，旧 P14 有整段重复。不要按历史批准直接复用。
 - **[v20 音轨修订与公共尾段复核](docs/research/2026-12-12-native416-v20-audio-and-endings.md)**：第 27 组旧混音有 201/220 段发生削波。第 24、27 组从原声重混，第 19 组修正静音轨。仅替换 7 个文件，画面与章节未改。第 25–27 组暂不定剪。
 - 唯一开发及默认分支：`codex/corrected-runtime-pipeline`。本项目不另开分支或 PR。
-- 原生 416×232 集中审查入口 v20：**35 组、79 个文件**。22 组三版、11 组仅 NONE、2 组纯素材。
+- 原生 416×232 集中审查入口 v21：**35 组、79 个文件**。22 组三版、11 组仅 NONE、2 组纯素材。
   每组选一版约 93 分 12 秒。全部为待人工播放候选，不是已批准投稿清单。
 - 当前 416 来源表覆盖 **116 个系列**：35 个已有候选，56 个待代码审计，20 个待分类，5 个隔离。
   差额 81 是未进入本入口的系列，不代表还差 81 部成片。其他尺寸及 with-BGM 不在此分母内。
@@ -122,13 +123,14 @@ python -B -m unittest
 ```
 
 生产实现及探针位于 [tools/frida_runtime_probe](tools/frida_runtime_probe/)。
-运行时操作只验证静态预测的具体问题；先核对 Slot 的 exact-hash SO／IDA 会话和实际进程，
+运行时操作只验证静态预测的具体问题。设备 3 只用 ADB，先核对序列号、前台包和显示屏；不操作电脑桌面，不盲点。
+先核对 Slot 的 exact-hash SO／IDA 会话和实际进程，
 使用 ADB 确认的数字 PID、单会话、不显式 unload 的策略。旧 `--usb`／进程枚举／双会话示例
 不作为当前操作入口，也不操作其他正在运行的游戏。
 
 ## 研究导航与历史边界
 
-- [v20 原生 416 审查计划](tools/frida_runtime_probe/series_proposals/native416_authoritative_longform_review_hub_v20_20261212.json)
+- [v21 原生 416 审查计划](tools/frida_runtime_probe/series_proposals/native416_authoritative_longform_review_hub_v21_20261213.json)
 - [ac0908 历史复核（结局映射已被 12 月记录纠正）](docs/research/2026-08-24-ac0908-exhaustive-authority-after-reverse.md)
 - [ac1102 旧长片与新内容全集复核](docs/research/2026-08-24-ac1102-legacy-longform-code-authority.md)
 - [ac7205 代码权威与长片重建](docs/research/2026-08-24-ac7205-code-authority-and-v150-production.md)
