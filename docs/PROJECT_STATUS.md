@@ -2,6 +2,8 @@
 
 ## 2026-12-13 · 当前审查基线（下方均为历史快照）
 
+[v407 当前首看清单](research/2026-12-13-ac0908-entry-premia.md)：`manual_review_native416_authoritative_longforms\REVIEW_v407_25groups.m3u8`，25 组 41:36.533。相对 v401 只需复看 4、33 组。第 4 组三版入口和 PREMIA 按帧序修订，保留原 AAC、14 章和每版其余 3,566 帧；ZH、JA 补对白层，NONE 去掉中间日文。仍需人工验收。定向 444 通过，全仓 1,571 通过、4 跳过。
+
 [v406 第 4、6 组回查](research/2026-12-13-native416-entry-effects.md)：第 4 组旧入口和 PREMIA 三版均需要修订，首看暂跳过第 4 组；第 6 组复用标志不代表成片重复。6 份旧文件已核。定向 438 通过，全仓 1,565 通过、4 跳过。
 
 [v405 首看清单与调整屋会谈](research/2026-12-13-ac0005-title-coverage.md)：当前用 `manual_review_native416_authoritative_longforms\REVIEW_v405_25groups.m3u8`，25 组 41:36.533。相对 v401 只替换第 33 组，修复标题透明区并收录原片超出两条已知路线的 16 秒，仍待人工。定向 433 通过，全仓 1,560 通过、4 跳过。
