@@ -14,6 +14,12 @@
 - 显示器、录屏或容器标称 1080p 不等于源动画达到 1080p。高分辨率素材如有独立来源，另验片头片尾、镜头次序、帧率和有效细节，核对叠层、循环与音画时间轴后才可考虑替换。正式生产仍不放大。
 - [Universal 的机型公告](https://www.universal-777.co.jp/news/20250114001617/)和[模拟器公告](https://www.universal-777.co.jp/news/20260415002485/)是 Slot 发行线；[f4samurai 的原手游资料](https://www.f4samurai.jp/service/16/)是另一条发行线。没有依据把前者的专属视频归入后者的数据库。既有官方公开片段或经许可提供的其他版本应独立核对。未连接任何私有后台，也没有从网页下载影片。
 
+## 跨版本比对：先分清是哪条发行线
+
+- [机型说明](https://www.universal-777.com/product/slot/magireco/)列出的制造商为ミズホ。Universal 发布了该机型及 iOS/Android 模拟器。此前的 [Android 分发记录](2026-07-13-static-generality-font-and-cdn.md)覆盖了该版本 217 + 175 个资源分片，不只检查 APK。不能由原手游的发行关系推断 Slot 原创演出存在于原手游库。[机型 PV 资料](https://p-town.dmm.com/specials/3954)可供比对，但不证明有完整的高清片源。
+- [Exedra 官方存档说明](https://faq.games.madoka-exedra.com/hc/ja/articles/58572496861465-マギアレコードのアーカイブ機能はどこから使用できますか)明确列出原手游已持有角色的变身动画，查看需要原手游引继应用的 ID。这里只核对公开说明，没有操作其他游戏。**未确认片源分辨率，也未确认与 Slot 同剪辑**。该线索只用于查找可能共享的变身片段，不涵盖牧场、炒菜等 Slot 场景。
+- v420 的 MOVIES.csv 中 21 项按名称、包号、序号、原始 SHA-256 与本报告 MEMBERS.csv 逐项匹配，均为 416×232。[v422 十章](2026-12-13-ac5101-transformation-collection.md)中，环彩羽的主动画为 patch:54、514 帧（约 17.133 秒），美树沙耶香为 patch:60、891 帧（29.700 秒）。二者另有 30、90 帧的尾循环。先比较主动画的转场、构图、首尾、未被遮挡区域的细线和纹理；不同帧率时按镜头对齐，勿拿含循环的章节时长一票否决。匹配和额外细节都成立才登记高清候选，声音、字幕和尾循环单独核验。保留 Slot 版本，不以录屏标称分辨率作证。
+
 ## 复验
 
 - `python -B -m tools.frida_runtime_probe.audit_slot_native_resolution $r --mode verify`
