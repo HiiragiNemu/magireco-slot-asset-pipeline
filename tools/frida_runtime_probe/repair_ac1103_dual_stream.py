@@ -252,7 +252,7 @@ def project(pages, text, chapters):
     return cues
 
 
-def subtitles(group, report, mix, chapters, pins):
+def subtitles(group, report, mix, chapters, pins, *, family=F):
     sources = mix["sources"]
     manifest, = [Path(p) for p in sources if p.endswith("family_editions_manifest.json")]
     items = pinned(pins, manifest, sources[str(manifest)])["source_snapshots"]
@@ -263,7 +263,7 @@ def subtitles(group, report, mix, chapters, pins):
     font_dir = Path(font["path"]).parent.as_posix().replace(":", "\\:")
     captions, filters = {}, {}
     for lang in LANG[1:]:
-        name = f"{F}__{lang}.srt"
+        name = f"{family}__{lang}.srt"
         path = Path(group["evidence"]["path"]).parent/name
         history.link(pins, path, report["captions"]["sidecars"][name])
         captions[lang] = project(report["captions"]["page_windows"], cap.parse_srt(path), chapters)
@@ -326,8 +326,8 @@ def encode(folder, film, pcm, filters, *, path_for=path_at):
         grid.encode(none, vf, path_for(folder, lang))
 
 
-def controls(old, none, film, masks, chapters):
-    prev = np.frombuffer(ao.media.decode(old), "u1").reshape(3114, 232, 416)
+def controls(old, none, film, masks, chapters, *, prior_frames=3114, prior_bright_min=30000):
+    prev = np.frombuffer(ao.media.decode(old), "u1").reshape(prior_frames, 232, 416)
     curr = np.frombuffer(ao.media.decode(none), "u1").reshape(len(film), 232, 416)
     by_event = geo.keyed(chapters, "event")
     audits = []
@@ -336,7 +336,8 @@ def controls(old, none, film, masks, chapters):
         a, b = c["old_first"]+start, c["start_frame"]+start
         before = ao.compare_dark_pixels(prev[a:a+len(mask)], mask)
         after = ao.compare_dark_pixels(curr[b:b+len(mask)], mask)
-        check(before["bright_samples"] > 30000 and after["bright_samples"] == 0, f"dark detail {e} {name}: {after}")
+        check(before["bright_samples"] > prior_bright_min and after["bright_samples"] == 0,
+              f"dark detail {e} {name}: {before} -> {after}")
         audits.append(dict(event=e, layer=name, old_first=a, new_first=b, before=before, after=after))
     errors = []
     for j in range(0, len(film), 30):
