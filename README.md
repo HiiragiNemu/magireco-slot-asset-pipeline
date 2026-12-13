@@ -8,6 +8,8 @@
 
 ## 当前状态 · 2026-12-13
 
+- [v377 第 24 组《女王熊袭击》内部对照](docs/research/2026-12-13-ac6007-editorial-control.md)：开场补全 1034，三种胜利的共同音效只混入一次，保留不同结果。84.067 秒，三版；原生停声时点与效果仍有疑问，不替换验收片。
+
 - [v376 全部 35 组的章节次序复核](docs/research/2026-12-13-native416-release-order.md)：对应 880 条选择表记录。第 03、23、26、27 组共 112 条可通过重排纠正，第 25 组另有 21 条回到片头。均已在暂缓名单中。首看的第 07、08 组只验已收录内容，不包括暂缓的玩法或 512 分支。
 
 - **人工验收先打开 [v370 播放清单](docs/research/2026-12-13-native416-legacy-layer-pts.md)**：研究根下 `manual_review_native416_authoritative_longforms\REVIEW_v23_25groups_skip_01_02_03_05_23_to_28.m3u8`。25 组，41 分 20.500 秒。每组一份，沿用 v23 的原组号，跳过 01、02、03、05、23–28。旧 31、30 组清单仅供追溯。
@@ -119,7 +121,8 @@
 D:\magia\MyProducts\casino\magireco_corrected_research_20260612\manual_review_native416_authoritative_longforms\CURRENT_REVIEW
 ```
 
-从该目录的 `00_START_HERE.md` 开始，或用 `ONE_PER_GROUP.csv` 每组先看一次（优先中文）。
+实际首看使用上级目录的 **`REVIEW_v23_25groups_skip_01_02_03_05_23_to_28.m3u8`**。
+`00_START_HERE.md` 和 `ONE_PER_GROUP.csv` 是 v23 发布时的全索引，包含后来暂缓的 10 组，不是当前播放队列。
 按 `ZH`／`JP`／`NONE` 查看 `story`、`routes`、
 `gameplay_effect`；纯素材集中在 `MATERIAL`。MP4 平铺，不要求人类逐个进入 family/event 目录。
 该批次使用同盘 NTFS 硬链接，不另复制媒体。`JP` 是目录显示名，对应计划中的 `ja`。
