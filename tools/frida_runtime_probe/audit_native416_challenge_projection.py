@@ -93,7 +93,23 @@ def container(reader, kind, *, empty_2d=False):
     return name, hashes, count
 
 
-def hierarchy(raw, event, frames, slots, hosts, *, layout=None):
+def call_sign(reader, expected, frames):
+    """Single Type40 / parameter 82 key. Do not interpret the receiver or its effect."""
+    label, frame = expected
+    start = reader.offset
+    check(reader.i32() == 40 and reader.fixed(12) == b"\x09Callback\0\0\0" and
+          reader.fixed(8) == bytes.fromhex("3b083a39855a27a8") and
+          struct.unpack("<9i", reader.fixed(36)) == (-1, -1, 0, 0, 0, 256, 0, 1, 0),
+          "unexpected callback header")
+    check(struct.unpack("<5I", reader.fixed(20)) == (5, 0x90052, 0, 0, 1) and
+          0 <= frame < frames and reader.f32() == frame and reader.i32() == 0 and
+          reader.fixed(12) == b"\x09callSign\0\0\0" and reader.fixed(8) == bytes.fromhex("253af8c01d7ca478") and
+          (reader.i32(), reader.i32()) == (1, 2) and label in ("@TG1", "@TG2") and
+          reader.fixed(8) == b"\x05"+label.encode("ascii")+bytes(3) and
+          reader.offset-start == 124, "unexpected callSign argument or time")
+
+
+def hierarchy(raw, event, frames, slots, hosts, *, layout=None, signal=None):
     """Walk each complete small tree, including the trailing resource slot of each leaf."""
     reader = nodes.Reader(raw, 0)
     check(reader.fixed(4) == b"GDB\x03" and reader.u32()+8 == len(raw), "wrong cut")
@@ -110,12 +126,17 @@ def hierarchy(raw, event, frames, slots, hosts, *, layout=None):
     count = reader.i32()
     # Optional sparse layouts bind every slot, including positions of empty 2D containers.
     valid = 1 <= count <= 3 if layout is None else 1 <= count == len(layout) <= 6
-    check(valid and total == n+2*count+1 and reader.fixed(8) == bytes(8), "tree size")
+    # Only an explicitly bound final layer may have a second (callback) child.
+    check(signal is None or (layout and len(signal) == 3 and signal[0] == layout[-1][0]),
+          "callback layer not bound")
+    check(valid and total == n+2*count+1+int(signal is not None) and reader.fixed(8) == bytes(8), "tree size")
     used, result, starts = [], [], set()
     for pos in range(count):
         label, hash_pair, blocks = container(reader, 38)
         slot = slots[hash_pair]
-        check(label == slot["name"] and blocks == 1 and slot["index"] not in starts, "duplicate or wrong layer")
+        extra = signal is not None and pos == count-1
+        check(label == slot["name"] and blocks == 1+int(extra) and slot["index"] not in starts,
+              "duplicate or wrong layer")
         starts.add(slot["index"])
         title, pair, nn = container(reader, 8, empty_2d=layout is not None and layout[pos][1] == 0)
         check(layout is None or layout[pos] == (slot["index"], nn), "unexpected project layer order or count")
@@ -133,6 +154,8 @@ def hierarchy(raw, event, frames, slots, hosts, *, layout=None):
             resource = reader.i32()
             used.append(resource)
             result.append((slot, order, h, node, resource))
+        if extra:
+            call_sign(reader, signal[1:], frames)
     check(reader.offset == len(raw) and sorted(used) == sorted(ids) and
           {h["host"] for _, _, h, _, _ in result} == set(hosts), "cut not fully consumed")
     return result
