@@ -82,18 +82,20 @@ def viewport_origin(view, translation, target=(1280, 1024), size=(1024, 576)):
     return matrix, local, origin
 
 
-def container(reader, kind, *, empty_2d=False):
+def container(reader, kind, *, empty_2d=False, story_captions=None):
     check(reader.i32() == kind, "changed tree type")
     name = reader.string255()
     hashes = (reader.u32(), reader.u32())
     check(struct.unpack("<6i", reader.fixed(24)) == (-1, -1, 0, 0, 0, 256), "parent transform not trivial")
     count = reader.i32()
-    check(((empty_2d and kind == 8 and count == 0) or (not empty_2d and 0 < count <= 3))
-          and reader.fixed(8) == bytes(8), "changed parent scope")
+    valid = (empty_2d and kind == 8 and count == 0) or (not empty_2d and 0 < count <= 3)
+    if story_captions is not None:
+        valid = kind == 8 and name == "2DLayer" and 0 <= count == story_captions <= 6
+    check(valid and reader.fixed(8) == bytes(8), "changed parent scope")
     return name, hashes, count
 
 
-def call_sign(reader, expected, frames):
+def call_sign(reader, expected, frames, *, story=False):
     """Single Type40 / parameter 82 key. Do not interpret the receiver or its effect."""
     label, frame = expected
     start = reader.offset
@@ -101,15 +103,16 @@ def call_sign(reader, expected, frames):
           reader.fixed(8) == bytes.fromhex("3b083a39855a27a8") and
           struct.unpack("<9i", reader.fixed(36)) == (-1, -1, 0, 0, 0, 256, 0, 1, 0),
           "unexpected callback header")
+    allowed = (label, frame, frames) == ("@MSR", 449, 2550) if story else label in ("@TG1", "@TG2")
     check(struct.unpack("<5I", reader.fixed(20)) == (5, 0x90052, 0, 0, 1) and
           0 <= frame < frames and reader.f32() == frame and reader.i32() == 0 and
           reader.fixed(12) == b"\x09callSign\0\0\0" and reader.fixed(8) == bytes.fromhex("253af8c01d7ca478") and
-          (reader.i32(), reader.i32()) == (1, 2) and label in ("@TG1", "@TG2") and
+          (reader.i32(), reader.i32()) == (1, 2) and allowed and
           reader.fixed(8) == b"\x05"+label.encode("ascii")+bytes(3) and
           reader.offset-start == 124, "unexpected callSign argument or time")
 
 
-def hierarchy(raw, event, frames, slots, hosts, *, layout=None, signal=None):
+def hierarchy(raw, event, frames, slots, hosts, *, layout=None, signal=None, story=False):
     """Walk each complete small tree, including the trailing resource slot of each leaf."""
     reader = nodes.Reader(raw, 0)
     check(reader.fixed(4) == b"GDB\x03" and reader.u32()+8 == len(raw), "wrong cut")
@@ -117,7 +120,13 @@ def hierarchy(raw, event, frames, slots, hosts, *, layout=None, signal=None):
     check((reader.i32(), reader.i32(), reader.i32()) == (frames, 0, frames-1) and
           reader.string255() == event, "cut range")
     n = reader.i32()
-    check(0 < n == len(hosts) <= 5, "wrong node references")
+    if story:
+        check(layout is None and signal is None and
+              ((frames == 2550 and 4 <= n <= 7) or (frames == 30 and n == 1)), "story scope")
+        layout = ((1, 1), (39, n-1))
+        if frames == 2550:
+            signal = (1, "@MSR", 449)
+    check(0 < n == len(hosts) <= (7 if story else 5), "wrong node references")
     ids = [reader.i32() for _ in range(n)]
     check(reader.i32() == n and ids == [reader.i32() for _ in range(n)] and len(set(ids)) == n, "cut lists")
     total = reader.i32()
@@ -126,19 +135,21 @@ def hierarchy(raw, event, frames, slots, hosts, *, layout=None, signal=None):
     count = reader.i32()
     # Optional sparse layouts bind every slot, including positions of empty 2D containers.
     valid = 1 <= count <= 3 if layout is None else 1 <= count == len(layout) <= 6
-    # Only an explicitly bound final layer may have a second (callback) child.
-    check(signal is None or (layout and len(signal) == 3 and signal[0] == layout[-1][0]),
+    # Card callbacks follow the last layer. An opt-in digest signal follows its film, before captions.
+    sign_at = 0 if story else count-1
+    check(signal is None or (layout and len(signal) == 3 and signal[0] == layout[sign_at][0]),
           "callback layer not bound")
     check(valid and total == n+2*count+1+int(signal is not None) and reader.fixed(8) == bytes(8), "tree size")
     used, result, starts = [], [], set()
     for pos in range(count):
         label, hash_pair, blocks = container(reader, 38)
         slot = slots[hash_pair]
-        extra = signal is not None and pos == count-1
+        extra = signal is not None and pos == sign_at
         check(label == slot["name"] and blocks == 1+int(extra) and slot["index"] not in starts,
               "duplicate or wrong layer")
         starts.add(slot["index"])
-        title, pair, nn = container(reader, 8, empty_2d=layout is not None and layout[pos][1] == 0)
+        title, pair, nn = container(reader, 8, empty_2d=layout is not None and layout[pos][1] == 0,
+                                    story_captions=n-1 if story and pos == 1 else None)
         check(layout is None or layout[pos] == (slot["index"], nn), "unexpected project layer order or count")
         check((title, pair) == ("2DLayer", (3730981313, 4199595419)), "not a flat 2D container")
         for order in range(nn):
@@ -155,7 +166,7 @@ def hierarchy(raw, event, frames, slots, hosts, *, layout=None, signal=None):
             used.append(resource)
             result.append((slot, order, h, node, resource))
         if extra:
-            call_sign(reader, signal[1:], frames)
+            call_sign(reader, signal[1:], frames, story=story)
     check(reader.offset == len(raw) and sorted(used) == sorted(ids) and
           {h["host"] for _, _, h, _, _ in result} == set(hosts), "cut not fully consumed")
     return result
