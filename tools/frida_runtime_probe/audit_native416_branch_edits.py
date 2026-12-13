@@ -70,7 +70,7 @@ def routes(n, table, captures, manifest, chapters):
     return order, out
 
 
-def game(root, pins, binary):
+def game(root, pins, binary, *, selection=None):
     direct = geo.pinned(pins, root/"native416_direct_callbacks_v288_20261212/DIRECT.json", sc.DIRECT)
     chain = lp.native_chain(pins, direct, binary)
     check(len(chain) == 72, "unexpected player")
@@ -83,10 +83,10 @@ def game(root, pins, binary):
     check({k: sha(v) for k, v in data.items()} == direct["members"], "changed game resources")
     hosts = geo.pinned(pins, root/sc.OUT/"HOSTS.csv", lp.spans.HOSTS)
     layers = geo.pinned(pins, root/sc.OUT/"LAYERS.csv", lp.index.hosts.digest.LAYERS)
-    target = {f for f, *_ in SPECS.values()}
+    target, expected = selection if selection is not None else ({f for f, *_ in SPECS.values()}, (43, 103))
     hosts = [h for h in hosts if h["family"] in target and int(h["layers"])]
     layers = [q for q in layers if q["family"] in target]
-    check(len(hosts) == 43 and len(layers) == 103, "census mismatch")
+    check((len(hosts), len(layers)) == expected and {x["family"] for x in hosts} == target, "census mismatch")
     parsed, cache = {}, {}
     for h in hosts:
         address = int(h["address"], 16)
