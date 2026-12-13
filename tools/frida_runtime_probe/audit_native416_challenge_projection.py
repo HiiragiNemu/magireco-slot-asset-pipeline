@@ -82,17 +82,18 @@ def viewport_origin(view, translation, target=(1280, 1024), size=(1024, 576)):
     return matrix, local, origin
 
 
-def container(reader, kind):
+def container(reader, kind, *, empty_2d=False):
     check(reader.i32() == kind, "changed tree type")
     name = reader.string255()
     hashes = (reader.u32(), reader.u32())
     check(struct.unpack("<6i", reader.fixed(24)) == (-1, -1, 0, 0, 0, 256), "parent transform not trivial")
     count = reader.i32()
-    check(0 < count <= 3 and reader.fixed(8) == bytes(8), "changed parent scope")
+    check(((empty_2d and kind == 8 and count == 0) or (not empty_2d and 0 < count <= 3))
+          and reader.fixed(8) == bytes(8), "changed parent scope")
     return name, hashes, count
 
 
-def hierarchy(raw, event, frames, slots, hosts):
+def hierarchy(raw, event, frames, slots, hosts, *, layout=None):
     """Walk each complete small tree, including the trailing resource slot of each leaf."""
     reader = nodes.Reader(raw, 0)
     check(reader.fixed(4) == b"GDB\x03" and reader.u32()+8 == len(raw), "wrong cut")
@@ -107,14 +108,17 @@ def hierarchy(raw, event, frames, slots, hosts):
     check(reader.fixed(4) == bytes(4) and struct.unpack("<8i", reader.fixed(32)) ==
           (2, 0, -1, -1, 0, 0, 0, 256), "not the supported root")
     count = reader.i32()
-    check(1 <= count <= 3 and total == n+2*count+1 and reader.fixed(8) == bytes(8), "tree size")
+    # Optional sparse layouts bind every slot, including positions of empty 2D containers.
+    valid = 1 <= count <= 3 if layout is None else 1 <= count == len(layout) <= 6
+    check(valid and total == n+2*count+1 and reader.fixed(8) == bytes(8), "tree size")
     used, result, starts = [], [], set()
-    for _ in range(count):
+    for pos in range(count):
         label, hash_pair, blocks = container(reader, 38)
         slot = slots[hash_pair]
         check(label == slot["name"] and blocks == 1 and slot["index"] not in starts, "duplicate or wrong layer")
         starts.add(slot["index"])
-        title, pair, nn = container(reader, 8)
+        title, pair, nn = container(reader, 8, empty_2d=layout is not None and layout[pos][1] == 0)
+        check(layout is None or layout[pos] == (slot["index"], nn), "unexpected project layer order or count")
         check((title, pair) == ("2DLayer", (3730981313, 4199595419)), "not a flat 2D container")
         for order in range(nn):
             k = reader.offset
