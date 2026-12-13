@@ -1,0 +1,77 @@
+{
+  "status": "DRAFT_NOT_OWNER_APPROVED",
+  "scope": "ac7108 -> ac7109 story9 only",
+  "clock": "parent_visible_span",
+  "pages": [
+    {
+      "request": "9168",
+      "speaker": "mami",
+      "text": "ティロ・フィナーレ",
+      "sha256": "DAE3B44794DAA5D6C622C536EBE8165492C4F361CA4A11F6099C4DF8A5661F20",
+      "zh": "终曲——"
+    },
+    {
+      "request": "9169",
+      "speaker": "mami",
+      "text": "ホーリーナイト",
+      "sha256": "3CA86C7E860DEF39D8CCD7DB28AB56F018CED583F231AC35D5CDFA15130CE422",
+      "zh": "神圣之夜！"
+    },
+    {
+      "request": "9170",
+      "speaker": "say",
+      "text": "ほむら！？ | ほむら！？",
+      "sha256": "2DCBCAF449289F66F03EB801738C7A43D12B121A899780F2268FF645F7C76AF7",
+      "zh": "焰！？焰！？"
+    },
+    {
+      "request": "9171",
+      "speaker": "hom",
+      "text": "時間停止が効かない！？",
+      "sha256": "08983B1A8C54153DE6F9B5DFFBDCD08499DF8687BF0598BA1CA0DABEE3A0F7E6",
+      "zh": "时间停止竟然失效了！？"
+    },
+    {
+      "request": "9172",
+      "speaker": "hom",
+      "text": "ここって全部 | 敵の一部？",
+      "sha256": "84637E1B043E65398EE3CB9929EBE31EAB3E9338B3FBE79F54F4B550FCDBBE77",
+      "zh": "这里的一切\n都是敌人的一部分？"
+    },
+    {
+      "request": "9173",
+      "speaker": "hom",
+      "text": "魔女の結界と違う！",
+      "sha256": "422CC26799523B9BE29E58E08B840275FD94075A5483DD148B93AE6706567E7A",
+      "zh": "和魔女的结界不一样！"
+    },
+    {
+      "request": "9184",
+      "speaker": "tur",
+      "text": "鶴乃ちゃんハ | サイキョー…",
+      "sha256": "4706FC4080060E2A6A624E75BFB1F86D89315B2B1A975C7BE29CFDE4F02FB9E3",
+      "zh": "鹤乃酱是最强的……"
+    },
+    {
+      "request": "9185",
+      "speaker": "tur",
+      "text": "ダレヨリモツヨイ",
+      "sha256": "01B60FAA827E37A9E5D7F0CF3DE32FD16A0AEA807FC6A9315B7CCA0BA4F88250",
+      "zh": "比任何人都强。"
+    },
+    {
+      "request": "9186",
+      "speaker": "tur",
+      "text": "ツヨイカラヘイキ",
+      "sha256": "EE3D1DBA493F9F9BC0E0CC5603F12C8226222C07F85B5066E5434384D62E0A8A",
+      "zh": "我很强，所以没关系。"
+    },
+    {
+      "request": "9187",
+      "speaker": "yac",
+      "text": "鶴… | 乃…",
+      "sha256": "512888AC0E933350A119E73A861631F6D3793E6C8303AA2B32B6CAA8B681C1AB",
+      "zh": "鹤……乃……"
+    }
+  ]
+}
