@@ -123,7 +123,7 @@ def match_routes(n, table, routes, snapshots):
     return groups
 
 
-def unpack(src, clocks, pins, *, alpha_only=False):
+def unpack(src, clocks, pins, *, alpha_only=False, frame_ids=None):
     """Use packet ordinals, raw planar Y alpha, and cross-check every decoded plane against v370."""
     path = Path(src["path"])
     digest = history.link(pins, path, src["sha256"])
@@ -143,7 +143,10 @@ def unpack(src, clocks, pins, *, alpha_only=False):
                "-pix_fmt", "yuv420p", "-f", "rawvideo", "-"]
         data = subprocess.check_output(cmd, input=packets[old.CHANNELS[j]], timeout=90)
         yuv = np.frombuffer(data, np.uint8).reshape(frames, w*h*3//2)
-        check(sha("".join(sha256(f).hexdigest() for f in yuv).encode()) == bind[key], "frame decode mismatch")
+        hashes = [sha256(f).hexdigest() for f in yuv]
+        check(sha("".join(hashes).encode()) == bind[key], "frame decode mismatch")
+        if frame_ids is not None:
+            frame_ids[key] = hashes
         if not j:
             rgb_bytes = subprocess.check_output([
                 *old.FF, "-xerror", "-f", "rawvideo", "-pix_fmt", "yuv420p", "-s", f"{w}x{h}",

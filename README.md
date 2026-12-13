@@ -14,7 +14,9 @@
 
 - [第 25–28 组按钮底图复核](docs/research/2026-12-13-native416-button-background.md)：32 次在入口重置剧情层，94 次未重置。第 27 组有 13 段仅在固定前段末帧时才重复；先确认前段是否仍在播放，不据此删片。
 
-- 第 28 组两段短版的画面、对白、音效和字幕已包含在对应长版里。第 1 组[四对新闻对白](docs/research/2026-12-13-ac7205-shared-dialogue.md)虽重复，音效却有差异。第 2、3、5 组[复活段接续](docs/research/2026-12-13-native416-request-policy.md)仍缺同次播放证据。这五组均未换片。
+- [第 28 组《里见灯花演说》](docs/research/2026-12-13-ac0917-editorial-control.md)：内部对照由 91.133 秒缩至 67.100 秒。保留不同音轨的开头，合并重复尾段，补入源片的 50 帧。按钮底图与音尾尚待验证，不替换验收版。
+
+- 第 1 组[四对新闻对白](docs/research/2026-12-13-ac7205-shared-dialogue.md)虽重复，音效却有差异。第 2、3、5 组[复活段接续](docs/research/2026-12-13-native416-request-policy.md)仍缺同次播放证据。以上均未换片。
 
 - [v358 对照三组 12 个入口](docs/research/2026-12-13-native416-variant-entries.md)：牧场与香蕉船的短、长入口从首帧就不同，不能套用外送的剪法。
 
