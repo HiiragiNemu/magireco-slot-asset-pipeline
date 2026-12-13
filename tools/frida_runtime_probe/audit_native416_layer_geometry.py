@@ -99,6 +99,23 @@ def runtime_nodes(root, pins):
     return by_event
 
 
+HOLDS = {"ac1103_005": ("ac1103_3off_c013_c014_lose", 96),
+         "ac1102_006": ("ac1102_3off_c016_lose", 143)}
+
+
+def require_hold(h, start, cut):
+    # A single type-1 motion key clamps to its last sample. This binds only
+    # the named primary host, not the separate ANTEN effect in the same event.
+    name, n = HOLDS[h["event"]]
+    q = int(h["key_offset"])
+    fields = [0, n-1, 0, n-1, 0, n-1, -1]
+    check(h["host"] == name and h["role"] == "primary" and h["status"] == "STRUCTURAL_KEY"
+          and start == 0 and h["frames"] == str(n) and h["loop"] == "0"
+          and json.loads(h["fields"]) == fields and json.loads(h["flags"]) == [0, 1, 1]
+          and 4 <= q <= len(cut)-32 and struct.unpack_from("<I7f4B", cut, q-4) == (1, *fields, 0, 1, 1, 0),
+          "hold key")
+
+
 def check_host(h, event, runtime, cut, views):
     e, name = h["event"], h["host"]+".z2d"
     start = ao.sec.verify_host(event, h, runtime)
@@ -123,9 +140,8 @@ def check_host(h, event, runtime, cut, views):
     external = (3, "null_in", [2388947139, 1697619001]) if is_news else (-1, "", [0, 0])
     check((d["secondary_index"], d["secondary_name"], d["node_hash"]) == external
           and d["node_flags"][:2] == [int(is_news), 1], "secondary binding")
-    if e == "ac1103_005":
-        check(start == 0 and h["frames"] == "96" and h["loop"] == "0"
-              and struct.unpack_from("<7f4B", cut, q) == (0, 95, 0, 95, 0, 95, -1, 0, 1, 1, 0), "hold key")
+    if e in HOLDS:
+        require_hold(h, start, cut)
     else:
         parent.parent_frames(h, cut)
     return dict(slot=slot, child_order=order, parameter_sha256=sha(cut[int(d["offset_hex"], 16):p]),
