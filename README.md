@@ -8,11 +8,16 @@
 
 ## 当前状态 · 2026-12-13
 
+- **[人工首看 v422](docs/research/2026-12-13-ac5101-transformation-collection.md)**：打开 `manual_review_native416_authoritative_longforms\REVIEW_v422_28groups.m3u8`。28 组各选一份，48:09.900。看完 v419 的只需新增的第 38 组《十人变身合集》；10 章，只有事件音效，不含抽卡入口和结果。未获人工批准。
+- 第 01、02、03、05、23–28 组仍暂缓。原生 416×232 的 116 个系列中，27 个已有首看项、1 个仅收变身、10 个暂缓、55 个待代码复核、18 个待分类、5 个隔离。系列数不是剩余成片数。
+- [高清来源检查](docs/research/2026-12-13-slot-native-resolution.md)：本地 main 与 patch 的 7,801 个视频条目没有 720p 或 1080p。结论不适用于其他发行版本或制作母版，不做放大。
+- 唯一开发及默认分支：`codex/corrected-runtime-pipeline`。本项目不另开分支或 PR。后续变动以[项目状态](docs/PROJECT_STATUS.md)顶部为准。
+
+### 历史检查点（数字与操作入口只对应当时版本）
+
 - [v377 第 24 组《女王熊袭击》内部对照](docs/research/2026-12-13-ac6007-editorial-control.md)：开场补全 1034，三种胜利的共同音效只混入一次，保留不同结果。84.067 秒，三版；原生停声时点与效果仍有疑问，不替换验收片。
 
 - [v376 全部 35 组的章节次序复核](docs/research/2026-12-13-native416-release-order.md)：对应 880 条选择表记录。第 03、23、26、27 组共 112 条可通过重排纠正，第 25 组另有 21 条回到片头。均已在暂缓名单中。首看的第 07、08 组只验已收录内容，不包括暂缓的玩法或 512 分支。
-
-- **人工验收先打开 [v370 播放清单](docs/research/2026-12-13-native416-legacy-layer-pts.md)**：研究根下 `manual_review_native416_authoritative_longforms\REVIEW_v23_25groups_skip_01_02_03_05_23_to_28.m3u8`。25 组，41 分 20.500 秒。每组一份，沿用 v23 的原组号，跳过 01、02、03、05、23–28。旧 31、30 组清单仅供追溯。
 
 - 第 23–28 组的旧合成沿用了源视频解码时间戳的跳变，已逐段比对 324 个剪辑单元。第 23–27 组的[字幕边界复核](docs/research/2026-12-13-native416-ass-grid.md)另有 68 处需调整。暂缓这六组的所有版本，等叠层、底图和字幕一起核实后再交验，不覆盖旧片。
 
@@ -52,11 +57,7 @@
 - **[v21 七组旧长片音轨复查](docs/research/2026-12-13-native416-limiter-and-runtime.md)**：第 1、2、3、5、6、7、8 组共 21 版只换音轨。其余 58 个文件沿用原件。优先复听第 6 组开头、00:32.500 和第 3 组 01:49.867。
 - **[旧成片复查及处置表](docs/research/2026-12-12-final-media-recheck.md)**：旧 P11、P13、P24 和外送修行混入 BGM，旧 P14 有整段重复。不要按历史批准直接复用。
 - **[v20 音轨修订与公共尾段复核](docs/research/2026-12-12-native416-v20-audio-and-endings.md)**：第 27 组旧混音有 201/220 段发生削波。第 24、27 组从原声重混，第 19 组修正静音轨。仅替换 7 个文件，画面与章节未改。第 25–27 组暂不定剪。
-- 唯一开发及默认分支：`codex/corrected-runtime-pipeline`。本项目不另开分支或 PR。
-- 原生 416×232 集中审查入口 v23：**35 组、79 个文件**。22 组三版、11 组仅 NONE、2 组纯素材。
-  全索引每组选一版约 87 分 56 秒。当前暂缓 10 组 30 个文件，其余 25 组 49 个文件按首看清单先看一版，不是已批准投稿清单。
-- 当前 416 来源表覆盖 **116 个系列**：35 个已有候选，57 个待代码审计，19 个待分类，5 个隔离。
-  差额 81 是未进入本入口的系列，不代表还差 81 部成片。其他尺寸及 with-BGM 不在此分母内。
+- v23 历史入口有 35 组、79 个文件。后续暂缓 10 组，替换 6 组的首看片，新增 3 组。其他尺寸及 with-BGM 不在此统计中。
 - [v308 全量片源复核](docs/research/2026-12-12-native416-source-bindings.md)：3040 个名称，2939 种原包。
   长名称解析修正恢复 48 个片源的父引用。外送修行与香蕉船相关 11 段已在长片中；
   另有五个候选系列的 24 项待核对，尚不能判为漏片。
@@ -115,14 +116,14 @@
 
 ## 人工审查入口（本地 D:）
 
-直接打开此目录（稳定的 NTFS 目录联接，无需遍历 releases）：
+用支持本地 M3U8 的播放器直接打开以下文件。播放清单指向已校验的 MP4，不复制媒体：
 
 ```text
-D:\magia\MyProducts\casino\magireco_corrected_research_20260612\manual_review_native416_authoritative_longforms\CURRENT_REVIEW
+D:\magia\MyProducts\casino\magireco_corrected_research_20260612\manual_review_native416_authoritative_longforms\REVIEW_v422_28groups.m3u8
 ```
 
-实际首看使用上级目录的 **`REVIEW_v23_25groups_skip_01_02_03_05_23_to_28.m3u8`**。
-`00_START_HERE.md` 和 `ONE_PER_GROUP.csv` 是 v23 发布时的全索引，包含后来暂缓的 10 组，不是当前播放队列。
+研究根下 `native416_ac5101_transformation_collection_v422_20261213\FIRST_WATCH.csv` 可查每组文件、哈希与证据位置。
+同级的 `manual_review_native416_authoritative_longforms\CURRENT_REVIEW` 是 v23 历史目录。内含已暂缓和已修订旧版，也不含新增的三个组。其布局如下：
 按 `ZH`／`JP`／`NONE` 查看 `story`、`routes`、
 `gameplay_effect`；纯素材集中在 `MATERIAL`。MP4 平铺，不要求人类逐个进入 family/event 目录。
 该批次使用同盘 NTFS 硬链接，不另复制媒体。`JP` 是目录显示名，对应计划中的 `ja`。
@@ -138,7 +139,7 @@ D:\magia\MyProducts\casino\magireco_corrected_research_20260612\manual_review_na
 | Git / GitHub | 分析与构建脚本、测试、轻量研究文档、composition / production plans、精确覆盖和来源指纹 |
 | D: 原始资源目录 | 官方 APK／OBB、CRI、native SO、解包表与源媒体；不作为 Git 大文件上传 |
 | D: 版本化研究／生产根 | runtime 证据、manifest、QA、原始单事件及候选成片；保留来源关系与隔离状态 |
-| D: 集中审查入口 | 按当前索引聚合的硬链接视图；不是又一份物理媒体备份 |
+| D: 集中审查入口 | 以首看清单引用成品，历史硬链接视图保留；不另复制媒体 |
 
 本机工作树：
 
