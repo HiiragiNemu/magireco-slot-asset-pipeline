@@ -8,6 +8,10 @@
 
 ## 当前状态 · 2026-12-13
 
+- **人工验收先打开 [v359 播放清单](docs/research/2026-12-13-native416-review-playlist.md)**：研究根下 `manual_review_native416_authoritative_longforms\REVIEW_v23_31groups_skip_01_02_03_05.m3u8`。31 组，1:19:27.833。每组一份，沿用 v23 的原组号，自动跳过暂停的 4 组；不等于投稿批准。
+
+- [v358 对照三组 12 个入口](docs/research/2026-12-13-native416-variant-entries.md)：牧场与香蕉船的短、长入口从首帧就不同，不能套用外送的剪法。
+
 - **[v356 合并外送修行入口](docs/research/2026-12-13-ac1103-shared-entries.md)**：[逐层核查](docs/research/2026-12-13-ac1103-layer-coverage.md)覆盖 35 个已绑定来源。此前只找到 230 帧共用尾段，补查两段开头后共 290 帧。1 组 3 版内部对照，92.700 秒，未替换 v23。第 1、2、3、5 组先跳过，其他 31 组不代表已通过人工审查。
 
 - **[v354 两段历史设备录屏复核](docs/research/2026-12-13-ac1103-device-comparison.md)**：外送修行胜利标记出现后，516 个采集画面都更接近新版。录屏无音轨，仍待查普通胜利两句对白的共同时间基准。另见 [v353 影片名与实际打开的区别](docs/research/2026-12-13-native416-movie-lookup.md)。正式入口仍为 v23，不以内部对照替换。
