@@ -308,9 +308,9 @@ def path_at(folder, lang):
     return folder/f"{F}_v352_comparison__{lang}.mp4"
 
 
-def encode(folder, film, pcm, filters):
+def encode(folder, film, pcm, filters, *, path_for=path_at):
     common = ["ffmpeg", "-nostdin", "-v", "error", "-xerror", "-n"]
-    none = path_at(folder, "none")
+    none = path_for(folder, "none")
     with TemporaryDirectory(dir=folder.parent) as tmp:
         audio = Path(tmp)/"mix.m4a"
         subprocess.run(common+["-f", "f32le", "-ar", "48000", "-ac", "2", "-i", "pipe:0",
@@ -323,7 +323,7 @@ def encode(folder, film, pcm, filters):
                               "-c:a", "copy", "-movie_timescale", "48000", "-video_track_timescale", "15360",
                               "-movflags", "+faststart", none], input=memoryview(film).cast("B"), check=True)
     for lang, vf in filters.items():
-        grid.encode(none, vf, path_at(folder, lang))
+        grid.encode(none, vf, path_for(folder, lang))
 
 
 def controls(old, none, film, masks, chapters):
