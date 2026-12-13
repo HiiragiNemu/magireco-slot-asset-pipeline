@@ -148,8 +148,13 @@ def hierarchy(raw, event, frames, slots, hosts, *, layout=None, signal=None, sto
         check(label == slot["name"] and blocks == 1+int(extra) and slot["index"] not in starts,
               "duplicate or wrong layer")
         starts.add(slot["index"])
+        captions = n-1 if story and pos == 1 else None
+        # The four caption leaves belong to slot 35, not to the playback layer.
+        # Keep the default cap for any other tree (including unspecified layouts).
+        if layout == ((5, 1), (35, 4)) and pos == 1 and slot["index"] == 35:
+            captions = 4
         title, pair, nn = container(reader, 8, empty_2d=layout is not None and layout[pos][1] == 0,
-                                    story_captions=n-1 if story and pos == 1 else None)
+                                    story_captions=captions)
         check(layout is None or layout[pos] == (slot["index"], nn), "unexpected project layer order or count")
         check((title, pair) == ("2DLayer", (3730981313, 4199595419)), "not a flat 2D container")
         for order in range(nn):
