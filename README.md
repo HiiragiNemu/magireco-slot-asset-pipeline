@@ -6,10 +6,10 @@
 这不是仅按文件名拼接视频的工具，也不以逐局触发全部演出为目标。代码分析用于确定内容全集、
 分支、层级和调度规则；有限动态采样用于验证仍有疑问的时序与参数。
 
-## 当前状态 · 2026-12-13
+## 当前状态 · 2026-12-14
 
-- **[人工首看 v422](docs/research/2026-12-13-ac5101-transformation-collection.md)**：打开 `manual_review_native416_authoritative_longforms\REVIEW_v422_28groups.m3u8`。28 组各选一份，48:09.900。看完 v419 的只需新增的第 38 组《十人变身合集》；10 章，只有事件音效，不含抽卡入口和结果。未获人工批准。
-- 第 01、02、03、05、23–28 组仍暂缓。原生 416×232 的 116 个系列中，27 个已有首看项、1 个仅收变身、10 个暂缓、55 个待代码复核、18 个待分类、5 个隔离。系列数不是剩余成片数。
+- **[人工首看 v438](docs/research/2026-12-14-native416-story-clock-review.md)**：打开 `manual_review_native416_authoritative_longforms\REVIEW_v438_30groups.m3u8`。30 组各选一份，56:54.867。已看 v435 的只复看第 09–15 组。自动检查不是人工批准。
+- **[逐组说明 v439](docs/research/2026-12-14-native416-release-backlog.md)**：第 01、02、03、05、23–28 组暂缓。原生 416×232 的 116 个来源系列中，30 个首看、10 个暂缓、53 个待代码复核、18 个待分类、5 个隔离。不能把这些数字直接换算成剩余影片数。
 - [高清来源检查](docs/research/2026-12-13-slot-native-resolution.md)：本地 main 与 patch 的 7,801 个视频条目没有 720p 或 1080p。结论不适用于其他发行版本或制作母版，不做放大。
 - 唯一开发及默认分支：`codex/corrected-runtime-pipeline`。本项目不另开分支或 PR。后续变动以[项目状态](docs/PROJECT_STATUS.md)顶部为准。
 
