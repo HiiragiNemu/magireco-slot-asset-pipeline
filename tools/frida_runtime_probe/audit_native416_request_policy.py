@@ -156,6 +156,13 @@ def binding(binary):
 
 def grid(binary, kind, routes):
     """Read all cells, including zero entries omitted by nonempty route exports."""
+    result = grids(binary, {kind: [x for x in routes if int(x["kind"]) == kind]})[kind]
+    check(len(result[0]) == 9, "scene request model requires nine selectors")
+    return result
+
+
+def grids(binary, by_kind):
+    """Batch read native table rows. Table width is not always the player model width."""
     import struct
     import numpy as np
 
@@ -176,20 +183,37 @@ def grid(binary, kind, routes):
 
     dt, size = table(0x4B8FFA0, "DirInfoTable")
     ev, span = table(0x4B8FFA8, "EventInfo")
-    check(0 <= kind < 290 and size == 290*16 and span % 24 == 0, "table size")
-    base = dt+16*kind
-    (_, info, start), = rel[rel[:, 0] == base]
-    count, cols = unpack(base+8, "<HH")
-    check(info == 1027 and cols == 9 and count > 0, "unsupported grid")
-    entries = [x for x in routes if int(x["kind"]) == kind]
+    check(size == 290*16 and span % 24 == 0, "table size")
+    pointers = {}
+    for addr, info, start in rel[(rel[:, 0] >= dt) & (rel[:, 0] < dt+size)]:
+        check(int(addr) not in pointers and int(info) == 1027, "invalid route table relocation")
+        pointers[int(addr)] = int(start)
+    # Reuse the read-only ELF mapping, not one full image load per family.
+    table_offset = next(elf.address_offsets(ev, span))
+    codes = struct.Struct("<Q")
+    results = {}
+    for kind, entries in by_kind.items():
+        check(0 <= kind < 290 and all(int(x["kind"]) == kind for x in entries), "wrong kind")
+        base = dt+16*kind
+        count, cols = unpack(base+8, "<HH")
+        check(count and cols in (9, 10) and base in pointers, "unsupported grid")
+        size_bytes = count*cols*2
+        offset = next(elf.address_offsets(pointers[base], size_bytes))
+        indices = struct.iter_unpack(f"<{cols}H", memoryview(raw)[offset:offset+size_bytes])
+        results[kind] = match_cells(indices, entries, span//24,
+                                    lambda index: codes.unpack_from(raw, table_offset+24*index)[0])
+    return results
+
+
+def match_cells(indices, entries, limit, lookup):
     catalog = {(int(x["row_index"]), int(x["selector_raw"])): x for x in entries}
     check(len(catalog) == len(entries), "duplicate selector")
     out = []
-    for row in range(count):
+    for row, values in enumerate(indices):
         codes = []
-        for i, index in enumerate(unpack(int(start)+18*row, "<9H")):
-            check(index < span//24, "bad event index")
-            code, = unpack(ev+24*index, "<Q")
+        for i, index in enumerate(values):
+            check(0 <= index < limit, "bad event index")
+            code = lookup(index)
             if code:
                 x = catalog.pop((row, i), None)
                 check(x and x["route_status"] == "ok" and int(x["event_info_index"]) == index
