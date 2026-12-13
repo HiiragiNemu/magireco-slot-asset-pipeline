@@ -38,7 +38,13 @@ CAPTURES = [ao.sec.CAPTURES[f] for f in ("ac1102", "ac1103", "ac1104")] + [
 def readback(root, pins, folder, total, files):
     path = root/folder/"SHA256SUMS.txt"
     history.link(pins, path, total)
-    refs = {s[66:]: s[:64] for s in path.read_text("ascii").splitlines()}
+    # Edition manifests also list the MP4 by its original UTF-8 title.
+    refs = {}
+    for line in path.read_text("utf-8-sig").splitlines():
+        digest, sep, name = line.partition("  ")
+        check(sep and name and name not in refs and len(digest) == 64 and
+              all(c in "0123456789abcdefABCDEF" for c in digest), "invalid or duplicate hash row")
+        refs[name] = digest
     return [pinned(pins, path.parent/name, refs[name]) for name in files]
 
 

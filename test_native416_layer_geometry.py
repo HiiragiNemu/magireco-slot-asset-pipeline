@@ -53,6 +53,27 @@ class LayerGeometryTests(unittest.TestCase):
             clip["source_sha256"] = "0"*64
             contract.require_resolved_movie_clock(manifest)
 
+    def test_utf8_edition_list_can_pin_metadata_without_reading_media(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d)
+            data = b"{}"
+            (p/"摘要.json").write_bytes(data)
+            name = "十人变身合集（不含抽卡段）_ac5101__none.mp4"
+            row = geo.sha(data)+"  摘要.json\n"
+            media = "0"*64+"  "+name+"\n"
+            manifest = p/"SHA256SUMS.txt"
+            for codec in ("utf-8", "utf-8-sig"):
+                sums = (row+media).encode(codec)
+                manifest.write_bytes(sums)
+                pins = {}
+                self.assertEqual(geo.readback(p, pins, ".", geo.sha(sums), ["摘要.json"]), [{}])
+                self.assertEqual(set(pins), {str(manifest), str(p/"摘要.json")})
+            for bad in (row, "!"*64+"  title.mp4\n", "0"*64+" title.mp4\n"):
+                sums = (row+bad).encode()
+                manifest.write_bytes(sums)
+                with self.assertRaises(ValueError):
+                    geo.readback(p, {}, ".", geo.sha(sums), ["摘要.json"])
+
     def test_reports_require_both_digests(self):
         with tempfile.TemporaryDirectory() as d:
             p = Path(d)
