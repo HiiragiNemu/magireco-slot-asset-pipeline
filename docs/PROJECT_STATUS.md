@@ -2,6 +2,8 @@
 
 ## 2026-12-13 · 当前审查基线（下方均为历史快照）
 
+[v409 第 08 组原画修订](research/2026-12-13-native416-ac7210-source-revision.md)：当前首看 REVIEW_v409_25groups.m3u8，25 组、41:36.533。08 三版重压并保持 AAC 与时间戳；只替换同组指向，未批准上传。
+
 [v408 四组长片原帧核对](research/2026-12-13-native416-story-ordinals.md)：12 个成片、41 个主层章节；第 08 组发现弱变化损失，不能推断整帧错位。其余复合章节分开记录。
 
 [v407 当前首看清单](research/2026-12-13-ac0908-entry-premia.md)：`manual_review_native416_authoritative_longforms\REVIEW_v407_25groups.m3u8`，25 组 41:36.533。相对 v401 只需复看 4、33 组。第 4 组三版入口和 PREMIA 按帧序修订，保留原 AAC、14 章和每版其余 3,566 帧；ZH、JA 补对白层，NONE 去掉中间日文。仍需人工验收。定向 444 通过，全仓 1,571 通过、4 跳过。
