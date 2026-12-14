@@ -88,15 +88,16 @@ def rebuild_cuts(direct, binary, data, events, cuts):
     return by_event, sha(group)
 
 
-def child_check(entry, slot, node, child):
+def child_check(entry, slot, node, child, *, caption_prefix=CAP, resume_flag=0):
     name, raw, pictures, head, digest, delta, motion, status, special = child
-    caption = name.startswith(CAP)
+    caption = name.startswith(caption_prefix)
     tr = proj.tr.parent._node_transform(node, instance_offset_frames=0)
     check(slot["index"] == (35 if caption else 5) and slot["stored_opacity"] == 1
           and not slot["initial_enabled"] and slot["render_buffer_target"] == 0
           and tr["translation"] == tr["anchor_offset"] == [0, 0] and tr["scale"] == [1, 1] and tr["enabled"] == 1
           and tr["rotation_degrees"] == dict(mode="static", value=0) and tr["opacity"] == dict(mode="static", value=1)
-          and node["node_flags"] == [0, 1, 0] and not special and status == entry["status"] == "STRUCTURAL_KEY"
+          and resume_flag in (0, 1) and node["node_flags"] == [0, 1, resume_flag]
+          and not special and status == entry["status"] == "STRUCTURAL_KEY"
           and delta == int(entry["layout_delta"]) == 0 and digest == entry["sha256"] and name == entry["host"]
           and motion == dict(offset=int(entry["key_offset"]), fields=json.loads(entry["fields"]),
                              flags=json.loads(entry["flags"])) and int(entry["start"]) == motion["fields"][0]

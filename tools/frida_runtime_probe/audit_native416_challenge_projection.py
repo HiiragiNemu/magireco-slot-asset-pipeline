@@ -112,8 +112,12 @@ def call_sign(reader, expected, frames, *, story=False):
           reader.offset-start == 124, "unexpected callSign argument or time")
 
 
-def hierarchy(raw, event, frames, slots, hosts, *, layout=None, signal=None, story=False):
+def hierarchy(raw, event, frames, slots, hosts, *, layout=None, signal=None, story=False, guide=False):
     """Walk each complete small tree, including the trailing resource slot of each leaf."""
+    if guide:
+        check(not story and signal is None and frames == 200 and event.startswith("ac0912_")
+              and layout in (((5, 4), (35, 0), (47, 0)), ((5, 4), (35, 1), (47, 0))),
+              "unbound guide layout")
     reader = nodes.Reader(raw, 0)
     check(reader.fixed(4) == b"GDB\x03" and reader.u32()+8 == len(raw), "wrong cut")
     reader.fixed(8)
@@ -153,8 +157,10 @@ def hierarchy(raw, event, frames, slots, hosts, *, layout=None, signal=None, sto
         # Keep the default cap for any other tree (including unspecified layouts).
         if layout == ((5, 1), (35, 4)) and pos == 1 and slot["index"] == 35:
             captions = 4
+        # The guide's slot 5 alone holds four siblings (panel, result, actor, flash).
+        exact_leaves = 4 if guide and pos == 0 else captions
         title, pair, nn = container(reader, 8, empty_2d=layout is not None and layout[pos][1] == 0,
-                                    story_captions=captions)
+                                    story_captions=exact_leaves)
         check(layout is None or layout[pos] == (slot["index"], nn), "unexpected project layer order or count")
         check((title, pair) == ("2DLayer", (3730981313, 4199595419)), "not a flat 2D container")
         for order in range(nn):
