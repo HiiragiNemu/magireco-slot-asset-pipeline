@@ -1,0 +1,81 @@
+{
+  "status": "DRAFT_HUMAN_PLAYBACK_REQUIRED",
+  "speaker_code": "mami",
+  "ja_name": "巴マミ",
+  "zh_name": "巴麻美",
+  "basis": "Listening against original Japanese OGG and label prefixes. Only 7267 and 7268 have matching historical ASR. Relative page frames, not an observed game clock.",
+  "cues": [
+    {
+      "event": "ac4907_001",
+      "request": "7267",
+      "scope": "416_EDIT",
+      "host_sha256": "D6A80BACD3B26FCD5DA27E60B0256157BF46E29E27092CC1CA1CEFAFA0CAF8E1",
+      "source_sha256": "329DE5B53D701F874F545880724315F0C9AC688F95967B49C041BAB40B1FF08E",
+      "pcm_sha256": "9740A1D0C2C26D47FBE0022C841D2199028E41A0C8483392CFFC6EF2CF828C8F",
+      "ja": "掴んだ希望の先には、なにもなかった！",
+      "zh": "好不容易抓住了希望，到头来却什么都没有！",
+      "pages": [
+        {
+          "first": 0,
+          "end": 67,
+          "ja": "掴んだ希望の先には、",
+          "zh": "好不容易抓住了希望，"
+        },
+        {
+          "first": 67,
+          "end": 157,
+          "ja": "なにもなかった！",
+          "zh": "到头来却什么都没有！"
+        }
+      ]
+    },
+    {
+      "event": "ac4907_003",
+      "request": "7268",
+      "scope": "416_EDIT",
+      "host_sha256": "595E0FB8BF5C9BE6FD1CCBEA8581CE036910C87C0BD35FB50D8C443871A7515E",
+      "source_sha256": "05BE1B79B513EFD4A3CF9C2FF296022C8EB5F55F95BF474DCECB95A3A8A136DB",
+      "pcm_sha256": "E0328994EEC3C52BF79DE31385115D0E6975FA32F3A3CCFA8B35658BEEE65CDC",
+      "ja": "このままじゃみんな、絶望を振りまく魔女になってしまう！",
+      "zh": "再这样下去，大家都会变成散播绝望的魔女！",
+      "pages": [
+        {
+          "first": 0,
+          "end": 65,
+          "ja": "このままじゃみんな、",
+          "zh": "再这样下去，大家都会"
+        },
+        {
+          "first": 65,
+          "end": 224,
+          "ja": "絶望を振りまく魔女になってしまう！",
+          "zh": "变成散播绝望的魔女！"
+        }
+      ]
+    },
+    {
+      "event": "ac4907_005",
+      "request": "7269",
+      "scope": "DEFERRED_512_TEXT_ONLY",
+      "host_sha256": "CEA06606E5283FDCF2842EF93D3DA1CE3260A8552A7589DFC378954DCF5F887B",
+      "source_sha256": "16FE05959120AF46036FCDA0A08D5F3DA293892DC94D84969C4A9394CAF1B707",
+      "pcm_sha256": "8D607B7FE27BC9E9B9C5F0452D54EC83A6B20340B0D3A1148FC914E60AF0E17D",
+      "ja": "私が、絶対になんとかしてみせる！",
+      "zh": "我……一定会想出办法的！",
+      "pages": [
+        {
+          "first": 0,
+          "end": 61,
+          "ja": "私が、",
+          "zh": "我……"
+        },
+        {
+          "first": 61,
+          "end": 243,
+          "ja": "絶対になんとかしてみせる！",
+          "zh": "一定会想出办法的！"
+        }
+      ]
+    }
+  ]
+}

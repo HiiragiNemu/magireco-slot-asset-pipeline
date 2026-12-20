@@ -2,6 +2,11 @@
 
 Date: 2026-07-27
 
+> Correction (2026-12-16): the v46 membership below is historical, **not**
+> complete coverage. [v452–453](2026-12-16-ac5102-selection.md) found native
+> 416 layers in all 120 button events. The four previously marked button-only
+> also use patch:239, a 91-frame shot absent from v46. Keep this file for provenance.
+
 ## Result
 
 The durable native-416 production root is:

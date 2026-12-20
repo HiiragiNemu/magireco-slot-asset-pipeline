@@ -26,6 +26,8 @@ HUMAN, STOP = story.prev.HUMAN, story.prev.STOP
 OPTIONS = list(story.prev.OPTIONS)
 OPTIONS[OPTIONS.index("-crf")+1] = "11"
 MATTE = 192
+NONE_R2 = "6B0A182F062B080BC259B94584136A786EA661F333FB35F4B98EB0C02687C2FD"
+SPEAKER = "小さいキュゥべえ"
 QUARANTINE = {"ac0921", "ac6003", "ac6004", "ac6005", "ac7204"}
 
 
@@ -65,6 +67,36 @@ def options(cuts):
     check(len(zones) == 17 and all(0 <= a < b < edit.N for a, b in zones) and
           all(x[1] < y[0] for x, y in zip(zones, zones[1:])), "bad protective zones")
     return OPTIONS+["-x264-params", "fast-pskip=0:zones="+"/".join(f"{a},{b},q=1" for a, b in zones)]
+
+
+def caption_revision(cues, tracks):
+    """Bind speaker labels to the sqb recordings without changing v442 cue times."""
+    voices = sorted((x for x in tracks if x["bus"] == "VOICE"), key=lambda x: x["sample"])
+    check(any(("_sqb_"+SPEAKER+"_") in x["code"] for x in voices), "missing speaker evidence")
+    ja = []
+    for jp, zh, x in zip(cues["ja"], cues["zh"], voices, strict=True):
+        name = x["code"].split("_")
+        check(len(name) == 4 and name[1] == "sqb" and x["request"] in edit.CALLS and
+              name[-1] == edit.CALLS[x["request"]][0] and jp["text"] == name[-1]+"！" and
+              zh["text"] == "小丘比："+edit.CALLS[x["request"]][1]+"！" and
+              x["clock"] == "parent_frame" and x["sample"] % edit.SPF == 0 and
+              jp["start_ms"] == zh["start_ms"] == x["sample"]//edit.SPF*1000//30 and
+              jp["end_ms"] == zh["end_ms"], "speaker or language clock drift")
+        ja.append(dict(jp, text=SPEAKER+"："+jp["text"]))
+    check(len(ja) == 66 and sum(t["text"].endswith("：キュ！") for t in ja) == 44, "missing guide calls")
+    return dict(ja=ja, zh=cues["zh"])
+
+
+def reuse_none(root, dest):
+    """Optional read-only reuse; fresh builds need no historical scratch directory."""
+    source = root/(OUT+".staging-r2")/FILES["none"]
+    target = dest/FILES["none"]
+    if not source.exists() or target.exists():
+        return
+    check(source.is_file() and source.resolve(strict=True) == source and
+          not source.is_symlink() and file_sha256(source) == NONE_R2, "different r2 trial")
+    target.hardlink_to(source)
+    check(target.samefile(source), "NONE link mismatch")
 
 
 def markers(cuts):
@@ -158,7 +190,7 @@ def picture_qa(path, folder, film, vf, lang, cues):
     result = dict(source=expected_sha.hexdigest().upper(), decoded=decoded_sha.hexdigest().upper(), fidelity=quality)
     if vf:
         flags = story.grid.compare_pixels(story.rocket.band(film), goal, burn, cues[lang], FAMILY, lang)
-        check(not flags["weak"], "unreadable subtitles")
+        check(not flags["weak"], f"unreadable subtitles: {len(flags['weak'])}, {flags['weak'][:2]}")
         result["signals"] = flags
     else:
         check(result["source"] == sha(film) and lang == "none", "unexpected subtitle-free input")
@@ -203,9 +235,15 @@ def verify_media(path, final, film, lang, vf, cues, cuts):
 
 def release(root, folder, create, pins, info, film, pcm, bank, refs, cues, tracks, cuts):
     final = root/OUT
+    cues = caption_revision(cues, tracks)
     keys = keyframes(cuts, cues)
     checks, media, sound = {}, [], None
-    filters, sidecars = story.prepare(pins, folder, create and not (folder/"ac0912__ja.srt").exists(), FAMILY, cues)
+    filters, sidecars = {}, {}
+    for lang, entries in cues.items():
+        write = create and not (folder/f"{FAMILY}__{lang}.srt").exists()
+        vf, sides = story.prepare(pins, folder, write, FAMILY, {lang: entries})
+        filters.update(vf)
+        sidecars.update(sides)
     with TemporaryDirectory(dir=root, prefix="guide_mix_") as scratch:
         tmp = Path(scratch)
         if create:
@@ -228,7 +266,7 @@ def release(root, folder, create, pins, info, film, pcm, bank, refs, cues, track
             print("verified", lang, row["sha256"], flush=True)
     check(len({x["sha256"] for x in media}) == len({x["source"] for x in checks.values()}) == 3 and
           len({x["aac"] for x in checks.values()}) == len({x["pts"]["pts_sha256"] for x in checks.values()}) == 1 and
-          checks["ja"]["signals"]["visible"] == checks["zh"]["signals"]["visible"] ==
+          checks["ja"]["signals"]["visible"] == checks["zh"]["signals"]["visible"] == 2350 ==
           sum(story.grid.alpha.first_visible(x["end_ms"])-story.grid.alpha.first_visible(x["start_ms"])
               for x in cues["ja"]) and len(sound["timings"]) == 202, "edition agreement")
     return dict(schema="native416_guide_foreground_v443", family=FAMILY, families=["ac0906", FAMILY], title=TITLE,
@@ -236,7 +274,7 @@ def release(root, folder, create, pins, info, film, pcm, bank, refs, cues, track
                 publishable=False, human_approved=False, runtime_exact=False, exhaustive=False, strict_no_bgm=True,
                 content_type="gameplay_effect", audio_profile="no_bgm", edit_directory=str(root/edit.OUT),
                 edit_digest=V442, edit=info, chapters=cuts, media=media, sidecars=sidecars, checks=checks,
-                frames=len(film), audio=sound, options=options(cuts),
+                frames=len(film), audio=sound, options=options(cuts), caption_revision="sqb_speaker_r3",
                 encoder=subprocess.check_output(["ffmpeg", "-version"]).decode().splitlines()[0])
 
 
@@ -342,7 +380,7 @@ def run(root, mode):
     previous_state = previous(root, pins)
     hub = previous_state[0]
     final = root/OUT
-    stage = root/(OUT+".staging-r2")
+    stage = root/(OUT+".staging-r3")
     create = mode == "save" and not final.exists()
     dest = stage if create else final
     if create:
@@ -353,6 +391,7 @@ def run(root, mode):
         allowed = set(FILES.values()) | {FAMILY+"__"+k+".srt" for k in ("ja", "zh")}
         check(all(p.is_file() and not p.is_symlink() and p.name in allowed for p in stage.iterdir()),
               "unexpected staging content")
+        reuse_none(root, stage)
     info, values = get_edit(root, pins)
     print("edit hash reverified", V442, flush=True)
     report = release(root, dest, create, pins, info, *values)

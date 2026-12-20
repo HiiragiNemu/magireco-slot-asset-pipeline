@@ -12,6 +12,7 @@ from . import audit_native416_secondary_mix_replay as audio
 from . import repair_ac7210_source_revision as rocket
 from . import transcribe_ac0931_bound_voices as listening
 from .audit_final_media_history import check, file_sha256, sha
+from .numbered_story_policy import require_schedulable
 
 geo, history, audit = six.geo, six.history, six.audit
 watch, grid, legacy, top = rocket.watch, rocket.grid, rocket.legacy, rocket.top
@@ -222,6 +223,8 @@ def inventory(families, rows, held):
 
 
 def build(root, dest, create):
+    if create:
+        require_schedulable("ac0931")
     pins = {}
     first, held, revisions, previous = audit.signed(root, pins, rocket.OUT, audio.V409,
         "FIRST_WATCH.csv", "HOLDS.csv", "REVISIONS.csv", "SUMMARY.json")
@@ -293,6 +296,8 @@ def build(root, dest, create):
 
 
 def run(root, mode):
+    if mode == "save":
+        require_schedulable("ac0931")
     dest, hub = root/OUT, root/watch.hub.HUB
     check(hub.resolve(strict=True).parent == root and (hub/"CURRENT_REVIEW").resolve(strict=True) ==
           (hub/"releases"/watch.hub.RELEASE).resolve(strict=True), "unexpected hub")

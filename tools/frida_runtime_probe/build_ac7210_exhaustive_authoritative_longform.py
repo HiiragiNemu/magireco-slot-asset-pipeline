@@ -1,12 +1,5 @@
 #!/usr/bin/env python3
-"""Build the duplicate-free native-416 ac7210 exhaustive story longform.
-
-The product is an editorial collection, not a native single-session claim.  It
-keeps every code-reachable native-416 story presentation once, combines the two
-mutually exclusive approach branches in a comprehensible order, and omits one
-byte-identical authored MovieLayer alias.  The native-512/component terminals
-remain indexed but outside this higher-priority clean-story product.
-"""
+"""Historical ac7210 native-416 longform. Only read-only verification remains available."""
 
 from __future__ import annotations
 
@@ -20,6 +13,7 @@ from pathlib import Path
 from typing import Any, Mapping, Sequence
 
 try:
+    from .legacy_phase_readback import archive_receipt, reject_legacy_build
     from .build_ac1101_exhaustive_authoritative_longform import (
         _probe_video,
         _snapshot,
@@ -35,6 +29,7 @@ try:
     )
 except ImportError:
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+    from tools.frida_runtime_probe.legacy_phase_readback import archive_receipt, reject_legacy_build
     from tools.frida_runtime_probe.build_ac1101_exhaustive_authoritative_longform import (
         _probe_video,
         _snapshot,
@@ -587,6 +582,7 @@ def renderer_translation_map(
 
 
 def build_inputs(args: argparse.Namespace) -> dict[str, Path]:
+    reject_legacy_build(EDITORIAL_ORDER, Ac7210ExhaustiveError)
     output_root = args.output_input_root.resolve()
     if output_root.exists():
         raise FileExistsError(f"immutable input checkpoint already exists: {output_root}")
@@ -835,6 +831,7 @@ def build_inputs(args: argparse.Namespace) -> dict[str, Path]:
 
 
 def load_existing_inputs(output_root: Path) -> dict[str, Path]:
+    reject_legacy_build(EDITORIAL_ORDER, Ac7210ExhaustiveError)
     output_root = output_root.resolve()
     verification = read_json(output_root / "VERIFICATION_RECORD.json")
     authority = read_json(output_root / "AC7210_EXHAUSTIVE_NATIVE416_EDITORIAL_AUTHORITY.json")
@@ -910,32 +907,11 @@ def verify_production(production_root: Path, ffprobe: str) -> dict[str, Any]:
         row["duration_seconds"] for row in media
     ) > 0.001:
         raise Ac7210ExhaustiveError("ac7210 edition durations differ")
-    report = {
-        "schema": "magireco-ac7210-exhaustive-native416-production-verification-v1",
-        "status": "AUTOMATED_QA_PASSED_HUMAN_PLAYBACK_REQUIRED",
-        "content_group_count": 1,
-        "edition_file_count": 3,
-        "ordered_complete_event_presentations": len(STORY_EVENTS),
-        "authored_story_source_occurrences": EXPECTED_STORY_SOURCE_OCCURRENCES,
-        "canonical_unique_story_sources": EXPECTED_CANONICAL_STORY_SOURCES,
-        "byte_identical_alias_omitted_count": 1,
-        "exact_duplicate_complete_presentation_count": 0,
-        "dirinfo_route_coverage": "5/5",
-        "deferred_512_component_events": list(DEFERRED_EVENTS),
-        "deferred_512_story_leak_count": 0,
-        "presentation_overlay_story_leak_count": 0,
-        "native_416x232_only": True,
-        "strict_no_bgm": True,
-        "blocked_p16_p17_p18_leak_count": 0,
-        "media": media,
-        "source_media_modified": False,
-        "bilibili_uploaded": False,
-    }
-    write_json(production_root / "PRODUCTION_VERIFICATION.json", report)
-    return report
+    return archive_receipt(family, "ac7210", media)
 
 
 def render(args: argparse.Namespace, inputs: Mapping[str, Path]) -> dict[str, Any]:
+    reject_legacy_build(EDITORIAL_ORDER, Ac7210ExhaustiveError)
     production_root = args.production_root.resolve()
     if production_root.exists():
         raise FileExistsError(f"immutable production root already exists: {production_root}")
@@ -975,11 +951,11 @@ def render(args: argparse.Namespace, inputs: Mapping[str, Path]) -> dict[str, An
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--visual-authority", required=True, type=Path)
-    parser.add_argument("--audio-authority", required=True, type=Path)
-    parser.add_argument("--runtime-scene-motion", required=True, type=Path)
-    parser.add_argument("--translation-map", required=True, type=Path)
-    parser.add_argument("--output-input-root", required=True, type=Path)
+    parser.add_argument("--visual-authority", type=Path)
+    parser.add_argument("--audio-authority", type=Path)
+    parser.add_argument("--runtime-scene-motion", type=Path)
+    parser.add_argument("--translation-map", type=Path)
+    parser.add_argument("--output-input-root", type=Path)
     parser.add_argument("--production-root", type=Path)
     parser.add_argument("--family-builder", type=Path)
     parser.add_argument("--layout-profile", type=Path)
@@ -1013,30 +989,11 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
 
 def main(argv: Sequence[str] | None = None) -> int:
     args = parse_args(argv)
-    if args.reuse_inputs:
-        inputs = load_existing_inputs(args.output_input_root)
-        print(f"PASS_REOPEN inputs={inputs['output_root']}")
-    else:
-        inputs = build_inputs(args)
-        print(
-            "PASS routes=5 events=8 native416_story=5 authored_sources=14 "
-            "canonical_sources=13 alias_omitted=1 audio=10 subtitles=4 "
-            f"frames=1354 inputs={inputs['output_root']}"
-        )
-    if args.render:
-        report = render(args, inputs)
-        row = report["media"][0]
-        print(
-            f"PASS_RENDER editions=3 frames={row['frame_count']} "
-            f"duration={row['duration_seconds']:.3f}s production={args.production_root.resolve()}"
-        )
-    elif args.verify_existing_production:
-        report = verify_production(args.production_root.resolve(), args.ffprobe)
-        row = report["media"][0]
-        print(
-            f"PASS_VERIFY_EXISTING editions=3 frames={row['frame_count']} "
-            f"duration={row['duration_seconds']:.3f}s production={args.production_root.resolve()}"
-        )
+    if not args.verify_existing_production:
+        reject_legacy_build(EDITORIAL_ORDER, Ac7210ExhaustiveError)
+        raise Ac7210ExhaustiveError("historical builder is read-only")
+    report = verify_production(args.production_root.resolve(), args.ffprobe)
+    print(json.dumps(report, ensure_ascii=False, indent=2))
     return 0
 
 

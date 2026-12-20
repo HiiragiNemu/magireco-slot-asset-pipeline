@@ -101,6 +101,48 @@ class GuideEditTests(unittest.TestCase):
 
 
 class GuideReviewTests(unittest.TestCase):
+    def test_guide_label_does_not_retime_or_rewrite_chinese(self):
+        tracks = [dict(bus="SE")]
+        cues = {"ja": [], "zh": []}
+        for i in range(66):
+            req, code = ("8243", "26443_sqb_小キュ切替_キュ") if i < 44 else ("8227", "26427_sqb_小さいキュゥべえ_ッキュ")
+            frame = i*40
+            tracks.append(dict(bus="VOICE", request=req, code=code, sample=frame*e.SPF, clock="parent_frame"))
+            ms = frame*1000//30
+            for lang, text in zip(cues, (code.split("_")[-1]+"！", "小丘比：啾！")):
+                cues[lang].append(dict(start_ms=ms, end_ms=ms+1000, text=text))
+        out = r.caption_revision(cues, tracks[::-1])
+        self.assertEqual(out["zh"], cues["zh"])
+        self.assertEqual(cues["ja"][0]["text"], "キュ！")
+        self.assertEqual(out["ja"], [dict(x, text="小さいキュゥべえ："+x["text"]) for x in cues["ja"]])
+        for change in (dict(sample=1), dict(sample=e.SPF), dict(clock="child_local"),
+                       dict(code="26443_other_小キュ切替_キュ"), dict(request="8227")):
+            with self.assertRaises(ValueError):
+                r.caption_revision(cues, [dict(tracks[1], **change)]+tracks[2:])
+        with self.assertRaisesRegex(ValueError, "missing speaker"):
+            r.caption_revision(cues, tracks[:45])
+        cues["zh"][2]["end_ms"] += 1
+        with self.assertRaises(ValueError):
+            r.caption_revision(cues, tracks)
+
+    def test_only_exact_none_can_be_reused(self):
+        with TemporaryDirectory() as tmp, patch.object(r, "NONE_R2", e.sha(b"good")):
+            root = Path(tmp).resolve()
+            old, new = root/(r.OUT+".staging-r2"), root/"new"
+            old.mkdir()
+            new.mkdir()
+            r.reuse_none(root, new)
+            self.assertEqual(list(new.iterdir()), [])
+            src = old/r.FILES["none"]
+            src.write_bytes(b"bad")
+            with self.assertRaisesRegex(ValueError, "different r2 trial"):
+                r.reuse_none(root, new)
+            src.write_bytes(b"good")
+            (old/r.FILES["ja"]).write_bytes(b"old caption")
+            r.reuse_none(root, new)
+            self.assertTrue((new/src.name).samefile(src))
+            self.assertEqual(list(new.iterdir()), [new/src.name])
+
     def test_isolated_clock_from_actual_decode(self):
         rand = np.random.default_rng(417)
         wave = rand.normal(size=(5200, 2)).astype(np.float32)

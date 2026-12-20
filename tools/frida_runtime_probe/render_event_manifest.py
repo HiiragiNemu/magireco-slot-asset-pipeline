@@ -16,6 +16,7 @@ from fractions import Fraction
 from pathlib import Path
 
 try:
+    from . import event_audio_contract as direct_audio
     from .composition_contract import (
         composition_contract_projection,
         composition_contract_sha256,
@@ -40,6 +41,7 @@ try:
         load_font_config,
     )
 except ImportError:  # direct script execution
+    import event_audio_contract as direct_audio
     from composition_contract import (  # type: ignore
         composition_contract_projection,
         composition_contract_sha256,
@@ -731,6 +733,11 @@ def _main(args: argparse.Namespace, transaction_cleanup: list[Path]) -> int:
         raise SystemExit(
             f"manifest is not ready: {', '.join(gates.get('errors', []))}"
         )
+    else:
+        try:
+            direct_audio.require_manifest(manifest)
+        except ValueError as error:
+            raise SystemExit(str(error)) from error
     if manifest.get("classification") not in {
         "native_full_frame_only",
         "verified_native_composite",

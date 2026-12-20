@@ -3,6 +3,7 @@
 These are editorial longforms. Use v76r3 per-event audio, not the AAC across v267 joins.
 """
 import argparse
+from .numbered_story_policy import require_schedulable
 from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
@@ -196,6 +197,8 @@ def revised(root, old, payload):
 
 def run_one(root, old, build):
     f = old["family"]
+    if build:
+        require_schedulable(f)
     folder = root/OUT/f
     if build and not folder.exists():
         with TemporaryDirectory(prefix=".v340_", dir=folder.parent) as tmp:
@@ -268,6 +271,9 @@ def guard(plan, prior):
 
 
 def run(root, mode):
+    if mode == "build":
+        for family in FAMILIES:
+            require_schedulable(family)
     old = base(root)
     check(set(old) == FAMILIES, "wrong stories")
     if mode == "build":

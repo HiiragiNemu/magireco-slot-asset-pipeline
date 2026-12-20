@@ -31,6 +31,15 @@ REVIVAL_HOLD = ("ac1104_016: HOLD_DECODER_LOOP_PHASE (v349); 5 source frames, "
 EXCLUDED_MUSIC_TAILS = {"ac1103_006": 12908, "ac1103_013": 17987}
 TAIL_HOLD = "HOLD_EXCLUDED_BGM_ENDPOINT"
 
+# v574–576: hold only event renders/reuse with a demonstrated conflict
+# inside a base key. Not a general ban on stills, aliases or raw materials.
+PHASE_HOLD = "HOLD_SKIPPED_BASE_PHASE"
+PHASE_EVENTS = frozenset({
+    "ac7205_001", "ac7205_002", "ac7205_008", "ac7205_009", "ac7205_010",
+    "ac7205_011", "ac7205_012", "ac7205_013", "ac7205_014",
+    "ac7206_001", "ac7206_007", "ac7206_013", "ac7210_002",
+})
+
 # v351: these colour-only encodes are not the dual-stream originals.
 # Two are opaque, so the defect there is the screen blend, NOT lost opacity.
 # Only disallow using the exact payload in a legacy screen role. Never
@@ -57,6 +66,46 @@ LEGACY_SCREEN_INPUTS = {
 }
 
 
+# v457/v460: both siblings are opaque, neither uses SCREEN. The old
+# loop_background plan also keeps the character past its finite key. A
+# blend-only edit cannot resolve the actual draw order or the scene exit.
+ATTACK_HOLD = "HOLD_AC5102_SIBLING_ORDER"
+ATTACK_EVENTS = frozenset(
+    "ac5102_"+suffix for suffix in
+    "003 026 029 052 055 078 081 104 107 130 133 156 159 182 185 208 211 234 237 260".split()
+)
+ATTACK_BACKGROUNDS = {
+    "20778FDCF3316076A92D55BDDDE0547158564CD1F5FC12CB43A5600D304E1A69": "ac5102_3on_01_uwa_ef_bg_lp",
+    "49501AB04C563787F9A3C1111613FA61BC46A0667280C46D58972D6D5005DB77": "ac5102_3on_02_uwa_ef_bg_lp",
+    "BB088F51729DDA4B26F861249595616B18AFBCCFD39A28D91516D12B88B05B9E": "ac5102_3on_03_uwa_ef_bg_lp",
+    "0BB9587F80FA5A877EC6BB4F13552083675CDF65A9113EA41CDC048D4F9804E4": "ac5102_3on_04_uwa_ef_bg_lp",
+    "30BCE4B17F380D41EEA9503C3528EA836364950FA88FF0A3104225229AC735FA": "ac5102_3on_05_uwa_ef_bg_lp",
+    "3963A630031190CB4F38C2F955B76F599DD60DBFDA085E42ACF295CA41D05093": "ac5102_3on_06_uwa_ef_bg_lp",
+    "665FF47DBFD4FAC133058F4189DDFED739B935DB4F5BBE3318B22B7B3CA3E8AD": "ac5102_3on_07_uwa_ef_bg_lp",
+    "6302A6542324BCF37059CB50E134D6EE1907C3A92D696AEFD9F45D980DF0A3A7": "ac5102_3on_08_uwa_ef_bg_lp",
+    "312A6A9363E37082D89A7795B8B2925BED3518A0FAE538C930765112AD4FFBBF": "ac5102_3on_09_uwa_ef_bg_lp",
+    "3E8D51001DB004E36FAC111122659E36847C1E296C8BEAED6FB31441D5520278": "ac5102_3on_10_uwa_ef_bg_lp",
+}
+
+
+def unresolved_attack_layers(event: str, plan: dict | None, clips: list) -> bool:
+    """Reject affected event renders, not raw source inventory or independent material use."""
+    plan = plan if isinstance(plan, dict) else {}
+    if any(str(k).strip().lower() in ATTACK_EVENTS for k in (event, plan.get("event"))):
+        return True
+
+    def stem(row):
+        return str(row.get("dgm_name", "")).strip().lower().removesuffix(".dgm")
+
+    overlays = {stem(row) for row in plan.get("clips") or [] if isinstance(row, dict)
+                and row.get("role") in ("screen_overlay", "loop_screen_overlay")}
+    return bool(overlays.intersection(ATTACK_BACKGROUNDS.values())) or any(
+        isinstance(row, dict) and stem(row) in overlays and
+        str(row.get("source_sha256", "")).strip().upper() in ATTACK_BACKGROUNDS
+        for row in clips
+    )
+
+
 def reject_legacy_screen_inputs(manifest: dict[str, Any]) -> None:
     plan = manifest.get("composition_plan")
     if not isinstance(plan, dict) or not isinstance(plan.get("clips"), list):
@@ -75,6 +124,8 @@ def reject_legacy_screen_inputs(manifest: dict[str, Any]) -> None:
 def require_resolved_movie_clock(manifest: dict[str, Any]) -> None:
     """Production only. Old metadata stays readable for negative controls."""
     event = str(manifest.get("event", "")).strip().lower()
+    if unresolved_attack_layers(event, manifest.get("composition_plan"), manifest.get("clips") or []):
+        raise RuntimeError(f"{event}: {ATTACK_HOLD} (v460); require sibling order, finite keys and exit evidence")
     if event == REVIVAL_EVENT:
         raise RuntimeError(REVIVAL_HOLD)
     # v350: former request 229 was stripped from the mix, not from
@@ -94,6 +145,11 @@ def require_resolved_movie_clock(manifest: dict[str, Any]) -> None:
                 or str(row.get("source_sha256", "")).strip().upper() == REVIVAL_SHA256):
             raise RuntimeError(REVIVAL_HOLD)
     reject_legacy_screen_inputs(manifest)
+    plan = manifest.get("composition_plan")
+    for identity in (event, plan.get("event") if isinstance(plan, dict) else ""):
+        code = str(identity).strip().lower()
+        if code in PHASE_EVENTS:
+            raise RuntimeError(f"{code}: {PHASE_HOLD} (v574-v576); resolve base phase and cut exit first")
 
 
 def composition_contract_projection(manifest: dict[str, Any]) -> dict[str, Any]:

@@ -1,5 +1,6 @@
 """Refresh only the existing seven story digests from native pictures and sample-accurate cues."""
 import argparse
+from .numbered_story_policy import require_schedulable
 from collections import Counter
 from fractions import Fraction
 import json
@@ -311,6 +312,8 @@ def baseline(root, pins):
 
 
 def one(root, family, mode):
+    if mode == "save":
+        require_schedulable(family)
     check(family in audit.FAMILIES and mode in ("save", "verify", "preflight"), "uncertified family")
     pins = {}
     data, ctx, packs, refs = baseline(root, pins)
@@ -451,6 +454,9 @@ def compose(root, results):
 
 def run(root, mode):
     from concurrent.futures import ThreadPoolExecutor
+    if mode == "save":
+        for family in audit.FAMILIES:
+            require_schedulable(family)
     hub, dest = root/watch.hub.HUB, root/OUT
     check(hub.resolve(strict=True).parent == root and (hub/"CURRENT_REVIEW").resolve(strict=True) ==
           (hub/"releases"/watch.hub.RELEASE).resolve(strict=True), "unexpected review root")

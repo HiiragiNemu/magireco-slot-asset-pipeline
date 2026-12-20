@@ -28,6 +28,8 @@ from pathlib import Path
 from typing import Any, Mapping, Sequence
 
 try:
+    from . import event_audio_contract as direct_audio
+    from .numbered_story_policy import require_schedulable
     from . import build_audio_base_masters as audio_gate
     from .build_independent_scene_release import (
         build_event_pcm,
@@ -51,6 +53,8 @@ try:
         validate_output_identifier,
     )
 except ImportError:  # direct script execution
+    import event_audio_contract as direct_audio
+    from numbered_story_policy import require_schedulable
     import build_audio_base_masters as audio_gate  # type: ignore
     from build_independent_scene_release import (  # type: ignore
         build_event_pcm,
@@ -308,6 +312,7 @@ def prepare_manifest(
         for field in ("ready", "render_ready", "audio_timeline_ready", "composition_resolved")
     ):
         raise ValueError(f"{event} is not v20 technical-ready")
+    direct_audio.require_manifest(manifest)
     if manifest.get("classification") not in {
         "native_full_frame_only",
         "verified_native_composite",
@@ -408,9 +413,18 @@ def prepare_manifest(
 
 
 def scene_audio_role(
-    row: Mapping[str, Any], voice_request_ids: set[str] | None = None
+    row: Mapping[str, Any], voice_request_ids: set[str] | None = None, *, digest: str = ""
 ) -> str:
-    reject_known_music(row)
+    reject_known_music(row, digest)
+    request_id = str(row.get("request_id", "")).strip()
+    matched = direct_audio.VOICE_HASHES.get(digest.upper())
+    direct_voice = row.get("source") == "event_audio_component" and (
+        request_id.lstrip("0") in direct_audio.VOICE or matched is not None
+    )
+    if direct_voice and (
+        matched != request_id or row.get("ogg_name") != direct_audio.LEAVES[request_id][0]
+    ):
+        raise ValueError("unbound direct VOICE source")
     # A VOICE bus row can be exact even when the game has no text cue for the
     # utterance.  Do not force such audio into ``unsubtitled_audio`` merely
     # because subtitles are intentionally absent.  Accept this bypass only
@@ -444,7 +458,10 @@ def scene_audio_role(
         expected_kind, expected_disposition, role = expected[bus]
         if volume_kind != expected_kind or disposition != expected_disposition:
             raise ValueError("exact sound-bus role/disposition mapping differs")
-        if role == "scene_se":
+        if direct_voice:
+            if role != "voice" or timing != "official_event_audio_component_event_global_start":
+                raise ValueError("direct VOICE conflicts with declared bus or timing")
+        elif role == "scene_se":
             if (
                 row.get("source") != "event_audio_component"
                 or timing != "official_event_audio_component_event_global_start"
@@ -458,8 +475,7 @@ def scene_audio_role(
         ):
             raise ValueError("exact VOICE row lacks resolved parent/child timing")
         return role
-    request_id = str(row.get("request_id", ""))
-    if voice_request_ids is not None and request_id in voice_request_ids:
+    if direct_voice or (voice_request_ids is not None and request_id in voice_request_ids):
         return "voice"
     if row.get("source") == "event_audio_component":
         return "scene_se"
@@ -498,6 +514,7 @@ def resolve_event(
     reject_unsubtitled_audio: bool = False,
 ) -> tuple[dict[str, Any], list[dict[str, str]]]:
     event = str(manifest["event"])
+    direct_audio.require_manifest(manifest)
     sources = [
         snapshot(clean_visual, label=f"{event} clean visual"),
         snapshot(clean_report, label=f"{event} clean visual render manifest"),
@@ -519,11 +536,10 @@ def resolve_event(
     for row in audio_rows:
         audio_path = Path(str(row["path"])).resolve()
         source = snapshot(audio_path, label=f"{event} audio request {row['request_id']}")
-        reject_known_music(row, source["sha256"])
         sources.append(source)
         layers.append(
             {
-                "role": scene_audio_role(row, voice_request_ids),
+                "role": scene_audio_role(row, voice_request_ids, digest=source["sha256"]),
                 "request_id": str(row["request_id"]),
                 "ogg_name": str(row["ogg_name"]),
                 "code_name": str(row.get("code_name", "")),
@@ -804,6 +820,7 @@ def build_chapter(
     ffprobe: str,
     overwrite: bool,
 ) -> Path:
+    require_schedulable(family)
     dimension_set = {(int(event["width"]), int(event["height"])) for event in events}
     if len(dimension_set) != 1:
         raise RuntimeError(f"{family} mixes native dimensions: {sorted(dimension_set)}")
@@ -1247,6 +1264,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     manifest_root = Path(args.manifest_root).resolve()
     series_manifests = resolve_series_manifests(args)
     families = list(series_manifests)
+    for family in families:
+        require_schedulable(family)
     translation_path = Path(args.translation_map).resolve()
     font_path = Path(args.font).resolve()
     renderer_path = Path(args.renderer).resolve()

@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src file: 'self'">
+<title>SLOT 复看台 · 纯素材与原创长片</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;max-width:1450px;background:#10171e;color:#eef3f8;font:16px/1.6 "Microsoft YaHei",sans-serif;padding:22px 4% 30px}
+header,nav,.line,.controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header{justify-content:space-between;margin-bottom:12px}h1{font-size:23px;margin:0}h2{font-size:18px;margin:8px 0}
+p{margin:6px 0}.hint,small{font-size:14px;color:#b1c2d3}
+button,input{color:inherit;background:#1a2939;border:1px solid #3c5267;padding:8px 12px;border-radius:8px;font:inherit;line-height:1.4;cursor:pointer}
+input{cursor:text;max-width:100%;min-width:0}button:hover,a:hover{color:white;border-color:#80dac2}
+button[aria-pressed=true],button.current{background:#183c3c;border-color:#64c4ae;color:#96f4d8}
+a{color:#8ed8ca;text-underline-offset:3px}nav{margin-bottom:16px}
+main{display:grid;grid-template-columns:minmax(0,1.52fr) minmax(0,1fr);gap:22px}
+video{display:block;width:100%;aspect-ratio:16/9;background:#04080d;border-radius:12px;object-fit:contain}
+section,aside{min-width:0}aside{background:#14202b;padding:12px;border-radius:14px}aside .line{justify-content:space-between}
+#queue{max-height:64vh;overflow:auto;scrollbar-color:#50687d transparent;margin-top:8px}
+#queue button{display:block;text-align:left;width:100%;padding:11px 12px;margin:0 0 6px;overflow-wrap:anywhere}#queue small{display:block}
+#focus{margin-top:10px;padding:8px 12px;border-left:3px solid #65cbb2;background:#192934}#warn{color:#ffd58b}
+.controls{margin:12px 0}.controls label{font-size:14px}#open{margin-left:auto}footer{margin-top:16px;padding-top:12px;border-top:1px solid #324658}
+@media(max-width:850px){main{grid-template-columns:1fr}#queue{max-height:46vh}body{padding:10px 3%}button{font-size:14px}h1{font-size:21px}}
+</style>
+<header><h1>魔法纪录 · SLOT 复看台</h1><span class="hint">纯素材 __TOTAL__ 组　/　原创长片 8 组 · 每组只计一次</span></header>
+<nav aria-label="按内容筛选">
+<button data-lane="new">新增素材 __NEW__</button><button data-lane="material">全部素材 __TOTAL__</button>
+<button data-lane="films">原创长片 8</button><button data-lane="jp">日字修订 5</button>
+</nav>
+<main>
+<section>
+<video id="screen" controls playsinline preload="metadata"></video>
+<div class="controls"><button id="prev">上一组</button><button id="next">下一组</button>
+<label><input type="checkbox" id="auto"> 连播</label><a id="open" target="_blank" rel="noopener">单独打开 ↗</a></div>
+<div id="tracks" class="line"></div>
+<h2 id="title"></h2>
+<p id="info" class="hint"></p><p id="desc"></p><p id="focus"></p><p id="warn" role="status"></p>
+</section>
+<aside>
+<div class="line"><input type="search" id="find" placeholder="编号、系列或关键词" aria-label="筛选当前列表"><small id="count" aria-live="polite"></small></div>
+<div id="queue"></div>
+</aside>
+</main>
+<footer class="hint">
+纯素材保留单独图层，可能很短或很暗；无声仅一份。长片可在同一时间切换字幕，“无字幕”仍有声音。连播到最后一组即停止。
+<p><a href="00_进度.md">进度</a>　<a href="复看文件.csv">文件与来源</a>　<a href="暂缓与隔离.csv">暂缓与隔离原因</a>　<a href="__COPY__">纯素材分 P 文案</a>　<a href="__MOVIE__">长片分 P 文案</a></p>
+本地复看，不记录验收、不自动投稿。未列入 TV 剪辑、已隔离项目或来源待定的无字幕候选。
+</footer>
+<script id="data" type="application/json">__GROUPS__</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const all=JSON.parse($("data").textContent), video=$("screen");
+const laneButtons=Array.from(document.querySelectorAll("[data-lane]"));
+const names={zh:"中文",ja:"日文",none:"无字幕",material:"纯素材"};
+const types={story:"剧情",gameplay_effect:"玩法演出",material:"纯素材"};
+let lane="new",lang="zh",current=null,filtered=[],token=0;
+function allowed(x){
+  if(lane==="material")return x.kind==="material";
+  if(lane==="jp")return x.jp_change;
+  return x.filter===lane;
+}
+function play(x,edition,resume,keep){
+  const n=++token, t=keep?video.currentTime:0;
+  current=x;
+  const url=x.links[edition];
+  video.pause();
+  $("warn").textContent="";
+  video.onloadedmetadata=()=>{
+    if(n!==token)return;
+    if(t>0&&t<video.duration)video.currentTime=t;
+    if(resume)video.play().catch(()=>{if(n===token)$("warn").textContent="请点播放继续。";});
+  };
+  video.onerror=()=>{if(n===token)$("warn").textContent="请用「单独打开」或从原位置打开，检查文件是否仍在同一目录结构内。";};
+  video.src=url;$("open").href=url;
+  $("title").textContent=x.key+"　"+x.title;
+  $("info").textContent=[x.family,types[x.kind],x.duration,x.dims,x.jp_change?"日字已修订":""].filter(Boolean).join("　·　");
+  $("desc").textContent=x.description;$("focus").textContent=x.focus;
+  $("tracks").replaceChildren();
+  if(x.kind!=="material")for(const k of Object.keys(x.links)){
+    const b=document.createElement("button");b.textContent=names[k];b.setAttribute("aria-pressed",k===edition);
+    b.onclick=()=>{if(k!==edition){lang=k;play(x,k,!video.paused,true);}};
+    $("tracks").append(b);
+  }
+  for(const button of $("queue").children)button.classList.toggle("current",button.dataset.key===x.key);
+}
+function pick(x,autoplay=false){
+  play(x,x.kind==="material"?"material":lang,autoplay,false);
+}
+function list(reset){
+  const query=$("find").value.toLowerCase().trim();
+  filtered=all.filter(x=>allowed(x)&&[x.title,x.key,x.description,x.family].join(" ").toLowerCase().includes(query));
+  $("count").textContent=filtered.length+" 组";$("queue").replaceChildren();
+  for(const x of filtered){
+    const button=document.createElement("button"), note=document.createElement("small");
+    button.dataset.key=x.key;button.append(x.key+"　"+x.title);
+    note.textContent=x.duration+"　"+x.family+"　"+x.dims;button.append(note);
+    button.onclick=()=>pick(x,true);button.classList.toggle("current",x===current);$("queue").append(button);
+  }
+  if(!filtered.length){$("queue").textContent="当前分类没有匹配项";return;}
+  if(reset)pick(filtered[0]);
+}
+function step(dir,end=false){
+  if(!filtered.length)return;
+  const i=filtered.indexOf(current), next=i<0?0:i+dir;
+  if(end&&(i<0||next>=filtered.length))return;
+  if(next<0||next>=filtered.length)return;
+  pick(filtered[next],true);
+  $("queue").children[next].scrollIntoView({block:"nearest"});
+}
+function activate(id){
+  lane=id;lang=id==="jp"?"ja":"zh";$("find").value="";
+  for(const b of laneButtons)b.setAttribute("aria-pressed",b.dataset.lane===lane);
+  list(true);
+}
+for(const btn of laneButtons)btn.onclick=()=>activate(btn.dataset.lane);
+$("find").oninput=()=>list(false);
+$("find").onkeydown=e=>{if(e.key==="Enter"&&filtered.length)pick(filtered[0],true);};
+$("prev").onclick=()=>step(-1);$("next").onclick=()=>step(1);
+video.onended=()=>{if($("auto").checked)step(1,true);};
+activate("new");
+</script>
+</html>

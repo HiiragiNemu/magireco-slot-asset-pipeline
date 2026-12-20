@@ -1,5 +1,6 @@
 """Review-only, chaptered ac7108 story edit. Preserve ac7109 as a single inventory family."""
 import argparse
+from .numbered_story_policy import require_schedulable
 from collections import Counter
 from fractions import Fraction
 import json
@@ -306,6 +307,8 @@ def build(root, dest, create):
 
 
 def run(root, mode):
+    if mode == "save":
+        require_schedulable(FAMILY)
     dest, hub = root/OUT, root/watch.hub.HUB
     check(hub.resolve(strict=True).parent == root and (hub/"CURRENT_REVIEW").resolve(strict=True) ==
           (hub/"releases"/watch.hub.RELEASE).resolve(strict=True), "unexpected hub")

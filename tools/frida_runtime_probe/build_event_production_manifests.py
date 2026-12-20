@@ -15,11 +15,15 @@ from fractions import Fraction
 from pathlib import Path
 
 try:
+    from . import event_audio_contract as direct_audio
+    from .composition_contract import ATTACK_HOLD, unresolved_attack_layers
     from .output_path_contract import (
         resolve_output_child,
         validate_output_identifier,
     )
 except ImportError:  # direct script execution
+    import event_audio_contract as direct_audio
+    from composition_contract import ATTACK_HOLD, unresolved_attack_layers
     from output_path_contract import (  # type: ignore
         resolve_output_child,
         validate_output_identifier,
@@ -275,7 +279,9 @@ def quantize_duration_to_frame_grid(
     }
 
 
-def load_composition_plans(path: Path) -> dict[str, dict]:
+def load_composition_plans(
+    path: Path, *, catalog_events: set[str] | None = None
+) -> dict[str, dict]:
     if not path.is_dir():
         return {}
     plans: dict[str, dict] = {}
@@ -287,6 +293,10 @@ def load_composition_plans(path: Path) -> dict[str, dict]:
         event = validate_output_identifier(
             event, label=f"composition plan event in {plan_path}"
         )
+        # Historical plans can disagree outside this catalog (e.g. two P18
+        # candidates). Never choose a winner for an event we are processing.
+        if catalog_events is not None and event not in catalog_events:
+            continue
         if event in plans:
             raise ValueError(f"duplicate composition plan for {event}")
         plan["_source_path"] = str(plan_path.resolve())
@@ -1928,7 +1938,9 @@ def main() -> int:
     subtitle_timeline = apply_path_prefix_maps(
         read_csv(Path(args.subtitle_timeline)), path_prefix_maps
     )
-    composition_plans = load_composition_plans(Path(args.composition_plans))
+    composition_plans = load_composition_plans(
+        Path(args.composition_plans), catalog_events={row.get("event_name", "") for row in catalog}
+    )
     audience_exclusions = load_audience_exclusions(
         Path(args.audience_exclusions)
     )
@@ -2174,6 +2186,9 @@ def main() -> int:
         if any(not value for value in clip_source_sha256s):
             errors.append("unbound_clip_source_sha256")
 
+        direct_errors = direct_audio.component_errors(
+            audio_by_event.get(event, []), event_row.get("code_hex", "")
+        )
         if runtime_manifest:
             audio_rows = synthesize_runtime_audio_rows(
                 runtime_manifest,
@@ -2420,6 +2435,10 @@ def main() -> int:
                 row["subtitle_source"],
             )
         )
+        direct_errors.extend(direct_audio.audio_errors(
+            event, audio_rows, event_row.get("code_hex", "")
+        ))
+        errors.extend(direct_errors)
         event_global_z2d_timing_ready = bool(runtime_manifest) or not any(
             row.get("event_global_start_resolved") is False
             for row in [*audio_rows, *subtitle_rows]
@@ -2615,7 +2634,15 @@ def main() -> int:
             video_extension_policy = "unsupported_timeline_overrun"
             errors.append("timeline_exceeds_video_without_loop")
 
-        verified_native_composite = bool(composition_plan) and (
+        attack_hold = unresolved_attack_layers(event, composition_plan, [
+            {"dgm_name": row.get("dgm_name"), "source_sha256": digest}
+            for row, digest in zip(event_clips, clip_source_sha256s, strict=True)
+        ])
+        if attack_hold:
+            composition_resolved = False
+            composition_evidence = ATTACK_HOLD
+            errors.append(ATTACK_HOLD)
+        verified_native_composite = not attack_hold and bool(composition_plan) and (
             composition_plan.get("model") == "timed_full_frame_layers"
             or len(dimensions) != 1
             or any(
@@ -2623,15 +2650,16 @@ def main() -> int:
                 for row in event_clips
             )
         )
+        classification = event_row.get("classification", "")
+        if attack_hold:
+            classification = "unresolved_composition"
+        elif verified_native_composite:
+            classification = "verified_native_composite"
         manifest = {
             "schema": "magireco-event-production-v3",
             "event": event,
             "event_code_hex": event_row.get("code_hex", ""),
-            "classification": (
-                "verified_native_composite"
-                if verified_native_composite
-                else event_row.get("classification", "")
-            ),
+            "classification": classification,
             "audience_exclusion_reason": audience_exclusion_reason,
             "native_dimensions": (
                 {"width": native_width, "height": native_height}
@@ -2718,6 +2746,7 @@ def main() -> int:
                 "all_clip_source_hashes_bound": all(
                     bool(value) for value in clip_source_sha256s
                 ),
+                "direct_audio_checks_passed": not direct_errors,
                 "all_audio_exist": all(
                     row["path"] and Path(row["path"]).exists() for row in audio_rows
                 ),
@@ -2768,6 +2797,7 @@ def main() -> int:
                 ),
                 "audio_timeline_ready": (
                     bool(audio_rows)
+                    and not direct_errors
                     and event_global_z2d_timing_ready
                     and all(
                         row["path"] and Path(row["path"]).exists()
@@ -2829,6 +2859,7 @@ def main() -> int:
                 "audio_timeline_ready": (
                     "yes"
                     if audio_rows
+                    and not direct_errors
                     and event_global_z2d_timing_ready
                     and all(
                         row["path"] and Path(row["path"]).exists()

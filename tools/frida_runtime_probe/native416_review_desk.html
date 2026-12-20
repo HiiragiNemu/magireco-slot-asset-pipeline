@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src file:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Slot · 长片复看台</title>
+<style>
+:root{color-scheme:dark;--bg:#10151c;--panel:#19202a;--line:#303d4e;--soft:#aab8ca;--mint:#80e1c0;--amber:#f6cb83}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#eff4fc;font:15px/1.6 "Segoe UI","Microsoft YaHei UI",sans-serif}
+button,input,select{font:inherit;color:inherit;background:#202b39;border:1px solid var(--line);border-radius:8px;padding:7px 12px}
+button{cursor:pointer}button:disabled{opacity:.48;cursor:default}
+button:hover:enabled,select:hover{border-color:var(--mint)}
+button[aria-pressed=true],.active{color:var(--mint);border-color:#549e89;background:#1a3b36}
+button:focus-visible,input:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid var(--amber);outline-offset:1px}
+header,main,footer{max-width:1310px;margin:auto;padding:16px 24px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+h1,h2,h3,p{margin:0}h1{font-size:21px;letter-spacing:1px}h2{font-size:20px;line-height:1.45}h3{font-size:16px}
+strong,time,.mono{font-variant-numeric:tabular-nums}a{color:var(--mint);text-underline-offset:3px}
+small,.sub,footer{color:var(--soft);font-size:13px}.eyebrow{font-weight:600;letter-spacing:1px;color:var(--mint);font-size:12px}
+main{display:grid;grid-template-columns: minmax(254px,1fr) minmax(458px,1.52fr) minmax(270px,1fr);gap:18px;align-items:start}
+section{min-width:0;padding:16px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.spread{justify-content:space-between}
+.sp{margin-top:12px}.token{font-size:13px;background:#283341;border-radius:20px;padding:4px 12px;white-space:nowrap}
+#find{width:100%;margin:12px 0 8px}#filter{width:100%;padding:6px}
+.list{display:grid;gap:7px;max-height:calc(100vh - 297px);overflow-y:auto;min-height:110px;scrollbar-width:thin;padding:3px;margin:9px -3px -3px}
+#points{max-height:calc(100vh - 390px);min-height:0}
+.pick{width:100%;display:grid;grid-template-columns:32px 1fr;gap:7px;text-align:left;background:transparent;border-color:transparent;padding:9px}
+.pick:hover,.point:hover{background:#223040}.pick b{color:var(--mint);font-size:16px}
+.pick span{min-width:0;line-height:1.5}.pick small,.point small{display:block;margin-top:3px;font-size:12px}.pick[aria-pressed=true],.point[aria-pressed=true]{background:#193632;border-color:#427f6d}
+.point{display:block;text-align:left;width:100%;line-height:1.5;padding:10px 12px}
+#media{display:block;width:min(416px,100%);height:auto;aspect-ratio:416/232;margin:16px auto 0;background:#06090b;border-radius:5px}
+#caption{display:grid;place-items:center;white-space:pre-line;min-height:61px;text-align:center;padding:5px 0;line-height:1.4;font-size:17px}
+#caption:empty{display:none}#caption.quiet{font-size:13px;color:var(--soft)}
+#variants button,#step button{font-size:13px;padding:6px 9px}
+#note{background:#101820;padding:13px;border-radius:8px;line-height:1.7;white-space:pre-line;overflow-wrap:anywhere}
+#range{font-size:13px;color:var(--amber);font-weight:600}
+#issues{font-weight:600;color:var(--amber)}#msg{color:var(--amber);font-size:13px}
+#time{font-variant-numeric:tabular-nums;font-family:Consolas,monospace;font-size:15px}
+#hash{overflow-wrap:anywhere;font-size:12px;font-family:Consolas,monospace}
+#focus{color:#152c28;background:var(--mint);border:0;font-weight:600}
+details{border-top:1px solid var(--line);padding-top:10px}summary{cursor:pointer}
+footer{padding-top:0;line-height:1.8}
+@media(max-width:1050px){main{grid-template-columns:minmax(232px,1fr) minmax(420px,1.7fr)}#spots{grid-column:2}#catalog{grid-row:1/3}}
+@media(max-width:740px){main{display:flex;flex-direction:column;padding:10px;gap:10px}header{padding:10px 14px}section{width:100%}#catalog{order:3}#spots{order:2}.list,#points{max-height:400px}h2{font-size:18px}}
+</style>
+</head>
+<body>
+<header>
+<div><div class="eyebrow">MAGIA RECORD &nbsp; / &nbsp; SLOT</div><h1>长片复看台</h1></div>
+<div class="row"><span class="token">30 组 · 64 份</span><span class="token">每组一次 · 1:09:56</span><span class="token" id="issues">待验收 · 暂不投稿</span></div>
+</header>
+<main>
+<section id="catalog">
+<div class="row spread"><h3>按组查找</h3><span class="sub" id="count"></span></div>
+<input id="find" type="search" placeholder="编号、片名或 ac 编号" aria-label="搜索长片">
+<select id="filter" aria-label="筛选长片">
+<option value="">全部长片与素材</option><option value="focus">有复看点 · 14 组</option>
+<option value="hold">底图定格 · 2 组</option><option value="text">字幕试校 · 12 组</option>
+<option>剧情</option><option>路线</option><option>玩法演出</option><option>素材</option>
+</select>
+<div id="items" class="list"></div>
+</section>
+<section id="player">
+<div class="row spread"><div id="id" class="eyebrow"></div><span id="kind" class="sub"></span></div>
+<h2 class="sp" id="title"></h2>
+<div id="variants" class="row sp"></div>
+<video id="media" width="416" height="232" preload="metadata" playsinline controls aria-label="当前长片"></video>
+<div id="caption"></div>
+<p id="msg" role="status"></p>
+<div class="row spread sp"><strong id="time">00:00.000</strong><small id="frame"></small></div>
+<div class="row spread sp" id="step">
+<button id="back" title="暂停后退一帧">− 1 帧</button><button id="forward" title="暂停前进一帧">+ 1 帧</button>
+<button id="fromStart">从头播放</button><button id="next">下一组 →</button>
+</div>
+<p id="version" class="sub sp"></p>
+<details class="sp">
+<summary>文件与核验信息</summary>
+<div class="sp"><a id="open" target="_blank" rel="noopener">单独打开原文件</a></div>
+<p class="sub">SHA-256 · 生成页面时核对</p><p id="hash"></p>
+</details>
+</section>
+<section id="spots">
+<div class="row spread"><h3>复看点</h3><span class="sub" id="pointsN"></span></div>
+<p class="sub sp" id="range"></p>
+<div id="note" class="sp"></div>
+<div class="row sp"><button id="focus">播放这段</button><button id="freeze">定位并暂停</button></div>
+<div id="points" class="list"></div>
+<div class="sub sp" id="help"></div>
+</section>
+</main>
+<footer>本地复看 · v483 原片　/　v550 字幕试校　/　v575–580 画面与声音复核<br>
+首看以收齐不同内容为目标，剪辑相邻不代表游戏连续发生。11 个暂缓系列与 5 个隔离系列未收录。不会联网、记录验收或修改媒体。<br>
+双击本页即可使用，建议 Edge 或 Chrome。请保留文件所在位置。播放器显示时间用于定位，逐帧依据以记录为准。</footer>
+<script id="index" type="application/json">@@PLAYBACK_INDEX@@</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const groups=JSON.parse($("index").textContent);
+const video=$("media");
+const names={zh:"中文",ja:"日文",none:"无字幕",material:"素材",tz:"试校 · 中",tj:"试校 · 日"};
+const display=g=>g.title.replace(/(?:[_ ]ac\d{4}(?:[-_]ac\d{4})*)$/i,"");
+function stamp(f){
+  const t=Math.round(f*1000/30);
+  return String(Math.floor(t/60000)).padStart(2,"0")+":"+String(Math.floor(t/1000)%60).padStart(2,"0")+"."+String(t%1000).padStart(3,"0");
+}
+let group,version,point,clipEnd=null,serial=0,waiting=null;
+const now=()=>Math.min(group.frames-1,Math.max(0,Math.floor(video.currentTime*30+0.00001)));
+function refresh(f=now()){
+  $("time").textContent=stamp(f)+" / "+group.duration;
+  $("frame").textContent="第 "+f+" 帧 · 从 0 起";
+  let text="";
+  if(version==="tz"||version==="tj"){
+    const page=group.tracks[version==="tz"?"zh":"ja"].find(q=>q[0]<=f && f<q[1]);
+    text=page?page[2]:"试校轨 · 此处无字幕";
+    $("caption").classList.toggle("quiet",!page);
+  }
+  $("caption").textContent=text;
+  if(clipEnd!==null && f>=clipEnd){
+    clipEnd=null;
+    video.pause();
+  }
+}
+function tick(){
+  video.requestVideoFrameCallback((_,frame)=>{
+    if(video.readyState>=2 && !video.seeking && !video.paused)
+      refresh(Math.max(0,Math.round(frame.mediaTime*30)));
+    tick();
+  });
+}
+if(video.requestVideoFrameCallback) tick();
+else video.addEventListener("timeupdate",()=>refresh());
+video.addEventListener("seeked",()=>refresh());
+video.addEventListener("pause",()=>{if(!video.seeking && group)refresh()});
+video.addEventListener("ended",()=>{clipEnd=null;refresh()});
+video.addEventListener("error",()=>{
+  $("msg").textContent="播放失败。请在原目录中用 Edge 或 Chrome 打开，或使用下方的原文件链接。";
+});
+function seek(f,play=false,stop=null){
+  const target=Math.min(group.frames-1,Math.max(0,f));
+  if(video.readyState===0){waiting=[target,play,stop];return}
+  clipEnd=stop;
+  if(!play)video.pause();
+  video.currentTime=(target+0.1)/30;
+  if(play){
+    const stamp=serial;
+    video.play().catch(err=>{if(stamp===serial && err.name!=="AbortError")$("msg").textContent="请点击视频的播放键。"});
+  }
+  refresh(target);
+}
+video.addEventListener("loadedmetadata",()=>{
+  if(video.videoWidth!==416 || video.videoHeight!==232 || Math.abs(video.duration-group.frames/30)>.05){
+    $("msg").textContent="媒体规格与索引不同，请先核对文件。";
+    waiting=null;
+    video.pause();
+    return;
+  }
+  if(waiting){const args=waiting;waiting=null;seek(...args)}
+});
+function button(parent,label,active,handler,klass){
+  const b=document.createElement("button");
+  b.textContent=label;
+  if(klass)b.className=klass;
+  b.setAttribute("aria-pressed",String(active));
+  b.onclick=handler;
+  parent.append(b);
+  return b;
+}
+function part(parent,tag,text){
+  const el=document.createElement(tag);el.textContent=text;parent.append(el);return el;
+}
+function showVariants(){
+  const host=$("variants");host.replaceChildren();
+  for(const key of Object.keys(names)){
+    if(group.media[key] || (group.tracks.zh && (key==="tz" || key==="tj"))){
+      const b=button(host,names[key],key===version,()=>changeVersion(key,waiting?waiting[0]:now()));
+      b.dataset.version=key;
+    }
+  }
+}
+function changeVersion(key,f){
+  const trial=key==="tz"||key==="tj";
+  const media=group.media[trial?"none":key];
+  const src=media.src;
+  serial++;version=key;clipEnd=null;waiting=null;video.pause();
+  $("msg").textContent="";
+  $("version").textContent=trial?"试校：沿用无字幕原片，按新时间在下方显示。对比用，未改动视频。":
+    (key==="material"?"独立素材 · 不分语言":"原文件 · 416 × 232 · 30 fps · 有意排除 BGM");
+  $("hash").textContent=media.hash;$("open").href=src;
+  showVariants();
+  if(video.getAttribute("src")!==src){video.src=src;video.load()}
+  seek(f);
+}
+function details(p){
+  if(p.kind==="hold"){
+    const target=p.successors?p.successors.split("|").map(x=>x.slice(-3)).join("、"):"该行没有下一项";
+    return "底图提前停住，"+p.different+" 帧与取帧表不同。"+(p.dialogue?"其中 "+p.dialogue+" 帧有对白和字幕。":"这里仍有音效。")+
+      "\n场景之后另留 "+p.tail+" 帧，画面应如何接续还未确定。"+
+      "\n路线表："+target+"。合集下一段："+p.editNext.slice(-3)+"。";
+  }
+  const action=[];
+  if(p.first!==p.oldStart)action.push("起点 "+stamp(p.oldStart)+" → "+stamp(p.first));
+  if(p.end!==p.oldEnd)action.push("收尾 "+stamp(p.oldEnd)+" → "+stamp(p.end));
+  return "第 "+p.page+" 页 · 录音 "+p.request+"\n"+action.join("\n")+"\n"+group.tracks.zh[p.page-1][2];
+}
+function choosePoint(p,move=true){
+  point=p;clipEnd=null;
+  $("pointsN").textContent=group.points.length?group.points.length+" 处":"整片";
+  $("range").textContent=p?p.event+" · "+stamp(p.first)+" – "+stamp(p.end):"";
+  $("note").textContent=p?details(p):"本轮没有指定复看点。请按整片检查入口、分支、对白和片尾。";
+  $("focus").hidden=$("freeze").hidden=!p;
+  $("help").textContent=!p?"没有标记不代表已经通过验收。":
+    (p.kind==="text"?"点选后定位到变化处。切换原版与试校会保留时间并暂停。点“播放这段”可听前后文。":
+    "点选后定位到定格开始处。“播放这段”包含前后各约 1.5 秒。这里展示的是原片，不是修复模拟。");
+  const list=$("points");list.replaceChildren();
+  for(const x of group.points){
+    const b=button(list,x.kind==="hold"?"底图定格 · "+x.event.slice(-3):"字幕 · 第 "+x.page+" 页",p===x,()=>choosePoint(x),"point");
+    part(b,"small",stamp(x.frame)+"　"+x.event);
+  }
+  if(p){
+    const selected=list.querySelector('[aria-pressed=true]');
+    const diff=selected.getBoundingClientRect().top-list.getBoundingClientRect().top;
+    if(diff<0 || diff+selected.offsetHeight>list.clientHeight)list.scrollTop+=diff-8;
+  }
+  if(move&&p)seek(p.frame);
+}
+function visible(){
+  const q=$("find").value.toLowerCase().trim(),t=$("filter").value;
+  return groups.filter(g=>(!q || [g.group,g.title,g.kind,...g.families].join(" ").toLowerCase().includes(q))
+    && (!t || g.kind===t || (t==="focus" && g.points.length) || g.points.some(p=>p.kind===t)));
+}
+function list(){
+  const target=$("items"),rows=visible();target.replaceChildren();$("count").textContent=rows.length+" / 30";
+  if(!rows.length)part(target,"small","没有匹配项，请调整筛选条件。");
+  for(const g of rows){
+    const b=button(target,"",group===g,()=>selectGroup(g),"pick");b.dataset.id=g.group;
+    part(b,"b",g.group);
+    const col=part(b,"span",display(g));
+    part(col,"small",g.kind+" · "+g.duration.slice(0,5)+(g.points.length?" · "+g.points.length+" 处复看":""));
+  }
+  $("next").disabled=!rows.length || rows.indexOf(group)===rows.length-1;
+}
+function selectGroup(g){
+  group=g;$("id").textContent="第 "+g.group+" 组　/　"+g.families.join(" · ");
+  $("title").textContent=display(g);
+  $("kind").textContent=g.kind+" · "+Object.keys(g.media).length+" 份";
+  list();
+  const first=g.group==="07"?g.points[1]:g.points[0];
+  choosePoint(first,false);
+  changeVersion(g.default,first?first.frame:0);
+}
+$("back").onclick=()=>seek(now()-1);$("forward").onclick=()=>seek(now()+1);
+$("fromStart").onclick=()=>seek(0,true);
+$("focus").onclick=()=>seek(Math.min(point.first,point.frame)-45,true,Math.min(group.frames-1,Math.max(point.end,point.oldEnd||0)+45));
+$("freeze").onclick=()=>seek(point.frame);
+$("next").onclick=()=>{const rows=visible(),next=rows[rows.indexOf(group)+1];if(next)selectGroup(next)};
+$("find").oninput=list;$("filter").onchange=list;
+selectGroup(groups.find(x=>x.group==="07"));
+</script>
+</body>
+</html>

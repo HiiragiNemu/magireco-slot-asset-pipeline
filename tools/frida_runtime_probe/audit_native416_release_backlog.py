@@ -103,7 +103,7 @@ def probe(item):
     return dict(item, frames=n, header_sha256=sha(history.json_bytes(info)))
 
 
-def products(pins, first, held, rev):
+def products(pins, first, held, rev, *, expected_count=92):
     items = []
     for q in first:
         f = q["family"]
@@ -124,7 +124,7 @@ def products(pins, first, held, rev):
     items.extend(dict(group=int(z["group"]), family=z["family"], edition=z["edition"], primary=False,
                       status="HOLD", frames=0, sha256=z["sha256"], path=z["path"], upload=False, approved=False)
                  for z in held)
-    check(len(items) == len(geo.keyed(items, "sha256")) == 92 and
+    check(len(items) == len(geo.keyed(items, "sha256")) == expected_count and
           not any(z["family"] in QUARANTINE for z in items), "product scope")
     with ThreadPoolExecutor(max_workers=4) as pool:
         return list(pool.map(probe, items))

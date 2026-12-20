@@ -1,0 +1,68 @@
+{
+  "schema": "ac2202-native416-listening-v1",
+  "status": "DRAFT_HUMAN_PLAYBACK_REQUIRED",
+  "scope": "Voice only. The game has no written page for these cues. End frames are editorial, not stops. Do not copy to result 005.",
+  "speaker_code": "kuroe",
+  "ja_name": "黒江",
+  "zh_name": "黑江",
+  "basis": "Listened to the three pinned sources; checked the label prefix and historical Japanese draft. Echo is not a new utterance. Keep the stylized label for 8058 and leave its unstated object implicit.",
+  "cues": [
+    {
+      "request": "8056",
+      "event": "ac2202_001",
+      "sha256": "C8ABBD87D0A55DEE5FD2E8299E1F359A7990FF2ADBD4A95CA86C82B5E4DCFA93",
+      "host_sha256": "25A454F216712427DF9D01597205D2150C5618447A3BC6E336055F00C7BC0D12",
+      "pcm": "4B64CB21E8B12B3D298886E9FF2862FA802EDAA31E54C4B3A6D070744FE63DA7",
+      "ja": "助けて欲しいの？私のことは見捨てたのに？",
+      "zh": "想让我救你吗？明明是你抛下了我。",
+      "pages": [
+        {
+          "first": 0,
+          "end": 74,
+          "ja": "助けて欲しいの？",
+          "zh": "想让我救你吗？"
+        },
+        {
+          "first": 74,
+          "end": 157,
+          "ja": "私のことは見捨てたのに？",
+          "zh": "明明是你抛下了我。"
+        }
+      ]
+    },
+    {
+      "request": "8057",
+      "event": "ac2202_002",
+      "sha256": "72E2F12DB68597FAF7A54E676ABC5BFC12DDAE5CB9447245FB0F45946FCB9D29",
+      "host_sha256": "1DF8EC43AF45EC22EE39B05E04426E85AE1DCB3702C6736BA68D07BF6498FECF",
+      "pcm": "97397D6DED9416F93ACFF44BA9AC7805B8904D98E210D471F565FA1584AEDC36",
+      "ja": "彼女たちはお前とは違う。",
+      "zh": "她们跟你不一样。",
+      "pages": [
+        {
+          "first": 0,
+          "end": 126,
+          "ja": "彼女たちはお前とは違う。",
+          "zh": "她们跟你不一样。"
+        }
+      ]
+    },
+    {
+      "request": "8058",
+      "event": "ac2202_003",
+      "sha256": "8E3BD5450C5B9847F877E9C8E6667A0F35D5689A96107FE71FEEAB3365C3C450",
+      "host_sha256": "B73264A87316F7941F6157E50D9718CE7956DB21CC1760D1A3582FE98FA11AAF",
+      "pcm": "0A228689C9A84153B6FF5E1D2CEA99B9ACCCD7654AD8822D6CF153CA37184ABD",
+      "ja": "ワタシハミステルコトダケ エランダ",
+      "zh": "我选择的，只有舍弃。",
+      "pages": [
+        {
+          "first": 0,
+          "end": 190,
+          "ja": "ワタシハミステルコトダケ エランダ",
+          "zh": "我选择的，只有舍弃。"
+        }
+      ]
+    }
+  ]
+}
